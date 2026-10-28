@@ -1,0 +1,19 @@
+{
+    "name": "MRS.EditorTools",
+    "rootNamespace": "MRS.EditorTools",
+    "references": [
+        "MRS.Core",
+        "MRS.Data"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
