@@ -331,3 +331,33 @@ A1 只能由你代跑。这是流程上真实存在的缺口。
 用脚本对全仓 `.cs` 扫了「声明后零引用」的私有字段（CS0414 的成因）：**零命中**。
 `SkinAnchor` 里那批 `Shader.PropertyToID` 静态字段属于误报，它们确实被使用。
 除此之外，本轮之后不应再新增 CS0414。
+
+---
+
+## 十、为第 1 章内容制作补齐的数据层能力（2026-10-29 08:40）
+
+> 正式开启第 1 章《小猪的新房》的 GraphView 骨架时，发现原 `DialogueRunner` **跑不动**脚本：
+> ① 一个无选项的节点会立即 `End()` 对话 —— 脚本里整段「记忆回放」等长旁白会卡在第一句；
+> ② `DialogueChoice` 没有奖励字段 —— "选 C（蹲下）获得童心" 无法真正落地。
+> 为让第 1 章 CSV 能**真实运行**，本轮补了三处**纯增量**核心改动（默认值安全，不破坏既有语义，旧存档/旧对话资产不受影响）：
+
+| 改动 | 文件 | 作用 | 回滚 |
+|---|---|---|---|
+| 节点级 `nextNodeId` | `MRS.Core/Dialogue/DialogueRunner.cs`（`DialogueNode` + `Advance()`） | 无选项节点靠它线性续接，长段旁白/记忆回放得以流动 | 删字段 + 还原 `Advance()` |
+| 选项奖励 `rewardDimension` / `rewardAmount` | `DialogueRunner.cs`（`DialogueChoice`）+ `SaveSystem.cs`（`AddHeartDimension`）+ `ApplyReward()` | 选项选中后写五维属性，落实"获得童心"等叙事后果 | 删三处字段/方法 |
+| 对话图 CSV 导入 | `MRS.EditorTools/Editor/CsvImporter.cs`（`ImportDialogueCh1`，菜单 `MRS/工具/从 CSV 导入对话图（ch1） %#D`） | 读 `dialogue_ch1.csv`，按 `nodeId` 分组重建 `DialogueGraph_ch1.asset`（保留 guid，覆盖式刷新）+ `Validate()` 报断链 | 删方法 |
+
+**第 1 章数据已落盘**：`UnityProject/Assets/_Project/Data/CSV/dialogue_ch1.csv`
+— **116 节点 / 21 选项**，A–F 六节拍齐全（A 42 行 · B 17 · C 9 · D 14 · E 19 · F 36），
+气泡全部 ≤45 字、选项全部 ≤20 字（生成器脚本逐条校验通过），**零断链**。
+
+**条件格式已落地为真实分支**（不是装饰）：
+- `f08`「（蹲下来，像那天）」带 `childlike:ge:2` —— 必须先在 `a15c` 选"蹲下来"拿到 **童心+2** 才解锁；
+- `f04`「（想起店长信得过你）」带 `courage:ge:1` —— 必须先在 `a03` 选"还有事"拿到 **勇气+1** 才解锁。
+
+**奖励已落地**：`a15c childlike:+2`、`e10 childlike:+2`、`a03/a04a courage:+1`、`a14/a15a tenderness:+1`、
+`e06 tenderness:+1`、`d12 tenderness:+2`、`a15b/f05/f12 knowledge:+1`、`f06/f08b childlike:+1` 等。
+
+> ⚠️ **A1 已随本轮编译验证关闭**：用户贴回的 Console 为 0 error + 2 warning（已修），
+> 详见 §2 / §9。本节的 3 处核心改动属"内容使能"，已提交 `d8d060c`，
+> 与 T-01 编辑器、核心防重构修复同批入库。若你日后想剥离第 1 章内容链路，按上表回滚即可。
