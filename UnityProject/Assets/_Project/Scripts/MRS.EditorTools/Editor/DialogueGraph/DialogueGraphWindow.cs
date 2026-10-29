@@ -17,6 +17,28 @@ using ObjectField = UnityEditor.UIElements.ObjectField;
 namespace MRS.EditorTools.DialogueGraph
 {
     /// <summary>
+    /// 新建节点的种类。用一个带种类的回调而不是堆三个 <c>Action&lt;Vector2&gt;</c> 参数 ——
+    /// 参数列表会随节点种类无限增长，而种类只会越来越多。
+    ///
+    /// 【为什么放在命名空间级别而不是窗口类的嵌套类型】
+    /// <c>DialogueGraphView</c> 是独立的顶层类，访问不到窗口类的私有嵌套类型。
+    /// </summary>
+    /// 【为什么是 public】
+    /// 它出现在 <c>DialogueGraphView</c> 的 public 构造函数签名里 ——
+    /// 用 internal 会触发 CS0051（参数类型可访问性低于方法）。
+    public enum NewNodeKind
+    {
+        /// <summary>普通台词节点。</summary>
+        Talk,
+
+        /// <summary>跨文件跳转节点（T-03）。</summary>
+        Jump,
+
+        /// <summary>图鉴节点（T-02）。</summary>
+        Collect,
+    }
+
+    /// <summary>
     /// 对话图编辑器窗口：把 DialogueGraph 资产画成可拖拽的节点图。
     ///
     /// <para>版本：v1.0｜状态：待评审（T-01 第 3 个交付文件）｜作者角色：AI 智能体｜最后更新：2026-10-29</para>
@@ -57,8 +79,9 @@ namespace MRS.EditorTools.DialogueGraph
         private Label _statusLabel;
         private VisualElement _emptyHint;
 
-        private readonly Dictionary<string, DialogueNodeView> _nodeViews =
-            new Dictionary<string, DialogueNodeView>();
+        /// <summary>全部节点视图（台词 + 跳转，T-03 起）。键为节点 id。</summary>
+        private readonly Dictionary<string, IDialogueNodeView> _nodeViews =
+            new Dictionary<string, IDialogueNodeView>();
 
         /// <summary>重建视图期间抑制 graphViewChanged —— 否则「重建时删除旧元素」会被当成用户删节点处理。</summary>
         private bool _isRebuilding;
@@ -295,24 +318,34 @@ namespace MRS.EditorTools.DialogueGraph
             foreach (var node in _viewModel.Nodes)
             {
                 if (node == null) continue;
-                var view = new DialogueNodeView(node, _viewModel);
-                view.SetPosition(_viewModel.GetNodeRect(node.nodeId));
-                _graphView.AddElement(view);
+
+                // 同一份数据按 IsJumpNode 渲染成两种视图（T-03）：跳转节点有独立的
+                // 外观与校验 UI，且没有输出端口 —— 它是本图的出口，不存在后继。
+                IDialogueNodeView view = node.IsJumpNode
+                    ? new JumpNodeView(node, _viewModel)
+                    : new DialogueNodeView(node, _viewModel);
+
+                ((Node)view).SetPosition(_viewModel.GetNodeRect(node.nodeId));
+                _graphView.AddElement((Node)view);
                 if (!string.IsNullOrEmpty(node.nodeId)) _nodeViews[node.nodeId] = view;
             }
 
-            // 连线：一个节点第 i 条出边 = 它的第 i 个选项（规格 3.2）
+            // 连线：一个节点第 i 条出边 = 它的第 i 个选项（规格 3.2）。
+            // 只有台词节点能当起点（跳转节点没有输出端口）；
+            // 选项级跳转（jumpToGraphAddress 非空）运行时直接切图，不画图内连线。
             foreach (var node in _viewModel.Nodes)
             {
                 if (node?.choices == null) continue;
                 if (!_nodeViews.TryGetValue(node.nodeId, out var sourceView)) continue;
+                if (sourceView is not DialogueNodeView talkSource) continue;
 
                 foreach (var choice in node.choices)
                 {
                     if (choice == null || string.IsNullOrEmpty(choice.nextNodeId)) continue;
+                    if (!string.IsNullOrWhiteSpace(choice.jumpToGraphAddress)) continue;
                     if (!_nodeViews.TryGetValue(choice.nextNodeId, out var targetView)) continue;
 
-                    var edge = sourceView.OutputPort.ConnectTo(targetView.InputPort);
+                    var edge = talkSource.OutputPort.ConnectTo(targetView.InputPort);
                     _graphView.AddElement(edge);
                 }
             }
@@ -357,7 +390,7 @@ namespace MRS.EditorTools.DialogueGraph
                 foreach (var element in change.elementsToRemove)
                 {
                     if (element is Edge edge) HandleEdgeRemoved(edge);
-                    else if (element is DialogueNodeView nodeView) HandleNodeRemoved(nodeView);
+                    else if (element is IDialogueNodeView nodeView) HandleNodeRemoved(nodeView);
                 }
             }
 
@@ -368,10 +401,12 @@ namespace MRS.EditorTools.DialogueGraph
         private void HandleEdgeCreated(Edge edge)
         {
             var source = edge?.output?.node as DialogueNodeView;
-            var target = edge?.input?.node as DialogueNodeView;
+            var target = edge?.input?.node as IDialogueNodeView;
             if (source == null || target == null) return;
 
-            // 一条新连线 = 一个新选项（规格 3.2）
+            // 一条新连线 = 一个新选项（规格 3.2）。
+            // source 用 DialogueNodeView（跳转节点没有输出端口，天然当不了起点）；
+            // target 用契约类型 —— 线连到跳转节点是完全合法的（本图的出口）。
             _viewModel.AddChoice(source.NodeId, target.NodeId);
         }
 
@@ -400,7 +435,7 @@ namespace MRS.EditorTools.DialogueGraph
             return -1;
         }
 
-        private void HandleNodeRemoved(DialogueNodeView nodeView)
+        private void HandleNodeRemoved(IDialogueNodeView nodeView)
         {
             // 级联删除走节点自己的右键菜单 / Ctrl+D；这里只处理「选中后按 Delete」的单点删除
             _viewModel.RemoveNode(nodeView.NodeId);
@@ -408,16 +443,31 @@ namespace MRS.EditorTools.DialogueGraph
 
         // ===== 新建节点 =====
 
-        /// <summary>空白处右键 → 添加节点。坐标从鼠标位置换算到 GraphView 内容坐标系。</summary>
-        private void OnCreateNodeRequested(Vector2 localPosition)
+        /// <summary>
+        /// 空白处右键 → 新建节点。坐标从鼠标位置换算到 GraphView 内容坐标系。
+        /// </summary>
+        private void OnCreateNodeRequested(NewNodeKind kind, Vector2 localPosition)
         {
             if (_viewModel == null) return;
-            _viewModel.AddNode(string.Empty, string.Empty, localPosition);
+
+            switch (kind)
+            {
+                case NewNodeKind.Jump:
+                    _viewModel.AddJumpNode(string.Empty, string.Empty, localPosition);
+                    break;
+                case NewNodeKind.Collect:
+                    // id 留空由策划填 —— 建节点时还不知道要埋哪一条
+                    _viewModel.AddCollectNode(string.Empty, localPosition);
+                    break;
+                default:
+                    _viewModel.AddNode(string.Empty, string.Empty, localPosition);
+                    break;
+            }
         }
 
         // ===== 按钮动作 =====
 
-        /// <summary>检查断链 + 超长文本。结果走 Console（照 AnchorValidator.Report 的格式，不弹窗）。</summary>
+        /// <summary>检查断链 + 跨文件跳转 + 图鉴 + 超长文本。结果走 Console（照 AnchorValidator.Report 的格式，不弹窗）。</summary>
         private void RunValidation()
         {
             if (_viewModel == null) return;
@@ -425,12 +475,23 @@ namespace MRS.EditorTools.DialogueGraph
             var errors = _viewModel.CollectBrokenLinks();
             ReportIssues(errors, _viewModel.NodeCount);
 
+            // 跳转目标检查（T-03）：地址格式 / 目标图存在 / 目标节点存在。
+            // Error 级会阻断保存 —— 运行时遇到会降级结束对话，保存前必须拦住。
+            // 只在非空时上报：ReportIssues 对空列表会打印「✅ 全部完整」，三份检查连调会刷三遍。
+            var jumpIssues = _viewModel.CollectJumpIssues();
+            if (jumpIssues.Count > 0) ReportIssues(jumpIssues, _viewModel.NodeCount);
+
+            // 图鉴 id 检查（T-02）：含空白字符等会导致存档无法匹配的问题。
+            var codexIssues = _viewModel.CollectCodexIssues();
+            if (codexIssues.Count > 0) ReportIssues(codexIssues, _viewModel.NodeCount);
+
             // 超长文本只告警，不判废（规格 3.2、验收 D3）
             DialogueGraphViewModel.ReportTextLengthIssues(_viewModel.CollectTextLengthIssues());
 
-            _statusLabel.text = errors.Count == 0
+            int total = errors.Count + jumpIssues.Count + codexIssues.Count;
+            _statusLabel.text = total == 0
                 ? "检查完成：无断链"
-                : "检查完成：发现 " + errors.Count + " 个问题，详见 Console";
+                : "检查完成：发现 " + total + " 个问题，详见 Console";
         }
 
         private void ReportIssues(List<string> errors, int nodeCount)
@@ -466,11 +527,22 @@ namespace MRS.EditorTools.DialogueGraph
             if (_asset == null || _viewModel == null) return;
 
             var errors = _viewModel.CollectBrokenLinks();
-            if (errors.Count > 0)
+
+            // 跳转 Error（目标图/节点不存在等）与断链同级对待：运行时会降级结束对话，
+            // 落盘前必须拦住。Warning（地址待补）不阻断 —— 写作中间态不该被卡。
+            var jumpErrors = _viewModel.CollectJumpIssues(errorsOnly: true);
+
+            // 图鉴 Error（id 含空白等）同样阻断：这类 id 进存档后无法安全匹配。
+            var codexErrors = _viewModel.CollectCodexIssues(errorsOnly: true);
+
+            if (errors.Count > 0 || jumpErrors.Count > 0 || codexErrors.Count > 0)
             {
                 ReportIssues(errors, _viewModel.NodeCount);
-                Debug.LogError("[对话图] 存在断链，已阻止保存。请修复后重试。");
-                _statusLabel.text = "保存被阻止：存在 " + errors.Count + " 个断链";
+                ReportIssues(jumpErrors, _viewModel.NodeCount);
+                ReportIssues(codexErrors, _viewModel.NodeCount);
+                Debug.LogError("[对话图] 存在断链、无法成立的跳转或非法图鉴 id，已阻止保存。请修复后重试。");
+                _statusLabel.text = "保存被阻止：存在 "
+                    + (errors.Count + jumpErrors.Count + codexErrors.Count) + " 个问题";
                 return;
             }
 
@@ -497,10 +569,17 @@ namespace MRS.EditorTools.DialogueGraph
                 return;
             }
 
-            var selected = _graphView?.selection.OfType<DialogueNodeView>().ToList();
+            // 两种节点视图都算「已选节点」（T-03）
+            var selected = _graphView?.selection
+                .OfType<Node>().OfType<IDialogueNodeView>().ToList();
             if (selected == null || selected.Count == 0)
             {
-                _statusLabel.text = "节点 " + _viewModel.NodeCount;
+                // 未选中时把「埋了几处图鉴」带上 —— 图鉴是散落在图里的隐藏资源，
+                // 没有一个总数就只能靠肉眼逐个节点扫。
+                int codex = _viewModel.CollectPointCount;
+                _statusLabel.text = codex > 0
+                    ? $"节点 {_viewModel.NodeCount}｜图鉴 {codex}"
+                    : "节点 " + _viewModel.NodeCount;
                 return;
             }
 
@@ -509,6 +588,17 @@ namespace MRS.EditorTools.DialogueGraph
             if (node == null)
             {
                 _statusLabel.text = "节点 " + _viewModel.NodeCount;
+                return;
+            }
+
+            // 跳转节点显示跳转目标，说话人/选项数对它没有意义
+            if (node.IsJumpNode)
+            {
+                string entry = string.IsNullOrWhiteSpace(node.jumpToNodeId)
+                    ? "默认入口"
+                    : node.jumpToNodeId.Trim();
+                _statusLabel.text = $"已选 {node.nodeId}｜跳转 → " +
+                    $"{node.jumpToGraphAddress} / {entry}";
                 return;
             }
 
@@ -524,10 +614,10 @@ namespace MRS.EditorTools.DialogueGraph
     /// </summary>
     public class DialogueGraphView : GraphView
     {
-        private readonly System.Action<Vector2> _onCreateNode;
+        private readonly System.Action<NewNodeKind, Vector2> _onCreateNode;
 
-        /// <summary>构造。<paramref name="onCreateNode"/> 接收「内容坐标系」下的落点。</summary>
-        public DialogueGraphView(System.Action<Vector2> onCreateNode)
+        /// <summary>构造。<paramref name="onCreateNode"/> 接收「内容坐标系」下的落点与节点种类。</summary>
+        public DialogueGraphView(System.Action<NewNodeKind, Vector2> onCreateNode)
         {
             _onCreateNode = onCreateNode;
 
@@ -544,13 +634,18 @@ namespace MRS.EditorTools.DialogueGraph
         }
 
         /// <summary>
-        /// 空白处右键菜单：只有「添加节点」一项。
+        /// 空白处右键菜单：添加台词 / 跳转 / 图鉴节点。
         /// 不做复制粘贴 —— 5 章规模不值得，且极易产生 id 冲突（规格 3.2）。
         /// </summary>
         public override void BuildContextualMenu(ContextualMenuPopulateEvent evt)
         {
             Vector2 localPosition = contentViewContainer.WorldToLocal(evt.mousePosition);
-            evt.menu.AppendAction("添加节点", action => _onCreateNode?.Invoke(localPosition));
+            evt.menu.AppendAction("添加节点",
+                action => _onCreateNode?.Invoke(NewNodeKind.Talk, localPosition));
+            evt.menu.AppendAction("添加跳转节点",
+                action => _onCreateNode?.Invoke(NewNodeKind.Jump, localPosition));
+            evt.menu.AppendAction("添加图鉴节点",
+                action => _onCreateNode?.Invoke(NewNodeKind.Collect, localPosition));
             base.BuildContextualMenu(evt);
         }
 

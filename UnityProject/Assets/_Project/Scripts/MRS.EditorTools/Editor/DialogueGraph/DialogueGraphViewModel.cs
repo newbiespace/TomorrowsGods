@@ -78,6 +78,19 @@ namespace MRS.EditorTools.DialogueGraph
         /// <summary>占位符 <c>{PLY_NAME}</c> 等展开后的默认名按几字计。规格 3.2：默认名按 2 字计。</summary>
         private const string PLACEHOLDER_FILLER = "占位";
 
+        /// <summary>跳转目标图下拉里的「未选择」占位文本。</summary>
+        public const string JUMP_NONE_LABEL = "（未选择）";
+
+        /// <summary>跳转目标节点下拉里的「用目标图默认入口」占位文本。</summary>
+        public const string JUMP_DEFAULT_ENTRY_LABEL = "（默认入口）";
+
+        /// <summary>
+        /// AssetDatabase 搜索对话图的过滤器。
+        /// 刻意写成字面量而不用 <c>nameof(DialogueGraphAsset)</c> —— 后者会拿到别名字符串
+        /// "DialogueGraphAsset"（真实类型名是 DialogueGraph），搜索会零命中。
+        /// </summary>
+        private const string GraphTypeFilter = "t:DialogueGraph";
+
         private static readonly Regex PlaceholderPattern =
             new Regex(@"\{[A-Za-z_]+\}", RegexOptions.Compiled);
 
@@ -189,6 +202,39 @@ namespace MRS.EditorTools.DialogueGraph
             };
             _nodes.Add(node);
             _nodePositions[node.nodeId] = new Rect(position.x, position.y, NODE_WIDTH, NODE_HEIGHT);
+
+            MarkDirty(true);
+            OnStructureChanged?.Invoke();
+            return node;
+        }
+
+        /// <summary>
+        /// 【T-03】新增一个「跳转节点」：它的 <c>jumpToGraphAddress</c> 非空，运行时推进到这里
+        /// 会切到另一张对话图。普通台词节点与跳转节点在数据层是同一个 <c>DialogueNode</c> 类型，
+        /// 区别只在于这个字段是否为空 —— 所以老数据无需迁移，新建时埋好字段即可。
+        ///
+        /// <para>跳转节点默认不带正文：不带正文时它是「透明传送门」，玩家看不到它，
+        /// 到达即被送走。若想让章节切换前有一句收尾台词，直接在节点视图里填正文即可。</para>
+        /// </summary>
+        public DialogueNode AddJumpNode(string graphAddress, string targetNodeId, Vector2 position)
+        {
+            if (_graph == null) return null;
+
+            RecordUndo("添加跳转节点");
+            var node = new DialogueNode
+            {
+                nodeId = GenerateNodeId(),
+                speaker = string.Empty,
+                text = string.Empty,
+                portraitId = string.Empty,
+                nextNodeId = string.Empty,
+                jumpToGraphAddress = graphAddress ?? string.Empty,
+                jumpToNodeId = targetNodeId ?? string.Empty,
+                choices = new List<DialogueChoice>()
+            };
+            _nodes.Add(node);
+            _nodePositions[node.nodeId] =
+                new Rect(position.x, position.y, NODE_WIDTH, NODE_HEIGHT);
 
             MarkDirty(true);
             OnStructureChanged?.Invoke();
@@ -343,6 +389,357 @@ namespace MRS.EditorTools.DialogueGraph
             choice.nextNodeId = toNodeId ?? string.Empty;
             MarkDirty(true);
             OnNodeChanged?.Invoke(from);
+        }
+
+        // ===== 跨文件跳转（T-03） =====
+
+        /// <summary>【T-03】写入节点级跳转目标。传空 address 即取消跳转，退回本图内推进。</summary>
+        public void SetNodeJump(string nodeId, string graphAddress, string targetNodeId)
+        {
+            var node = GetNode(nodeId);
+            if (node == null) return;
+
+            // 「是不是跳转节点」翻转时，视图类型也要换（JumpNodeView ⇄ DialogueNodeView），
+            // 所以这时必须发结构变更而不是内容变更，否则窗口只刷新内容、不换视图类型。
+            bool wasJump = node.IsJumpNode;
+
+            RecordUndo("修改跨文件跳转");
+            node.jumpToGraphAddress = graphAddress ?? string.Empty;
+            node.jumpToNodeId = targetNodeId ?? string.Empty;
+            MarkDirty(true);
+
+            if (wasJump != node.IsJumpNode) OnStructureChanged?.Invoke();
+            else OnNodeChanged?.Invoke(node);
+        }
+
+        /// <summary>
+        /// 【T-03】写入选项级跳转目标（「选了就跳章」）。
+        /// 非空 address 在运行时优先于 <c>nextNodeId</c>，且不画本图内的连线。
+        /// </summary>
+        public bool SetChoiceJump(
+            string fromNodeId, int choiceIndex, string graphAddress, string targetNodeId)
+        {
+            var from = GetNode(fromNodeId);
+            if (from?.choices == null) return false;
+            if (choiceIndex < 0 || choiceIndex >= from.choices.Count) return false;
+            var choice = from.choices[choiceIndex];
+            if (choice == null) return false;
+
+            RecordUndo("修改选项跨文件跳转");
+            choice.jumpToGraphAddress = graphAddress ?? string.Empty;
+            choice.jumpToNodeId = targetNodeId ?? string.Empty;
+            MarkDirty(true);
+            OnNodeChanged?.Invoke(from);
+            return true;
+        }
+
+        /// <summary>
+        /// 扫描工程里全部 DialogueGraph，收集它们的 address，供视图的下拉选择使用。
+        /// 这是编辑器侧的发现机制，只为了方便填写；运行时寻址看的是
+        /// <c>DialogueRunner.graphLibrary</c> 与其注入的 Provider，与这里无关。
+        /// </summary>
+        public List<string> GetKnownGraphAddresses()
+        {
+            var list = new List<string>();
+            foreach (var guid in AssetDatabase.FindAssets(GraphTypeFilter))
+            {
+                var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(
+                    AssetDatabase.GUIDToAssetPath(guid));
+                if (graph == null) continue;
+
+                var address = graph.GetAddress();
+                if (string.IsNullOrWhiteSpace(address)) continue;
+                if (!list.Contains(address)) list.Add(address);
+            }
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+
+        /// <summary>
+        /// 按 address 找对话图。**当前正在编辑的图优先** —— 它可能还没落盘，
+        /// 或刚改过 graphAddress 还没进 FindAssets 的索引。
+        /// </summary>
+        public DialogueGraphAsset FindGraphByAddress(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address)) return null;
+
+            string key = address.Trim();
+            if (_graph != null && _graph.GetAddress() == key) return _graph;
+
+            foreach (var guid in AssetDatabase.FindAssets(GraphTypeFilter))
+            {
+                var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(
+                    AssetDatabase.GUIDToAssetPath(guid));
+                if (graph != null && graph.GetAddress() == key) return graph;
+            }
+            return null;
+        }
+
+        /// <summary>取某张图的全部节点 id，供「目标节点」下拉使用。找不到图时返回空列表。</summary>
+        public List<string> GetGraphNodeIds(string address)
+        {
+            var result = new List<string>();
+            var graph = FindGraphByAddress(address);
+            if (graph?.nodes == null) return result;
+
+            foreach (var n in graph.nodes)
+                if (n != null && !string.IsNullOrEmpty(n.nodeId)) result.Add(n.nodeId);
+            return result;
+        }
+
+        /// <summary>
+        /// 校验一次跨文件跳转能否成立。只做静态检查（地址格式 → 图存在 → 节点存在），
+        /// 不加载任何资源。结果分三档，视图据此显示「可跳 / 待补 / 跳不了」。
+        /// </summary>
+        public JumpValidation ValidateJump(string graphAddress, string targetNodeId)
+        {
+            if (string.IsNullOrWhiteSpace(graphAddress))
+                return new JumpValidation(JumpStatus.Warning, "未选择目标图");
+
+            string address = graphAddress.Trim();
+
+            if (!DialogueGraphAsset.IsValidAddress(address))
+                return new JumpValidation(JumpStatus.Warning,
+                    $"地址「{address}」不符合命名规范（应为 game/… 或 mod.<作者>/…）");
+
+            var target = FindGraphByAddress(address);
+            if (target == null)
+                return new JumpValidation(JumpStatus.Error,
+                    $"找不到 address「{address}」对应的对话图。运行时请把这张图加进 " +
+                    "DialogueRunner 的 graphLibrary，否则会降级结束对话。");
+
+            if (string.IsNullOrWhiteSpace(targetNodeId))
+            {
+                var entry = target.GetDefaultStartNodeId();
+                return string.IsNullOrEmpty(entry)
+                    ? new JumpValidation(JumpStatus.Error,
+                        $"目标图「{address}」里没有任何有效节点，无法确定入口")
+                    : new JumpValidation(JumpStatus.Ok,
+                        $"→ {address} 的默认入口「{entry}」");
+            }
+
+            if (target.GetNode(targetNodeId) == null)
+                return new JumpValidation(JumpStatus.Error,
+                    $"目标图「{address}」里找不到节点「{targetNodeId}」");
+
+            return new JumpValidation(JumpStatus.Ok, $"→ {address} / {targetNodeId}");
+        }
+
+        /// <summary>
+        /// 收集本图里全部跨文件跳转的问题（节点级 + 选项级），供「检查断链」一并报出。
+        /// 只报 Warning / Error，Ok 与未配置的不报。
+        /// <para><paramref name="errorsOnly"/> = true 时只报 Error（供保存阻断用）：
+        /// Warning 是「待补」的写作中间态，正在写到一半的 address 不该拦住保存。</para>
+        /// </summary>
+        public List<string> CollectJumpIssues(bool errorsOnly = false)
+        {
+            var issues = new List<string>();
+            if (_nodes == null) return issues;
+
+            foreach (var n in _nodes)
+            {
+                if (n == null) continue;
+
+                AddJumpIssue(issues, "节点 " + n.nodeId, n.jumpToGraphAddress, n.jumpToNodeId, errorsOnly);
+                if (n.choices == null) continue;
+
+                for (int i = 0; i < n.choices.Count; i++)
+                {
+                    var c = n.choices[i];
+                    if (c == null) continue;
+                    AddJumpIssue(issues, $"节点 {n.nodeId} 的选项 {i + 1}",
+                        c.jumpToGraphAddress, c.jumpToNodeId, errorsOnly);
+                }
+            }
+            return issues;
+        }
+
+        private void AddJumpIssue(
+            List<string> issues, string where, string address, string targetNodeId,
+            bool errorsOnly = false)
+        {
+            if (string.IsNullOrWhiteSpace(address)) return;
+
+            var v = ValidateJump(address, targetNodeId);
+            if (v.Status == JumpStatus.Ok) return;
+            if (errorsOnly && v.Status != JumpStatus.Error) return;
+            issues.Add($"{where}：{v.Message}");
+        }
+
+        // ===== 图鉴收集（T-02） =====
+
+        /// <summary>图鉴 id 的建议前缀。数据字典尚未规定条目前缀，这里按既有命名风格提议，校验只告警不阻断。</summary>
+        public const string CODEX_ID_PREFIX = "codex_";
+
+        /// <summary>【T-02】写入节点级图鉴条目 id。传空即取消（不再解锁任何条目）。</summary>
+        public void SetNodeCollect(string nodeId, string codexId)
+        {
+            var node = GetNode(nodeId);
+            if (node == null) return;
+
+            RecordUndo("修改图鉴条目");
+            node.collectCodexId = codexId ?? string.Empty;
+            MarkDirty(true);
+            // 「是不是图鉴节点」不影响视图类型（徽标在同一张视图里显隐），故只发内容变更
+            OnNodeChanged?.Invoke(node);
+        }
+
+        /// <summary>【T-02】写入选项级图鉴条目 id（「选了才解锁」）。</summary>
+        public bool SetChoiceCollect(string fromNodeId, int choiceIndex, string codexId)
+        {
+            var from = GetNode(fromNodeId);
+            if (from?.choices == null) return false;
+            if (choiceIndex < 0 || choiceIndex >= from.choices.Count) return false;
+            var choice = from.choices[choiceIndex];
+            if (choice == null) return false;
+
+            RecordUndo("修改选项图鉴条目");
+            choice.collectCodexId = codexId ?? string.Empty;
+            MarkDirty(true);
+            OnNodeChanged?.Invoke(from);
+            return true;
+        }
+
+        /// <summary>
+        /// 【T-02】新增一个专门的图鉴节点：正文留空、只带 <c>collectCodexId</c>。
+        /// 与 T-03 的 AddJumpNode 对称 —— 给策划一个「我就是来埋图鉴的」明确入口，
+        /// 不必每次都先建普通节点再去填 id。
+        /// </summary>
+        public DialogueNode AddCollectNode(string codexId, Vector2 position)
+        {
+            if (_graph == null) return null;
+
+            RecordUndo("添加图鉴节点");
+            var node = new DialogueNode
+            {
+                nodeId = GenerateNodeId(),
+                speaker = string.Empty,
+                text = string.Empty,
+                portraitId = string.Empty,
+                nextNodeId = string.Empty,
+                collectCodexId = codexId ?? string.Empty,
+                choices = new List<DialogueChoice>()
+            };
+            _nodes.Add(node);
+            _nodePositions[node.nodeId] =
+                new Rect(position.x, position.y, NODE_WIDTH, NODE_HEIGHT);
+
+            MarkDirty(true);
+            OnStructureChanged?.Invoke();
+            return node;
+        }
+
+        /// <summary>
+        /// 【T-02】校验一个图鉴条目 id。只做静态检查，不查任何图鉴资产（图鉴库尚未落地）。
+        /// <para>分档：空 = None；含空白 = Error（存档里无法安全匹配）；
+        /// 不以 <c>codex_</c> 开头、或本图内重复 = Warning。</para>
+        /// </summary>
+        public CollectValidation ValidateCollect(string codexId)
+        {
+            if (string.IsNullOrWhiteSpace(codexId))
+                return new CollectValidation(CollectStatus.None, string.Empty);
+
+            string id = codexId.Trim();
+
+            // Error：空白字符会破坏 id 匹配 —— 手工编辑存档时极易出错，必须拦在保存前
+            foreach (char c in id)
+            {
+                if (!char.IsWhiteSpace(c)) continue;
+                return new CollectValidation(CollectStatus.Error,
+                    $"图鉴 id「{id}」含空白字符，无法安全匹配，请改用下划线");
+            }
+
+            bool badPrefix = !id.StartsWith(CODEX_ID_PREFIX, StringComparison.Ordinal);
+            int occurrences = CountCollectOccurrences(id);
+
+            if (badPrefix && occurrences > 1)
+                return new CollectValidation(CollectStatus.Warning,
+                    $"「{id}」不以 {CODEX_ID_PREFIX} 开头，且在本图里出现 {occurrences} 次");
+            if (badPrefix)
+                return new CollectValidation(CollectStatus.Warning,
+                    $"建议用 {CODEX_ID_PREFIX}<类别>_<名称> 格式（例 {CODEX_ID_PREFIX}plant_dandelion）");
+            if (occurrences > 1)
+                return new CollectValidation(CollectStatus.Warning,
+                    $"「{id}」在本图里出现 {occurrences} 次（重复解锁不会叠加，多半是填重了）");
+
+            return new CollectValidation(CollectStatus.Ok, $"图鉴：{id}");
+        }
+
+        /// <summary>统计某个 id 在本图里被埋了几次（节点级 + 选项级）。</summary>
+        private int CountCollectOccurrences(string id)
+        {
+            if (_nodes == null || string.IsNullOrEmpty(id)) return 0;
+
+            int count = 0;
+            foreach (var n in _nodes)
+            {
+                if (n == null) continue;
+                if (string.Equals(n.collectCodexId?.Trim(), id, StringComparison.Ordinal)) count++;
+                if (n.choices == null) continue;
+
+                foreach (var c in n.choices)
+                {
+                    if (c == null) continue;
+                    if (string.Equals(c.collectCodexId?.Trim(), id, StringComparison.Ordinal)) count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// 【T-02】收集本图里全部图鉴问题，供「检查断链」一并报出。
+        /// <para><paramref name="errorsOnly"/> = true 时只报 Error（供保存阻断用）。</para>
+        /// </summary>
+        public List<string> CollectCodexIssues(bool errorsOnly = false)
+        {
+            var issues = new List<string>();
+            if (_nodes == null) return issues;
+
+            foreach (var n in _nodes)
+            {
+                if (n == null) continue;
+                AddCollectIssue(issues, "节点 " + n.nodeId, n.collectCodexId, errorsOnly);
+                if (n.choices == null) continue;
+
+                for (int i = 0; i < n.choices.Count; i++)
+                {
+                    var c = n.choices[i];
+                    if (c == null) continue;
+                    AddCollectIssue(issues, $"节点 {n.nodeId} 的选项 {i + 1}",
+                        c.collectCodexId, errorsOnly);
+                }
+            }
+            return issues;
+        }
+
+        private void AddCollectIssue(
+            List<string> issues, string where, string codexId, bool errorsOnly)
+        {
+            if (string.IsNullOrWhiteSpace(codexId)) return;
+
+            var v = ValidateCollect(codexId);
+            if (v.Status == CollectStatus.Ok || v.Status == CollectStatus.None) return;
+            if (errorsOnly && v.Status != CollectStatus.Error) return;
+            issues.Add($"{where}：{v.Message}");
+        }
+
+        /// <summary>【T-02】本图埋了多少处图鉴（节点级 + 选项级）。供状态栏显示。</summary>
+        public int CollectPointCount
+        {
+            get
+            {
+                if (_nodes == null) return 0;
+                int count = 0;
+                foreach (var n in _nodes)
+                {
+                    if (n == null) continue;
+                    if (n.IsCollectNode) count++;
+                    if (n.choices == null) continue;
+                    foreach (var c in n.choices)
+                        if (c != null && !string.IsNullOrWhiteSpace(c.collectCodexId)) count++;
+                }
+                return count;
+            }
         }
 
         /// <summary>
@@ -780,6 +1177,17 @@ namespace MRS.EditorTools.DialogueGraph
                 ? "（未填）"
                 : TruncateForPreview(choice.text, SUMMARY_CHARS);
 
+            // T-03：跨文件跳转优先于本图内续接。目标不在本图，**画不出连线**，
+            // 所以去向只能靠这行文字说清楚 —— 这就是连线渲染适配在选项侧的落点。
+            if (!string.IsNullOrWhiteSpace(choice.jumpToGraphAddress))
+            {
+                string entry = string.IsNullOrWhiteSpace(choice.jumpToNodeId)
+                    ? "默认入口"
+                    : choice.jumpToNodeId;
+                return label + " ⇥ 跳图 " +
+                       TruncateForPreview(choice.jumpToGraphAddress.Trim(), 26) + " / " + entry;
+            }
+
             string target = string.IsNullOrEmpty(choice.nextNodeId)
                 ? "（结束）"
                 : "→ " + GetNodePreview(choice.nextNodeId);
@@ -847,5 +1255,72 @@ namespace MRS.EditorTools.DialogueGraph
     public sealed class NodePositionFile
     {
         public List<NodePositionEntry> items = new List<NodePositionEntry>();
+    }
+
+    /// <summary>跨文件跳转的静态校验分档。</summary>
+    public enum JumpStatus
+    {
+        /// <summary>可以跳。</summary>
+        Ok,
+
+        /// <summary>能跳但有隐患（地址不合规范、尚未选目标图）。只告警，不阻断保存。</summary>
+        Warning,
+
+        /// <summary>跳不了：目标图或目标节点不存在。</summary>
+        Error,
+    }
+
+    /// <summary>
+    /// 一次跳转校验的结论：分档 + 一句人话说明。
+    /// 说明文本是必须的 —— 颜色之外必须有文字，满足色觉友好（R：不靠颜色单独传达信息）。
+    /// </summary>
+    public struct JumpValidation
+    {
+        /// <summary>结论分档。</summary>
+        public JumpStatus Status;
+
+        /// <summary>给策划看的说明。</summary>
+        public string Message;
+
+        public JumpValidation(JumpStatus status, string message)
+        {
+            Status = status;
+            Message = message ?? string.Empty;
+        }
+    }
+
+    /// <summary>【T-02】图鉴条目 id 的静态校验分档。</summary>
+    public enum CollectStatus
+    {
+        /// <summary>未配置（id 为空）。不是问题，绝大多数节点都属于这一档。</summary>
+        None,
+
+        /// <summary>可以解锁。</summary>
+        Ok,
+
+        /// <summary>能解锁但有隐患（不合建议格式、本图内重复）。只告警，不阻断保存。</summary>
+        Warning,
+
+        /// <summary>不能解锁：id 含空白字符。这类 id 进存档后无法安全匹配。</summary>
+        Error,
+    }
+
+    /// <summary>
+    /// 【T-02】一次图鉴校验的结论：分档 + 一句人话说明。同 <c>JumpValidation</c>，
+    /// 文字是必须的，颜色只是辅助。
+    /// </summary>
+    public struct CollectValidation
+    {
+        /// <summary>结论分档。</summary>
+        public CollectStatus Status;
+
+        /// <summary>给策划看的说明。</summary>
+        public string Message;
+
+        public CollectValidation(CollectStatus status, string message)
+        {
+            Status = status;
+            Message = message ?? string.Empty;
+        }
     }
 }

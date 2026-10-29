@@ -20,6 +20,45 @@ namespace MRS.Core.Dialogue
         /// </summary>
         public string nextNodeId;
 
+        /// <summary>
+        /// 【T-03 跨文件跳转】目标图的 address，例：game/dialogue/ch2_open。
+        /// 非空 = 本节点是跳转节点：推进到这里时切到另一张对话图（跨章 / 跨场景叙事）。
+        /// 为空 = 本图内推进（nextNodeId / choices）—— 老数据全部留空，行为完全不变。
+        ///
+        /// 【为什么存 address 字符串，而不是直接持有 DialogueGraph 引用】
+        /// 90-技术规范/04 §1 强制：引用必须走字符串 address，严禁 GUID / 工程路径 / Resources.Load。
+        /// 直接持有资产引用会在资源移动、重导入、合并冲突时断链，且 Mod 无法扩展。
+        /// </summary>
+        public string jumpToGraphAddress;
+
+        /// <summary>
+        /// 【T-03】目标图内的入口节点 id。
+        /// 留空则用目标图的 defaultStartNodeId（再留空则取其第一个有效节点）。
+        /// </summary>
+        public string jumpToNodeId;
+
+        /// <summary>本节点是否是跨文件跳转节点。</summary>
+        public bool IsJumpNode => !string.IsNullOrWhiteSpace(jumpToGraphAddress);
+
+        /// <summary>
+        /// 【T-02 图鉴收集】本节点埋的图鉴条目 id，例：<c>codex_plant_dandelion</c>。
+        /// 非空 = 玩家推进到本节点时，该条目被写进存档的 <c>unlockedCodex</c>。
+        /// 为空 = 普通节点，行为与老数据一字不变。
+        ///
+        /// 【为什么只存 id 字符串】
+        /// 90-技术规范/01 §5.5 存档硬纪律：存 id 而非对象引用 ——
+        /// 美术重做图鉴资产、条目改名换图，都不会让老存档失效。
+        ///
+        /// 【为什么放在节点上而不是单独建一类节点】
+        /// 与 T-03 的跳转字段同理：数据层不新增类型，老资产反序列化后该字段为空，
+        /// 走原有分支，无需迁移。「埋图鉴」是任意台词节点都能带的一个属性，
+        /// 而不是一种排他身份 —— 一句话既能是剧情，也能顺手给出一条图鉴。
+        /// </summary>
+        public string collectCodexId;
+
+        /// <summary>本节点是否埋了图鉴条目。</summary>
+        public bool IsCollectNode => !string.IsNullOrWhiteSpace(collectCodexId);
+
         /// <summary>选择项。为空则为普通台词节点（靠 nextNodeId 续接）。</summary>
         public List<DialogueChoice> choices;
     }
@@ -31,6 +70,16 @@ namespace MRS.Core.Dialogue
 
         /// <summary>选择后跳转的节点 id。</summary>
         public string nextNodeId;
+
+        /// <summary>
+        /// 【T-03 跨文件跳转】选择后要跳到的**另一张对话图**的 address。
+        /// 非空时优先于 nextNodeId —— 「选了就跳章」这类分支靠它表达。
+        /// 与节点级 jumpToGraphAddress 共用同一套解析逻辑，语义一致。
+        /// </summary>
+        public string jumpToGraphAddress;
+
+        /// <summary>【T-03】目标图内的入口节点 id。留空则用目标图默认入口。</summary>
+        public string jumpToNodeId;
 
         /// <summary>
         /// 条件表达式（极简语法，由 HeartDimensions 校验）。
@@ -52,6 +101,32 @@ namespace MRS.Core.Dialogue
 
         /// <summary>奖励数值（正为增加，负为减少）。</summary>
         public int rewardAmount;
+
+        /// <summary>
+        /// 【T-02 图鉴收集】选择本项后解锁的图鉴条目 id。
+        /// 与节点级 <c>collectCodexId</c> 共用同一套写入逻辑：
+        /// 「你蹲下来仔细看那朵野花」→ 解锁蒲公英条目，这类叙事后果靠它表达。
+        /// 非空即写入存档 <c>unlockedCodex</c>，为空则无副作用。
+        /// </summary>
+        public string collectCodexId;
+    }
+
+    /// <summary>
+    /// 对话图寻址器。跨文件跳转只认「address 字符串」。
+    ///
+    /// 【为什么要有这个接口，而不是直接在 Core 里调 Addressables】
+    /// 90-技术规范/04 要求按 address 引用。Addressables 包虽已安装，
+    /// 但工程尚未搭建分组，且 MRS.Core.asmdef 目前只引用 Unity.InputSystem ——
+    /// 为一个尚未落地的加载方式提前给 Core 加程序集依赖，属于过度设计。
+    /// 所以这里只定义接口：
+    ///   · 现在：DialogueRunner 内置的「图库直引」实现（graphLibrary）即可跑通全部流程；
+    ///   · 将来：外部注入一个 Addressables 实现即可，调用方与数据结构零改动。
+    /// 持久化的键始终是 address 字符串，规范照样满足。
+    /// </summary>
+    public interface IDialogueGraphProvider
+    {
+        /// <summary>按 address 取图。取不到返回 null —— 调用方负责降级，不抛异常。</summary>
+        DialogueGraph Resolve(string address);
     }
 
     /// <summary>
@@ -60,22 +135,63 @@ namespace MRS.Core.Dialogue
     /// 【为什么先做运行时、不做可视化编辑器】
     /// 编辑器是锦上添花，先确保对话能跑通、能存档、能影响现实。
     /// GraphView 编辑器是 3-5 天的活，但它服务的对象必须先存在。
+    ///
+    /// 【T-03】新增跨文件跳转：节点/选项可携带 jumpToGraphAddress，按 address
+    /// 切到另一张对话图。寻址走 graphLibrary + 可注入的 IDialogueGraphProvider。
     /// </summary>
     public class DialogueRunner : MonoBehaviour
     {
+        /// <summary>
+        /// 一次对话内允许的**累计**跳转次数上限（End 时归零）。
+        /// 防 A→B→A 这类循环跳转把主线程卡死 —— 内容错误不该变成死机。
+        /// </summary>
+        private const int MaxJumpChain = 32;
+
         [Header("数据")]
+        [Tooltip("入口对话图。留空则由 StartDialogueAt(address, …) 指定。")]
         [SerializeField] private DialogueGraph graph;
+
+        [Tooltip("跨文件跳转的图库：JumpNode 按 address 在这里寻址。" +
+                 "Addressables 分组落地后可改为注入 IDialogueGraphProvider。")]
+        [SerializeField] private DialogueGraph[] graphLibrary;
+
+        private DialogueGraph _currentGraph;
+        private Dictionary<string, DialogueGraph> _graphIndex;
+        private IDialogueGraphProvider _externalProvider;
+        private int _jumpDepth;
 
         private DialogueNode _current;
 
         /// <summary>当前节点，无数据时为 null。</summary>
         public DialogueNode CurrentNode => _current;
 
+        /// <summary>当前所处的对话图。跨文件跳转后会变。</summary>
+        public DialogueGraph CurrentGraph => _currentGraph != null ? _currentGraph : graph;
+
         /// <summary>节点切换事件。UI 订阅此事件刷新显示。</summary>
         public event Action<DialogueNode> OnNodeChanged;
 
         /// <summary>对话结束事件。参数为最终写入的日记条目数。</summary>
         public event Action OnDialogueEnded;
+
+        /// <summary>
+        /// 跨文件跳转切图事件，参数为跳转后的图。
+        /// 章节标题卡、场景切换、BGM 切换都订阅它 —— 这是「时间流动」的机械表达点。
+        /// </summary>
+        public event Action<DialogueGraph> OnGraphChanged;
+
+        /// <summary>
+        /// 跨文件跳转失败事件，参数为没能解析到的 address。
+        /// 【红线 II：无惩罚性失败】跳转失败**不抛异常、不中断游戏、不弹失败框**，
+        /// 只写告警并降级结束当前对话；订阅方可据此显示一句叙事兜底。
+        /// </summary>
+        public event Action<string> OnJumpFailed;
+
+        /// <summary>
+        /// 【T-02】解锁了一条新的图鉴条目，参数为条目 id。
+        /// 图鉴 UI 的「获得条目」提示订阅它 —— 已在存档里的重复到达不会触发。
+        /// </summary>
+        public event Action<string> OnCodexUnlocked;
 
         [Header("依赖（自动查找，可留空）")]
         [SerializeField] private MRS.Core.Save.SaveSystem saveSystem;
@@ -87,14 +203,54 @@ namespace MRS.Core.Dialogue
             if (worldDirector == null) worldDirector = MRS.Core.World.WorldStateDirector.Instance;
         }
 
+        /// <summary>
+        /// 存档系统的兜底访问器。
+        ///
+        /// 【为什么每次都要再兜一次】
+        /// Awake 在不同 GameObject 之间的执行顺序是未定义的。若 SaveSystem 的 Awake
+        /// 晚于本组件，Awake 里缓存下来的就是 null，之后「选项奖励写入五维」「选择写入日记」
+        /// 会全部静默跳过 —— 玩家选了却什么也没发生，且 Console 一声不响。
+        /// 所以真正的使用点必须再兜底一次，而不是信任 Awake 时的那次赋值。
+        /// </summary>
+        private MRS.Core.Save.SaveSystem Save =>
+            saveSystem != null ? saveSystem : (saveSystem = MRS.Core.Save.SaveSystem.Instance);
+
+        /// <summary>从默认图（Inspector 上的 graph）的某个节点开始。</summary>
         public void StartDialogue(string startNodeId, Action onComplete = null)
         {
-            if (graph == null)
+            StartDialogueAt(null, startNodeId, onComplete);
+        }
+
+        /// <summary>
+        /// 从指定图开始。graphAddress 为空时退回默认图。
+        ///
+        /// 【为什么叫 StartDialogueAt 而不是 StartDialogue 的重载】
+        /// 若也命名为 StartDialogue，调用 StartDialogue("a01", null) 会在
+        /// (string, Action) 与 (string, string, Action) 之间产生二义性，编译不过。
+        /// 换个名字零成本，语义还更清楚。
+        /// </summary>
+        public void StartDialogueAt(string graphAddress, string startNodeId, Action onComplete = null)
+        {
+            var target = string.IsNullOrWhiteSpace(graphAddress)
+                ? graph
+                : ResolveGraph(graphAddress);
+
+            if (target == null)
             {
-                Debug.LogError("[Dialogue] 未指定 DialogueGraph");
+                Debug.LogError(
+                    "[Dialogue] 找不到对话图：" +
+                    (string.IsNullOrWhiteSpace(graphAddress) ? "(默认图 graph 为空)" : graphAddress));
                 onComplete?.Invoke();
                 return;
             }
+
+            _jumpDepth = 0;
+            if (!ReferenceEquals(_currentGraph, target))
+            {
+                _currentGraph = target;
+                OnGraphChanged?.Invoke(target);
+            }
+
             _onComplete = onComplete;
             GoTo(startNodeId);
         }
@@ -103,13 +259,27 @@ namespace MRS.Core.Dialogue
 
         public void GoTo(string nodeId)
         {
-            var node = graph?.GetNode(nodeId);
+            var node = CurrentGraph?.GetNode(nodeId);
             if (node == null)
             {
                 Debug.LogWarning($"[Dialogue] 找不到节点：{nodeId}，结束对话");
                 End();
                 return;
             }
+
+            // 【T-02】推进到本节点即解锁它埋的图鉴条目。
+            // 必须放在透明传送门判定**之前**：否则挂在透明跳转节点上的条目会被静默吞掉 ——
+            // 玩家永远拿不到，Console 还一声不响。收集是内容层，不该有这种无声丢失。
+            UnlockCodex(node.collectCodexId);
+
+            // 透明传送门：跳转节点若既没正文也没选项，就当作纯中转，玩家看不到它，
+            // 直接被送走。这样「旁白收尾 → 下一章」不必硬塞一句空台词。
+            if (IsTransparentJump(node))
+            {
+                PerformJump(node.jumpToGraphAddress, node.jumpToNodeId);
+                return;
+            }
+
             _current = node;
             OnNodeChanged?.Invoke(node);
         }
@@ -132,15 +302,26 @@ namespace MRS.Core.Dialogue
             ApplyReward(choice);
 
             // 关键：把选择写入日记。这是「你的日记就是玩家的一生」的机械表达。
-            if (!string.IsNullOrWhiteSpace(choice.diaryNote) && saveSystem != null)
+            var save = Save;
+            if (!string.IsNullOrWhiteSpace(choice.diaryNote) && save != null)
             {
                 var entry = new MRS.Core.Save.SaveData.DiaryEntry
                 {
-                    day = saveSystem.Current.gameDay,
+                    day = save.Current.gameDay,
                     text = choice.diaryNote,
                     mood = _current.speaker
                 };
-                saveSystem.Current.diary.Add(entry);
+                save.Current.diary.Add(entry);
+            }
+
+            // 【T-02】选了就解锁：与节点级共用 UnlockCodex（幂等，重复选不叠加）。
+            UnlockCodex(choice.collectCodexId);
+
+            // 跨文件跳转优先于本图内续接：「选了就跳章」的分支靠它表达。
+            if (!string.IsNullOrWhiteSpace(choice.jumpToGraphAddress))
+            {
+                PerformJump(choice.jumpToGraphAddress, choice.jumpToNodeId);
+                return;
             }
 
             if (string.IsNullOrEmpty(choice.nextNodeId)) End();
@@ -153,6 +334,15 @@ namespace MRS.Core.Dialogue
             if (_current == null) return;
             // 有选项的节点：玩家必须做选择，Advance 不替他决定。
             if (_current.choices != null && _current.choices.Count > 0) return;
+
+            // 跨文件跳转：带正文的跳转节点先把这句说完，玩家点「继续」时才真正跳走。
+            // 不带正文的已在 GoTo 里被当作透明传送门提前处理。
+            if (_current.IsJumpNode)
+            {
+                PerformJump(_current.jumpToGraphAddress, _current.jumpToNodeId);
+                return;
+            }
+
             // 无选项但有续接节点：线性推进（长段旁白/记忆回放靠它流动）。
             if (!string.IsNullOrEmpty(_current.nextNodeId))
             {
@@ -163,12 +353,54 @@ namespace MRS.Core.Dialogue
         }
 
         /// <summary>
+        /// 【T-02】解锁一条图鉴条目，写入 <c>SaveSystem.Current.unlockedCodex</c>。
+        ///
+        /// <para>【幂等】同一 id 只写一次，重复到达不会堆重复条目 ——
+        /// 对话里反复经过同一节点是常态，图鉴不该被刷成一长串。</para>
+        ///
+        /// <para>【红线 II：无惩罚性失败】存档系统缺失时**不抛异常、不中断对话**，
+        /// 只写一条告警并继续。图鉴是锦上添花的内容层，绝不能因为它把对话卡住。</para>
+        ///
+        /// <returns>是否**新**解锁（已在列表里则返回 false，用于判断要不要弹提示）。</returns>
+        /// </summary>
+        public bool UnlockCodex(string codexId)
+        {
+            if (string.IsNullOrWhiteSpace(codexId)) return false;
+            string id = codexId.Trim();
+
+            var save = Save;
+            if (save?.Current == null)
+            {
+                Debug.LogWarning(
+                    $"[Dialogue] 图鉴「{id}」未能写入：SaveSystem 未就绪。" +
+                    "已跳过，对话继续（图鉴缺失不影响流程）。");
+                return false;
+            }
+
+            // JsonUtility.FromJson 遇到存档里缺失该字段时不会补默认值，
+            // 反序列化后可能是 null —— 这里显式兜底，否则 Add 直接空引用崩溃。
+            var list = save.Current.unlockedCodex;
+            if (list == null)
+            {
+                list = new List<string>();
+                save.Current.unlockedCodex = list;
+            }
+
+            if (list.Contains(id)) return false;
+
+            list.Add(id);
+            OnCodexUnlocked?.Invoke(id);
+            return true;
+        }
+
+        /// <summary>
         /// 把选项的五维奖励写入存档。维度表与 CheckCondition 一致：
         /// courage / tenderness / knowledge / protection / childlike。
         /// </summary>
         private void ApplyReward(DialogueChoice choice)
         {
-            if (saveSystem == null) return;
+            var save = Save;
+            if (save == null) return;
             if (string.IsNullOrWhiteSpace(choice.rewardDimension) || choice.rewardAmount == 0) return;
 
             int dimIndex = choice.rewardDimension switch
@@ -182,15 +414,164 @@ namespace MRS.Core.Dialogue
             };
             if (dimIndex < 0) return;
 
-            saveSystem.Current.AddHeartDimension(dimIndex, choice.rewardAmount);
+            save.Current.AddHeartDimension(dimIndex, choice.rewardAmount);
         }
 
         private void End()
         {
             _current = null;
+            _jumpDepth = 0;
             _onComplete?.Invoke();
             OnDialogueEnded?.Invoke();
             _onComplete = null;
+        }
+
+        // ===== 跨文件跳转（T-03） =====
+
+        /// <summary>
+        /// 执行跨文件跳转：切到目标图，落到它的入口节点。
+        ///
+        /// 【红线 II：无惩罚性失败】
+        /// 目标图 / 目标节点找不到时，不抛异常、不 Game Over、不停在原地干等，
+        /// 而是写一条告警、触发 OnJumpFailed，然后降级结束当前对话。
+        /// 内容错误必须暴露在 Console，但绝不能把玩家卡死或弹出失败框。
+        /// </summary>
+        private void PerformJump(string targetAddress, string targetNodeId)
+        {
+            if (++_jumpDepth > MaxJumpChain)
+            {
+                Debug.LogError(
+                    $"[Dialogue] 跨文件跳转链超过 {MaxJumpChain} 次，" +
+                    "疑似循环跳转（例如 A→B→A），已终止。");
+                _jumpDepth = 0;
+                End();
+                return;
+            }
+
+            var target = ResolveGraph(targetAddress);
+            if (target == null)
+            {
+                Debug.LogWarning(
+                    $"[Dialogue] 跨文件跳转失败：找不到 address「{targetAddress}」对应的对话图。" +
+                    "降级：结束对话。请把目标图加进 DialogueRunner 的 graphLibrary，或注入 Provider。");
+                OnJumpFailed?.Invoke(targetAddress);
+                End();
+                return;
+            }
+
+            if (!ReferenceEquals(_currentGraph, target))
+            {
+                _currentGraph = target;
+                OnGraphChanged?.Invoke(target);
+            }
+
+            var entryId = string.IsNullOrWhiteSpace(targetNodeId)
+                ? target.GetDefaultStartNodeId()
+                : targetNodeId;
+
+            var entry = target.GetNode(entryId);
+            if (entry == null)
+            {
+                Debug.LogWarning(
+                    $"[Dialogue] 跨文件跳转失败：图「{targetAddress}」里找不到节点「{entryId}」。" +
+                    "降级：结束对话。");
+                OnJumpFailed?.Invoke(targetAddress);
+                End();
+                return;
+            }
+
+            // 落点交给 GoTo 统一处理：图鉴收集、透明传送门续跳都在那里。
+            // 【为什么不再自己写一遍 _current = entry】
+            // 绕过 GoTo 会漏掉落点节点上的 collectCodexId —— 跳进新章的第一个节点
+            // 恰恰最该给图鉴（新场景的科普条目）。重复实现等于埋一条静默丢失的路径。
+            // 深度仍由 MaxJumpChain 兜住：GoTo 遇到透明传送门会回调 PerformJump。
+            GoTo(entryId);
+        }
+
+        /// <summary>
+        /// 按 address 解析对话图。顺序：入口图 → 图库 → 外部注入的 Provider。
+        /// 索引懒构建，缓存命中后不再重复扫描。
+        /// </summary>
+        public DialogueGraph ResolveGraph(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address)) return null;
+
+            EnsureGraphIndex();
+            string key = address.Trim();
+
+            if (_graphIndex.TryGetValue(key, out var found) && found != null) return found;
+
+            var external = _externalProvider?.Resolve(key);
+            if (external != null)
+            {
+                _graphIndex[key] = external;   // 缓存，避免同一 address 反复走 Provider
+                return external;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 注入外部寻址器（Addressables 实现将来的落点）。传 null 可撤销。
+        /// MRS.Core 因此**不必**引用 Unity.Addressables 程序集，依赖边界保持干净。
+        /// </summary>
+        public void SetGraphProvider(IDialogueGraphProvider provider)
+        {
+            _externalProvider = provider;
+            _graphIndex = null;
+        }
+
+        /// <summary>运行时改过 graphLibrary 后调用，让索引失效重建。</summary>
+        public void InvalidateGraphIndex()
+        {
+            _graphIndex = null;
+        }
+
+        private void EnsureGraphIndex()
+        {
+            if (_graphIndex != null) return;
+
+            int capacity = (graph != null ? 1 : 0)
+                           + (graphLibrary != null ? graphLibrary.Length : 0);
+            _graphIndex = new Dictionary<string, DialogueGraph>(Math.Max(capacity, 1));
+
+            AddToIndex(graph);
+            if (graphLibrary == null) return;
+            foreach (var g in graphLibrary) AddToIndex(g);
+        }
+
+        private void AddToIndex(DialogueGraph g)
+        {
+            if (g == null) return;
+
+            var addr = g.GetAddress();
+            if (string.IsNullOrWhiteSpace(addr)) return;
+
+            if (_graphIndex.TryGetValue(addr, out var existing) && existing != null)
+            {
+                Debug.LogWarning(
+                    $"[Dialogue] 图库里 address 重复：「{addr}」（{g.name} 与 {existing.name}），" +
+                    "后者被忽略。跨文件跳转会跳到先入索引的那张图。");
+                return;
+            }
+            _graphIndex[addr] = g;
+        }
+
+        /// <summary>
+        /// 是否是「透明传送门」：跳转节点中既无正文也无选项的那种。
+        /// 它对玩家不可见 —— GoTo 到它就立刻被送走，不必硬塞一句空台词。
+        /// </summary>
+        private static bool IsTransparentJump(DialogueNode node)
+        {
+            return node != null
+                   && node.IsJumpNode
+                   && string.IsNullOrWhiteSpace(node.text)
+                   && (node.choices == null || node.choices.Count == 0);
+        }
+
+        /// <summary>Inspector 里改过图库后让索引失效，下次 Resolve 自动重建。</summary>
+        private void OnValidate()
+        {
+            _graphIndex = null;
         }
 
         /// <summary>
@@ -200,7 +581,8 @@ namespace MRS.Core.Dialogue
         private bool CheckCondition(string condition)
         {
             if (string.IsNullOrWhiteSpace(condition)) return true;
-            if (saveSystem == null) return true;
+            var save = Save;
+            if (save == null) return true;
 
             var parts = condition.Split(':');
             if (parts.Length != 3)
@@ -222,7 +604,7 @@ namespace MRS.Core.Dialogue
             if (dimIndex < 0) return true;
             if (!int.TryParse(parts[2], out int target)) return true;
 
-            int value = saveSystem.Current.GetHeartDimension(dimIndex);
+            int value = save.Current.GetHeartDimension(dimIndex);
             return parts[1] switch
             {
                 "ge" => value >= target,

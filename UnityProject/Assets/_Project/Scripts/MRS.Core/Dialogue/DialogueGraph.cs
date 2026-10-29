@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace MRS.Core.Dialogue
@@ -21,6 +22,28 @@ namespace MRS.Core.Dialogue
         [Tooltip("剧情备注。给自己看的，不进游戏。")]
         public string authorNote;
 
+        /// <summary>
+        /// 本图的稳定地址（address）。跨文件跳转用它寻址，**不依赖资产路径或 Unity GUID**。
+        /// 命名规范见 90-技术规范/04 §2：主工程 game/…，Mod 为 mod.&lt;作者&gt;/…。
+        /// 例：game/dialogue/ch1_intro
+        /// 留空时退回用资产名（name）兜底 —— 老资产不改也能跑，但建议 CSV 导入管线补齐此字段。
+        /// </summary>
+        [Tooltip("规范格式：game/dialogue/<id>。留空则用资产名兜底。")]
+        public string graphAddress;
+
+        /// <summary>
+        /// 跨文件跳转**未指定目标节点**时的默认入口节点 id。
+        /// 留空则取 nodes 里第一个有 id 的节点。
+        /// </summary>
+        [Tooltip("被别的图跳进来、且没指定节点时，从这里开始。")]
+        public string defaultStartNodeId;
+
+        /// <summary>
+        /// address 命名正则（90-技术规范/04 §4.1）：game/… 或 mod.&lt;小写作者名&gt;/…
+        /// </summary>
+        private static readonly Regex AddressPattern =
+            new Regex(@"^(game|mod\.[a-z0-9_]+)/", RegexOptions.Compiled);
+
         public List<DialogueNode> nodes = new List<DialogueNode>();
 
         private Dictionary<string, DialogueNode> _lookup;
@@ -31,6 +54,34 @@ namespace MRS.Core.Dialogue
             if (string.IsNullOrEmpty(nodeId)) return null;
             EnsureLookup();
             return _lookup.TryGetValue(nodeId, out var node) ? node : null;
+        }
+
+        /// <summary>
+        /// 取本图用于寻址的 address。未填 graphAddress 时用资产名兜底（老资产零改动兼容）。
+        /// </summary>
+        public string GetAddress()
+        {
+            if (!string.IsNullOrWhiteSpace(graphAddress)) return graphAddress.Trim();
+            return string.IsNullOrEmpty(name) ? null : name;
+        }
+
+        /// <summary>
+        /// 跨文件跳转**未指定目标节点**时的入口 id。
+        /// 未配置 defaultStartNodeId 则取第一个有效节点的 id。
+        /// </summary>
+        public string GetDefaultStartNodeId()
+        {
+            if (!string.IsNullOrWhiteSpace(defaultStartNodeId)) return defaultStartNodeId.Trim();
+            if (nodes == null) return null;
+            foreach (var n in nodes)
+                if (n != null && !string.IsNullOrEmpty(n.nodeId)) return n.nodeId;
+            return null;
+        }
+
+        /// <summary>address 是否符合 90-技术规范/04 §2 的命名规范（game/… 或 mod.&lt;作者&gt;/…）。</summary>
+        public static bool IsValidAddress(string address)
+        {
+            return !string.IsNullOrWhiteSpace(address) && AddressPattern.IsMatch(address.Trim());
         }
 
         private void EnsureLookup()
@@ -100,6 +151,31 @@ namespace MRS.Core.Dialogue
                     errors.Add(
                         $"{name}: 节点「{n.nodeId}」的线性续接（nextNodeId）跳转到不存在的节点 " +
                         $"「{n.nextNodeId}」（断链）");
+            }
+
+            // 跨文件跳转地址（T-03）。这里**只校验命名规范**：
+            // 目标图是否真的存在属于「图库级」校验，单张图无法自证，
+            // 交给 DialogueRunner 在装配期查。规范 §4.1 明确：不匹配只警告，不阻断。
+            foreach (var n in nodes)
+            {
+                if (n == null || string.IsNullOrWhiteSpace(n.nodeId)) continue;
+
+                if (!string.IsNullOrWhiteSpace(n.jumpToGraphAddress)
+                    && !IsValidAddress(n.jumpToGraphAddress))
+                    errors.Add(
+                        $"{name}: 节点「{n.nodeId}」的跨文件跳转地址「{n.jumpToGraphAddress}」" +
+                        "不符合命名规范（应为 game/… 或 mod.<作者>/…）");
+
+                if (n.choices == null) continue;
+                foreach (var c in n.choices)
+                {
+                    if (c == null) continue;
+                    if (!string.IsNullOrWhiteSpace(c.jumpToGraphAddress)
+                        && !IsValidAddress(c.jumpToGraphAddress))
+                        errors.Add(
+                            $"{name}: 节点「{n.nodeId}」某选项的跨文件跳转地址" +
+                            $"「{c.jumpToGraphAddress}」不符合命名规范");
+                }
             }
 
             foreach (var e in errors) Debug.LogWarning($"[DialogueGraph] {e}");

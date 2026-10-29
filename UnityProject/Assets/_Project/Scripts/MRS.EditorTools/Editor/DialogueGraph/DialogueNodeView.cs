@@ -27,7 +27,7 @@ namespace MRS.EditorTools.DialogueGraph
     /// 仍是字符串，届时只需替换 <c>BuildConditionArea()</c> 的方法体（换成多组条件行 + 下拉），
     /// 本类其余部分与运行时 <c>DialogueRunner</c> 都不用动。输入框的位置今天就留在这里。
     /// </summary>
-    public class DialogueNodeView : Node
+    public class DialogueNodeView : Node, IDialogueNodeView
     {
         // ===== 样式常量（颜色一律避开纯黑纯白，且颜色之外必有文字说明，满足色觉友好） =====
 
@@ -54,6 +54,9 @@ namespace MRS.EditorTools.DialogueGraph
         private readonly Label _charCounterLabel;
         private readonly Label _choiceCountLabel;
         private readonly VisualElement _choiceContainer;
+
+        /// <summary>【T-02】图鉴徽标行（与跳转节点共用 <c>CollectBadge</c>）。</summary>
+        private readonly CollectRow _collectRow;
 
         /// <summary>选项行。按索引与 <c>_node.choices</c> 一一对应；数量变化时增删，不变时只更新内容。</summary>
         private readonly List<ChoiceRow> _choiceRows = new List<ChoiceRow>();
@@ -109,6 +112,11 @@ namespace MRS.EditorTools.DialogueGraph
             _idLabel.style.color = MutedColor;
             _idLabel.tooltip = "节点 id：存档只存这个字符串，改名会让老存档的跳转失效";
             extensionContainer.Add(_idLabel);
+
+            // 【T-02】图鉴徽标行。放在 id 之下、正文之上：
+            // 选项行数不固定，若放在选项后面会被推到很下面，就失去「一眼看出哪里埋了图鉴」的意义。
+            _collectRow = CollectBadge.Create(_node?.collectCodexId, OnCollectIdChanged);
+            extensionContainer.Add(_collectRow.Wrapper);
 
             _bodyField = new TextField { multiline = true };
             _bodyField.style.minHeight = 48f;
@@ -188,6 +196,43 @@ namespace MRS.EditorTools.DialogueGraph
             UpdateCharCounter();
 
             RefreshChoiceRows();
+            RefreshCollectRow();
+        }
+
+        /// <summary>
+        /// 【T-02】刷新图鉴徽标：回写 id、切换强调边框、显示校验结论。
+        /// 没埋图鉴时提示行留空（不显示「未配置」）—— 多数节点都没有图鉴，
+        /// 每行都写「无」反而把真正埋了图鉴的节点淹掉。
+        /// </summary>
+        private void RefreshCollectRow()
+        {
+            if (_collectRow == null || _node == null) return;
+
+            string id = _node.collectCodexId ?? string.Empty;
+            _collectRow.SetId(id);
+
+            bool has = !string.IsNullOrWhiteSpace(id);
+            CollectBadge.ApplyAccent(this, has);
+            if (!has)
+            {
+                _collectRow.SetHint(string.Empty, MutedColor);
+                return;
+            }
+
+            // ValidateCollect 返回结构体，用 ?. 会变成 Nullable<> —— 那样必须 .Value 取成员，
+            // 直接写 result.Message 会编译不过。这里显式判空，读起来也更直白。
+            if (_viewModel == null) return;
+            var result = _viewModel.ValidateCollect(id);
+            _collectRow.SetHint(result.Message, CollectBadge.ColorFor(result.Status));
+        }
+
+        /// <summary>【T-02】图鉴 id 变更：写回视图模型（登记 Undo + 置脏）。</summary>
+        private void OnCollectIdChanged(string codexId)
+        {
+            if (_node == null) return;
+            if ((_node.collectCodexId ?? string.Empty) == codexId) return;
+            _viewModel?.SetNodeCollect(_node.nodeId, codexId);
+            RefreshCollectRow();
         }
 
         private void UpdateCharCounter()
@@ -217,7 +262,7 @@ namespace MRS.EditorTools.DialogueGraph
 
             while (_choiceRows.Count < count)
             {
-                var row = new ChoiceRow(_viewModel, OnChoiceEdited);
+                var row = new ChoiceRow(_viewModel, OnChoiceEdited, OnChoiceCollectChanged);
                 _choiceRows.Add(row);
                 _choiceContainer.Add(row);
             }
@@ -254,6 +299,17 @@ namespace MRS.EditorTools.DialogueGraph
         {
             if (_node == null) return;
             _viewModel?.NotifyNodeEdited(_node);
+        }
+
+        /// <summary>
+        /// 【T-02】第 <c>index</c> 个选项的图鉴 id 变更。
+        /// 走 <c>SetChoiceCollect</c> 而不是直接改字段 —— 那里会登记 Undo 并置脏，
+        /// 否则改动在保存时不会落盘（改了个寂寞）。
+        /// </summary>
+        private void OnChoiceCollectChanged(int index, string codexId)
+        {
+            if (_node == null) return;
+            _viewModel?.SetChoiceCollect(_node.nodeId, index, codexId);
         }
 
         // ===== 删除 =====
@@ -366,18 +422,27 @@ namespace MRS.EditorTools.DialogueGraph
             private readonly Label _charLabel;
             private readonly TextField _textField;
             private readonly TextField _conditionField;
+            private readonly TextField _collectField;
             private readonly Label _targetLabel;
 
             private readonly DialogueGraphViewModel _viewModel;
             private readonly Action _onEdited;
+            private readonly Action<int, string> _onCollectChanged;
 
             private DialogueChoice _choice;
+            private int _index;
 
-            /// <summary>构造选项行。<paramref name="onEdited"/> 在文本/条件被修改时回调。</summary>
-            public ChoiceRow(DialogueGraphViewModel viewModel, Action onEdited)
+            /// <summary>
+            /// 构造选项行。
+            /// <paramref name="onEdited"/> 在文本/条件被修改时回调；
+            /// <paramref name="onCollectChanged"/> 在图鉴 id 被修改时回调（带选项索引）。
+            /// </summary>
+            public ChoiceRow(DialogueGraphViewModel viewModel, Action onEdited,
+                Action<int, string> onCollectChanged)
             {
                 _viewModel = viewModel;
                 _onEdited = onEdited;
+                _onCollectChanged = onCollectChanged;
 
                 style.marginTop = 4f;
                 style.marginBottom = 4f;
@@ -420,6 +485,10 @@ namespace MRS.EditorTools.DialogueGraph
 
                 Add(BuildConditionArea(out _conditionField));
 
+                // 【T-02】图鉴输入区。与「条件」行对称：选了本项才解锁的条目。
+                // 数据层支持了就必须有填写入口 —— 否则等于「支持但填不进去」。
+                Add(BuildCollectArea(out _collectField));
+
                 _targetLabel = new Label();
                 _targetLabel.style.fontSize = SmallFontSize;
                 _targetLabel.style.color = MutedColor;
@@ -458,10 +527,41 @@ namespace MRS.EditorTools.DialogueGraph
                 return row;
             }
 
+            /// <summary>
+            /// 【T-02】图鉴输入区。标签用图鉴专属色（低饱和暗金），与「条件」行一眼区分。
+            /// 只放一个输入框，不做下拉 —— 图鉴库（条目资产）尚未落地，
+            /// 现在放一个假的下拉只会让策划以为可选，实为空列表。
+            /// </summary>
+            private VisualElement BuildCollectArea(out TextField collectField)
+            {
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
+                row.style.marginTop = 2f;
+
+                var label = new Label(CollectBadge.ChipText);
+                label.style.width = 30f;
+                label.style.fontSize = SmallFontSize;
+                label.style.color = CollectBadge.LabelColor;
+                row.Add(label);
+
+                collectField = new TextField();
+                collectField.style.minHeight = 22f;
+                collectField.style.flexGrow = 1f;
+                collectField.tooltip = "选中本项后解锁的图鉴条目 id（选了才给）。\n" +
+                                       "留空 = 本项不给任何条目。\n" +
+                                       "建议格式：codex_<类别>_<名称>";
+                collectField.RegisterValueChangedCallback(OnCollectChanged);
+                row.Add(collectField);
+
+                return row;
+            }
+
             /// <summary>把数据绑定到本行。数量不变时只更新，不重建控件（避免打断输入）。</summary>
             public void Bind(DialogueChoice choice, int index)
             {
                 _choice = choice;
+                _index = index;
                 if (choice == null)
                 {
                     _indexLabel.text = "选项 " + (index + 1);
@@ -479,6 +579,9 @@ namespace MRS.EditorTools.DialogueGraph
                 if (_textField.value != choice.text) _textField.value = choice.text ?? string.Empty;
                 if (_conditionField.value != choice.condition)
                     _conditionField.value = choice.condition ?? string.Empty;
+
+                string codexId = choice.collectCodexId ?? string.Empty;
+                if (_collectField.value != codexId) _collectField.SetValueWithoutNotify(codexId);
 
                 int count = DialogueGraphViewModel.CountDisplayChars(choice.text);
                 int limit = DialogueGraphViewModel.MAX_CHOICE_CHARS;
@@ -514,6 +617,14 @@ namespace MRS.EditorTools.DialogueGraph
                 bool hasCondition = !string.IsNullOrWhiteSpace(evt.newValue);
                 _conditionDot.style.display = hasCondition ? DisplayStyle.Flex : DisplayStyle.None;
                 _onEdited?.Invoke();
+            }
+
+            /// <summary>【T-02】选项级图鉴 id 变更。走视图模型写入（登记 Undo + 置脏 + 通知）。</summary>
+            private void OnCollectChanged(ChangeEvent<string> evt)
+            {
+                if (_choice == null) return;
+                string next = (evt.newValue ?? string.Empty).Trim();
+                _onCollectChanged?.Invoke(_index, next);
             }
 
             private void UpdateCharLabel()
