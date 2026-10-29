@@ -98,6 +98,7 @@ namespace MRS.EditorTools.DialogueGraph
 
             // 说话人：规格只要求标题显示 speaker，这里补一个编辑入口 —— 否则改说话人还得回 Inspector
             _speakerField = new TextField("说话人");
+            _speakerField.style.minHeight = 22f;
             _speakerField.style.marginBottom = 2f;
             _speakerField.RegisterValueChangedCallback(OnSpeakerChanged);
             extensionContainer.Add(_speakerField);
@@ -446,6 +447,7 @@ namespace MRS.EditorTools.DialogueGraph
                 row.Add(label);
 
                 conditionField = new TextField();
+                conditionField.style.minHeight = 22f;
                 conditionField.style.flexGrow = 1f;
                 conditionField.tooltip = "条件表达式：维度:符号:值（如 courage:ge:20）\n" +
                                          "维度：courage / tenderness / knowledge / protection / childlike\n" +

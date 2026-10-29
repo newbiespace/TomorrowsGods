@@ -58,8 +58,14 @@ namespace MRS.EditorTools.DialogueGraph
         /// <summary>自动布局层间水平间距。</summary>
         public const float LAYOUT_SPACING_X = 280f;
 
-        /// <summary>自动布局层内垂直间距。</summary>
+        /// <summary>自动布局层内垂直间距（备用；动态高度布局已改用累计位移 + LAYOUT_GAP_Y）。</summary>
         public const float LAYOUT_SPACING_Y = 140f;
+
+        /// <summary>自动布局相邻节点之间的垂直留白，叠加在估算节点高度之上。</summary>
+        public const float LAYOUT_GAP_Y = 64f;
+
+        /// <summary>自动布局折叠周期：每 N 层换一列（X 折叠），避免超长直线串把 X 轴拉爆。</summary>
+        public const int LAYOUT_FOLD = 10;
 
         /// <summary>自动布局原点。</summary>
         public const float LAYOUT_ORIGIN_X = 60f;
@@ -435,6 +441,22 @@ namespace MRS.EditorTools.DialogueGraph
         // ===== 自动布局 =====
 
         /// <summary>
+        /// 估算单个节点在编辑器图里的实际（近似）高度。
+        /// 整理布局据此累计 Y 位移，避免选项多的节点被下一层压住（验收 UX）。
+        /// <para>说明：节点视图（<c>DialogueNodeView</c>）不直接把像素高度回传 ViewModel，
+        /// 这里按「基准高度 + 每个选项行占用」估算，已覆盖绝大多数堆叠场景；
+        /// 若未来节点视图高度随条件/奖励字段变化更大，再改为由视图上报高度。</para>
+        /// </summary>
+        private float EstimateNodeHeight(DialogueNode node)
+        {
+            if (node == null) return NODE_HEIGHT;
+            int choices = node.choices != null ? node.choices.Count : 0;
+            // 基准（标题 + 说话人 + 正文 + 字数/选项角标）约 NODE_HEIGHT；
+            // 每行选项约占用 84px（序号/条件圆点 + 多行文本框 + 目标摘要）。
+            return NODE_HEIGHT + choices * 110f;
+        }
+
+        /// <summary>
         /// 自动布局：无环时按入边深度分层，有环时退化为网格。
         /// 对话图允许环（「再问一次」这类分支天然成环），所以有环不报错、不删边（验收 B5）。
         /// 调用后窗口需自行把坐标刷到节点视图上。
@@ -469,10 +491,20 @@ namespace MRS.EditorTools.DialogueGraph
                     int d = 0;
                     foreach (var p in _nodes)
                     {
-                        if (p?.choices == null || string.IsNullOrEmpty(p.nodeId)) continue;
-                        foreach (var c in p.choices)
+                        if (p == null || string.IsNullOrEmpty(p.nodeId)) continue;
+                        // 选项边：p 的某个选项指向 n
+                        if (p.choices != null)
                         {
-                            if (c == null || c.nextNodeId != n.nodeId) continue;
+                            foreach (var c in p.choices)
+                            {
+                                if (c == null || c.nextNodeId != n.nodeId) continue;
+                                int pd = depth.TryGetValue(p.nodeId, out var v) ? v : 0;
+                                if (pd + 1 > d) d = pd + 1;
+                            }
+                        }
+                        // 线性续接边（nextNodeId）：旁白/长段靠它串联，必须计入前驱深度
+                        if (!string.IsNullOrEmpty(p.nextNodeId) && p.nextNodeId == n.nodeId)
+                        {
                             int pd = depth.TryGetValue(p.nodeId, out var v) ? v : 0;
                             if (pd + 1 > d) d = pd + 1;
                         }
@@ -498,32 +530,84 @@ namespace MRS.EditorTools.DialogueGraph
                 list.Add(n.nodeId);
             }
 
-            // 层沿 X 递增，层内沿 Y 自上而下 —— 与「对话从左到右推进」的阅读方向一致
-            foreach (var kv in layers)
+            // 层沿 X 递增、每 LAYOUT_FOLD 层折叠换列 —— 见 LayoutByDepthPlace 的折叠说明。
+            LayoutByDepthPlace(layers);
+        }
+
+        /// <summary>
+        /// 按「折叠深度」放置节点：每 <see cref="LAYOUT_FOLD"/> 层作为一个区块，区块内第 k 层落在第 k 列，
+        /// 区块之间在 Y 方向顺序排开。区块内同一层的多个节点沿 Y 堆叠，区块高度取该区块最高一列。
+        /// 这样既能表达「对话从左到右」的推进，又能把一条直线长串折成网格，避免 X 轴无限拉长、Y 轴全空。
+        /// <para>为什么需要折叠：第 1 章大量旁白节点靠 nextNodeId 串联成一条长直线，
+        /// 若不折叠，116 个节点会全部沿 X 轴排开，既看不全又难导航。</para>
+        /// </summary>
+        private void LayoutByDepthPlace(Dictionary<int, List<string>> layers)
+        {
+            const int fold = LAYOUT_FOLD;
+
+            // 先按区块（depth / fold）分组并收集区块内的层号（升序）
+            var blocks = new Dictionary<int, List<int>>();
+            foreach (var d in layers.Keys)
             {
-                var list = kv.Value;
-                for (int i = 0; i < list.Count; i++)
+                int b = d / fold;
+                if (!blocks.TryGetValue(b, out var list)) { list = new List<int>(); blocks[b] = list; }
+                list.Add(d);
+            }
+            foreach (var list in blocks.Values) list.Sort();
+
+            var blockKeys = new List<int>(blocks.Keys);
+            blockKeys.Sort();
+
+            float blockTop = LAYOUT_ORIGIN_Y;
+            foreach (int b in blockKeys)
+            {
+                float colMaxBottom = blockTop;
+                foreach (int d in blocks[b])
                 {
-                    _nodePositions[list[i]] = new Rect(
-                        LAYOUT_ORIGIN_X + kv.Key * LAYOUT_SPACING_X,
-                        LAYOUT_ORIGIN_Y + i * LAYOUT_SPACING_Y,
-                        NODE_WIDTH, NODE_HEIGHT);
+                    float baseX = LAYOUT_ORIGIN_X + (d % fold) * LAYOUT_SPACING_X;
+                    float y = blockTop;
+                    foreach (var id in layers[d])
+                    {
+                        _nodePositions[id] = new Rect(baseX, y, NODE_WIDTH, NODE_HEIGHT);
+                        y += EstimateNodeHeight(GetNode(id)) + LAYOUT_GAP_Y;
+                    }
+                    if (y > colMaxBottom) colMaxBottom = y;
                 }
+                // 下一区块从本区块最高一列之下开始，避免跨区块重叠
+                blockTop = colMaxBottom + LAYOUT_GAP_Y;
             }
         }
 
-        /// <summary>有环时的退化布局：按节点顺序排成近似正方形网格。</summary>
+        /// <summary>
+        /// 有环时的退化布局：按节点顺序排成近似正方形网格。
+        /// Y 按「行内最高节点」累计，避免多选项行把下一行节点压住（同深度布局的累计逻辑）。
+        /// </summary>
         private void LayoutAsGrid()
         {
             int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(_nodes.Count)));
+
+            // 先按行分组（保留列顺序），空列/缺 id 的节点自然跳过
+            var rows = new List<List<string>>();
             for (int i = 0; i < _nodes.Count; i++)
             {
                 var n = _nodes[i];
-                if (n == null || string.IsNullOrEmpty(n.nodeId)) continue;
-                _nodePositions[n.nodeId] = new Rect(
-                    LAYOUT_ORIGIN_X + (i % cols) * LAYOUT_SPACING_X,
-                    LAYOUT_ORIGIN_Y + (i / cols) * LAYOUT_SPACING_Y,
-                    NODE_WIDTH, NODE_HEIGHT);
+                int row = i / cols;
+                while (rows.Count <= row) rows.Add(new List<string>());
+                if (n != null && !string.IsNullOrEmpty(n.nodeId)) rows[row].Add(n.nodeId);
+            }
+
+            float y = LAYOUT_ORIGIN_Y;
+            foreach (var rowIds in rows)
+            {
+                for (int c = 0; c < rowIds.Count; c++)
+                {
+                    _nodePositions[rowIds[c]] = new Rect(
+                        LAYOUT_ORIGIN_X + c * LAYOUT_SPACING_X,
+                        y, NODE_WIDTH, NODE_HEIGHT);
+                }
+                float maxH = NODE_HEIGHT;
+                foreach (var id in rowIds) maxH = Mathf.Max(maxH, EstimateNodeHeight(GetNode(id)));
+                y += maxH + LAYOUT_GAP_Y;
             }
         }
 
@@ -550,13 +634,22 @@ namespace MRS.EditorTools.DialogueGraph
 
             state[nodeId] = 1;
             var node = GetNode(nodeId);
-            if (node?.choices != null)
+            if (node != null)
             {
-                foreach (var c in node.choices)
+                // 选项边
+                if (node.choices != null)
                 {
-                    // 指向不存在节点的 nextNodeId 会被 GetNode 判为 null，递归自然终止
-                    if (c == null || string.IsNullOrEmpty(c.nextNodeId)) continue;
-                    if (DfsHasCycle(c.nextNodeId, state)) return true;
+                    foreach (var c in node.choices)
+                    {
+                        // 指向不存在节点的 nextNodeId 会被 GetNode 判为 null，递归自然终止
+                        if (c == null || string.IsNullOrEmpty(c.nextNodeId)) continue;
+                        if (DfsHasCycle(c.nextNodeId, state)) return true;
+                    }
+                }
+                // 线性续接边（nextNodeId）：必须与选项边一样纳入环检测，否则环判不出来
+                if (!string.IsNullOrEmpty(node.nextNodeId))
+                {
+                    if (DfsHasCycle(node.nextNodeId, state)) return true;
                 }
             }
             state[nodeId] = 2;

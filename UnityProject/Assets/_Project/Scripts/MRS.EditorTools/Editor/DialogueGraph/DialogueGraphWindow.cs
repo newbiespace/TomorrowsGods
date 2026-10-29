@@ -453,6 +453,8 @@ namespace MRS.EditorTools.DialogueGraph
             if (_viewModel == null) return;
             _viewModel.AutoLayout();
             foreach (var kv in _nodeViews) kv.Value.SyncPositionFromModel();
+            // UX：整理布局后自动框选全部节点，避免节点散到视口外看不见
+            _graphView.FrameAll();
             _statusLabel.text = "已整理布局";
         }
 

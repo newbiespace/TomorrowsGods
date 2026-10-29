@@ -90,6 +90,18 @@ namespace MRS.Core.Dialogue
                 }
             }
 
+            // 节点级线性续接（nextNodeId）：无选项节点的自动续接、长段旁白的流动都依赖它。
+            // 指向不存在的节点同样是断链，必须一并查出（与选项断链同等级别）。
+            foreach (var n in nodes)
+            {
+                if (n == null || string.IsNullOrWhiteSpace(n.nodeId)) continue;
+                if (string.IsNullOrWhiteSpace(n.nextNodeId)) continue;
+                if (!ids.Contains(n.nextNodeId))
+                    errors.Add(
+                        $"{name}: 节点「{n.nodeId}」的线性续接（nextNodeId）跳转到不存在的节点 " +
+                        $"「{n.nextNodeId}」（断链）");
+            }
+
             foreach (var e in errors) Debug.LogWarning($"[DialogueGraph] {e}");
             return errors;
         }

@@ -1,3 +1,8 @@
+// 别名优先于普通 using（C# 要求）：本文件位于 MRS.EditorTools 命名空间，
+// 其下存在子命名空间 MRS.EditorTools.DialogueGraph（DialogueGraphViewModel 等所在），
+// 会与资产类 MRS.Core.Dialogue.DialogueGraph 同名撞车，导致 CS0118。
+// 故用别名消歧 —— 与 DialogueGraphViewModel.cs 的既有约定保持一致。
+using DialogueGraphAsset = MRS.Core.Dialogue.DialogueGraph;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -130,10 +135,10 @@ namespace MRS.EditorTools
                 }
             }
 
-            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraph>(assetPath);
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
             if (graph == null)
             {
-                graph = ScriptableObject.CreateInstance<DialogueGraph>();
+                graph = ScriptableObject.CreateInstance<DialogueGraphAsset>();
                 AssetDatabase.CreateAsset(graph, assetPath);
             }
 
