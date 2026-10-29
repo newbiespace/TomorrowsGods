@@ -34,9 +34,13 @@ namespace MRS.EditorTools.Setup
     /// </summary>
     public static class SetupDialogueScene
     {
-        private const string UiFolder = "Assets/_Project/UI";
-        private const string ThemePath = UiFolder + "/UnityDefaultRuntimeTheme.tss";
-        private const string PanelSettingsPath = UiFolder + "/DialoguePanelSettings.asset";
+        // 【为什么是 internal 而不是 private】
+        // 灰盒场景生成器 SetupSandboxScene 要复用同一套 PanelSettings 逻辑。
+        // 那段逻辑里有两个踩过坑的点（内存实例 vs 磁盘资产、赋值后置校验），
+        // 复制一份等于把同一个 bug 修两遍 —— 共用才是唯一正确解。
+        internal const string UiFolder = "Assets/_Project/UI";
+        internal const string ThemePath = UiFolder + "/UnityDefaultRuntimeTheme.tss";
+        internal const string PanelSettingsPath = UiFolder + "/DialoguePanelSettings.asset";
         private const string ScenesFolder = "Assets/_Project/Scenes";
         private const string ScenePath = ScenesFolder + "/DialogueTest.unity";
         private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
@@ -50,19 +54,16 @@ namespace MRS.EditorTools.Setup
             EnsureFolder(UiFolder);
             EnsureFolder(ScenesFolder);
 
-            var theme = EnsureTheme();
-            if (theme == null)
+            var panelSettings = ResolvePanelSettings();
+            if (panelSettings == null)
             {
                 EditorUtility.DisplayDialog(
                     "创建失败",
-                    $"无法生成或加载主题样式表：\n{ThemePath}\n\n" +
-                    "可手动新建一个 UI Toolkit 的 UIDocument，Unity 会自动生成默认主题，然后重试。",
+                    $"无法生成或加载 PanelSettings：\n{PanelSettingsPath}\n\n" +
+                    "可手动新建一个（Assets → Create → UI Toolkit → Panel Settings Asset）后重试。",
                     "好");
                 return;
             }
-
-            var panelSettings = EnsurePanelSettings(theme);
-            if (panelSettings == null) return;
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -90,23 +91,11 @@ namespace MRS.EditorTools.Setup
             var doc = uiGo.AddComponent<UIDocument>();
             var ui = uiGo.AddComponent<DialogueUI>();
 
-            // 挂 PanelSettings 并校验。挂不上时用工程内已有资产兜底，仍失败则明确报错，
-            // 绝不允许生成「看似正常、点了 Play 一个字都没有」的场景。
+            // 挂 PanelSettings。首次失败不中断 —— 保存前的最终门禁会重试并兜底。
             if (!AssignPanelSettings(doc, panelSettings))
             {
-                var fallback = FindAnyPanelSettings();
-                if (fallback != null && AssignPanelSettings(doc, fallback))
-                {
-                    Debug.LogWarning(
-                        "[Setup] 新建的 PanelSettings 未能挂上，已用工程内已有资产兜底：" +
-                        AssetDatabase.GetAssetPath(fallback));
-                }
-                else
-                {
-                    Debug.LogError(
-                        "[Setup] UIDocument 仍未挂上 PanelSettings —— Play 后 UI 不会渲染。" +
-                        $"请手动把 {PanelSettingsPath} 拖到 UIDocument 的 Panel Settings 字段。");
-                }
+                Debug.LogWarning(
+                    "[Setup] PanelSettings 首次挂载未生效，保存前由最终门禁重试。");
             }
 
             var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(GraphPath);
@@ -119,6 +108,10 @@ namespace MRS.EditorTools.Setup
 
             WireRunner(runner, graph, saveSystem, worldDirector);
             WireUi(ui, runner, saveSystem);
+
+            // 最终门禁：落盘前扫描场景里所有 UIDocument，确保每个都挂上了 PanelSettings。
+            // 原因见 EnsureScenePanelSettings 的注释 —— 这是「UI 全空白」的最后一道闸。
+            EnsureScenePanelSettings();
 
             // 顺序有讲究：先让 PanelSettings 落盘（GUID 稳定化），再存引用它的场景，
             // 否则场景里可能存了一个尚未持久化的资产引用，重开工程后解析不到。
@@ -150,7 +143,7 @@ namespace MRS.EditorTools.Setup
         /// 生成 UI Toolkit 的默认运行时主题。
         /// 文件内容是 Unity 自己生成 UIDocument 时写入的那一行 —— 内建的 default 主题导入。
         /// </summary>
-        private static ThemeStyleSheet EnsureTheme()
+        internal static ThemeStyleSheet EnsureTheme()
         {
             if (!File.Exists(ThemePath))
             {
@@ -181,53 +174,68 @@ namespace MRS.EditorTools.Setup
         /// 本实现针对两点同时加固：创建 → 落盘 → 强制重新导入 → **只交出磁盘资产引用**；
         /// 并在调用侧做后置校验，挂不上就报错，绝不留静默失败。
         /// </summary>
-        private static PanelSettings EnsurePanelSettings(ThemeStyleSheet theme)
+        internal static PanelSettings ResolvePanelSettings()
         {
-            var existing = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            if (existing != null)
+            // 1) 已知路径直接取
+            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (ps != null) return ps;
+
+            // 2) 文件在但当前刷新周期内取不到 —— 强制重新导入再取一次
+            if (File.Exists(PanelSettingsPath))
             {
-                if (existing.themeStyleSheet == null)
-                {
-                    existing.themeStyleSheet = theme;
-                    EditorUtility.SetDirty(existing);
-                }
-                return existing;
+                AssetDatabase.ImportAsset(PanelSettingsPath, ImportAssetOptions.ForceUpdate);
+                ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+                if (ps != null) return ps;
             }
 
-            var ps = ScriptableObject.CreateInstance<PanelSettings>();
-            if (ps == null)
+            // 3) 全工程扫描。这是实测最可靠的来源：走 GUID → 路径 → Load，
+            //    绕开了「刚写盘的资产在本周期内解析不到」的问题。
+            ps = FindAnyPanelSettings();
+            if (ps != null)
+            {
+                Debug.LogWarning(
+                    "[Setup] 未能从标准路径取到 PanelSettings，已用工程内已有资产：" +
+                    AssetDatabase.GetAssetPath(ps));
+                return ps;
+            }
+
+            // 4) 确实没有 —— 创建。主题只在创建时需要，故在这里才取，
+            //    避免「主题暂时取不到」把整条链路拖成 null。
+            var theme = EnsureTheme();
+
+            var created = ScriptableObject.CreateInstance<PanelSettings>();
+            if (created == null)
             {
                 Debug.LogError(
                     $"[Setup] 无法创建 PanelSettings 实例（Unity {Application.unityVersion}）。");
                 return null;
             }
 
-            ps.themeStyleSheet = theme;
-            // 与 Steam Deck / PC 双端共同分辨率基准对齐：1280x800 与 1920x1080 都落在同一缩放下
-            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1920, 1080);
-            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            ps.match = 0.5f;
+            if (theme != null) created.themeStyleSheet = theme;
+            else
+                Debug.LogWarning(
+                    "[Setup] 主题样式表未就绪，PanelSettings 将没有主题 —— " +
+                    "UI 能跑但文字可能不渲染。");
 
-            AssetDatabase.CreateAsset(ps, PanelSettingsPath);
+            // 与 Steam Deck / PC 双端共同分辨率基准对齐：1280x800 与 1920x1080 都落在同一缩放下
+            created.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            created.referenceResolution = new Vector2Int(1920, 1080);
+            created.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            created.match = 0.5f;
+
+            AssetDatabase.CreateAsset(created, PanelSettingsPath);
             AssetDatabase.SaveAssets();
             AssetDatabase.ImportAsset(PanelSettingsPath, ImportAssetOptions.ForceUpdate);
 
-            // 关键：丢弃内存实例，改用从磁盘重新加载的资产引用
-            var persisted = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
-            if (persisted == null)
-            {
-                Debug.LogError(
-                    $"[Setup] PanelSettings 已写入 {PanelSettingsPath}，但重新加载失败。");
-                return ps;
-            }
+            var persisted = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath)
+                            ?? FindAnyPanelSettings();
 
-            if (persisted.themeStyleSheet == null)
-            {
-                persisted.themeStyleSheet = theme;
-                EditorUtility.SetDirty(persisted);
-            }
-            return persisted;
+            if (persisted != null) return persisted;
+
+            Debug.LogWarning(
+                $"[Setup] PanelSettings 已写入 {PanelSettingsPath} 但重新加载失败，" +
+                "退而使用内存实例（本次会话可用，重开工程后需重新生成）。");
+            return created;
         }
 
         /// <summary>
@@ -235,27 +243,91 @@ namespace MRS.EditorTools.Setup
         /// 双通道赋值：先走公开属性；不生效再直接写序列化字段 m_PanelSettings。
         /// 挂不上必须出声 —— 「能编译、能运行、一个字都不显示」是最难查的一类失败。
         /// </summary>
-        private static bool AssignPanelSettings(UIDocument doc, PanelSettings ps)
+        internal static bool AssignPanelSettings(UIDocument doc, PanelSettings ps)
         {
             if (doc == null || ps == null) return false;
 
+            // 通道 1：直接写序列化字段 m_PanelSettings。
+            // 【实测结论】新建组件上的公开属性 setter 不落盘，序列化字段写入才可靠。
+            WritePanelSettingsField(doc, ps);
+            if (doc.panelSettings != null) return true;
+
+            // 通道 2：公开属性
             doc.panelSettings = ps;
             EditorUtility.SetDirty(doc);
             if (doc.panelSettings != null) return true;
 
+            // 通道 3：再写一次序列化字段。
+            // 组件刚 AddComponent 时创建的第一个 SerializedObject 可能是旧快照，
+            // 第二次新建的 SerializedObject 才能写进去 —— 这是日志里「首次失败、兜底成功」的原因。
+            WritePanelSettingsField(doc, ps);
+            return doc.panelSettings != null;
+        }
+
+        private static void WritePanelSettingsField(UIDocument doc, PanelSettings ps)
+        {
             var so = new SerializedObject(doc);
+            so.Update();
             var prop = so.FindProperty("m_PanelSettings");
             if (prop != null)
             {
                 prop.objectReferenceValue = ps;
                 so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(doc);
             }
-            return doc.panelSettings != null;
+            else
+            {
+                Debug.LogWarning(
+                    "[Setup] UIDocument 上找不到 m_PanelSettings 字段（Unity 改了字段名？）。");
+            }
+            EditorUtility.SetDirty(doc);
+        }
+
+        /// <summary>
+        /// 保存场景前的最终门禁：扫描场景里全部 UIDocument，把没挂 PanelSettings 的补上。
+        ///
+        /// 【为什么必须有这道闸】
+        /// 「能编译、能运行、一个字都不显示」是本项目已知最难查的一类失败：
+        /// 它不抛异常、不崩溃，只是 UI 是空的。而它出现过两次 ——
+        /// 一次是属性 setter 在新建组件上不落盘，一次是资产获取链路返回了 null。
+        /// 两处的根因不同，说明**任何单点修复都不可信**。
+        /// 所以在落盘前统一扫一遍：宁可多写一次，也不让坏场景存到磁盘上。
+        /// </summary>
+        internal static bool EnsureScenePanelSettings()
+        {
+            var docs = Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            if (docs == null || docs.Length == 0) return true;
+
+            var ps = ResolvePanelSettings();
+            if (ps == null)
+            {
+                Debug.LogError(
+                    "[Setup] 工程内没有任何可用的 PanelSettings，UIDocument 无法接线。");
+                return false;
+            }
+
+            bool allOk = true;
+            foreach (var doc in docs)
+            {
+                if (doc == null || doc.panelSettings != null) continue;
+
+                if (AssignPanelSettings(doc, ps))
+                {
+                    Debug.LogWarning(
+                        $"[Setup] 最终门禁已为「{doc.name}」补挂 PanelSettings" +
+                        $"（{AssetDatabase.GetAssetPath(ps)}）。");
+                    continue;
+                }
+
+                Debug.LogError(
+                    $"[Setup] 「{doc.name}」的 UIDocument 仍未挂上 PanelSettings —— " +
+                    "Play 后 UI 不会渲染。请手动拖一次。");
+                allOk = false;
+            }
+            return allOk;
         }
 
         /// <summary>全工程兜底找一个可用的 PanelSettings（自建失败时的最后一道保险）。</summary>
-        private static PanelSettings FindAnyPanelSettings()
+        internal static PanelSettings FindAnyPanelSettings()
         {
             foreach (var guid in AssetDatabase.FindAssets("t:PanelSettings"))
             {
@@ -293,7 +365,7 @@ namespace MRS.EditorTools.Setup
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetRef(SerializedObject so, string fieldName, Object value)
+        internal static void SetRef(SerializedObject so, string fieldName, Object value)
         {
             var prop = so.FindProperty(fieldName);
             if (prop == null)
@@ -309,7 +381,7 @@ namespace MRS.EditorTools.Setup
 
         // ============ 场景与工程 ============
 
-        private static void AddSceneToBuildSettings(string path)
+        internal static void AddSceneToBuildSettings(string path)
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             foreach (var s in scenes)
@@ -326,7 +398,7 @@ namespace MRS.EditorTools.Setup
         }
 
         /// <summary>逐级创建文件夹（AssetDatabase.CreateFolder 不能一次建多级）。</summary>
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
 

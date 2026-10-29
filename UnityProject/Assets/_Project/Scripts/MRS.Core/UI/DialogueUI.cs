@@ -91,6 +91,12 @@ namespace MRS.Core.UI
         [SerializeField] private string startNodeId = "a01";
         [SerializeField] private bool autoStart = true;
 
+        [Header("容错")]
+        [Tooltip(
+            "运行时兜底。UIDocument 的 PanelSettings 引用没落盘时用它自救 —— " +
+            "「能编译、能运行、一个字都不显示」是本项目已知最难查的失败，且已出现过两次。")]
+        [SerializeField] private PanelSettings fallbackPanelSettings;
+
         [Header("表现")]
         [Tooltip("单字间隔（秒）。UI-01：30-45ms 可调。")]
         [Range(0f, 0.2f)]
@@ -267,6 +273,16 @@ namespace MRS.Core.UI
                 enabled = false;
                 return;
             }
+            // 自愈：引用没落盘时，用组件上那份兜底引用补上。
+            // 宁可打一条警告继续跑，也不要让玩家面对一个空白画面还不知道为什么。
+            if (_doc.panelSettings == null && fallbackPanelSettings != null)
+            {
+                _doc.panelSettings = fallbackPanelSettings;
+                Debug.LogWarning(
+                    "[DialogueUI] UIDocument 未指定 PanelSettings，已用组件上的兜底引用恢复。" +
+                    "建议重新执行一次场景生成菜单，让引用正式落盘。");
+            }
+
             if (_doc.panelSettings == null)
             {
                 Debug.LogError(
