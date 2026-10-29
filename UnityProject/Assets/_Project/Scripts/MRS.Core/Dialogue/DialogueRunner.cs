@@ -13,7 +13,14 @@ namespace MRS.Core.Dialogue
         public string text;
         public string portraitId;
 
-        /// <summary>选择项。为空则为普通台词节点。</summary>
+        /// <summary>
+        /// 线性续接节点 id。当本节点**没有任何选项**时，玩家点击「继续」会跳到这里。
+        /// 这是为长段旁白/记忆回放服务的：脚本里大量连续气泡不应每个都做成选择。
+        /// 为空则对话在本节点结束后终止。
+        /// </summary>
+        public string nextNodeId;
+
+        /// <summary>选择项。为空则为普通台词节点（靠 nextNodeId 续接）。</summary>
         public List<DialogueChoice> choices;
     }
 
@@ -35,6 +42,16 @@ namespace MRS.Core.Dialogue
 
         /// <summary>选择后要写入的日记文本（可为空）。</summary>
         public string diaryNote;
+
+        /// <summary>
+        /// 选择后要增加的五维属性（极简语法，与 condition 共用维度表）。
+        /// 格式：维度:+值 或 维度:-值，例如 childlike:+2。
+        /// 为空则不增加。由 DialogueRunner.ApplyReward 在运行时写入存档。
+        /// </summary>
+        public string rewardDimension;
+
+        /// <summary>奖励数值（正为增加，负为减少）。</summary>
+        public int rewardAmount;
     }
 
     /// <summary>
@@ -47,7 +64,7 @@ namespace MRS.Core.Dialogue
     public class DialogueRunner : MonoBehaviour
     {
         [Header("数据")]
-        [TextAsset] private DialogueGraph graph;
+        [SerializeField] private DialogueGraph graph;
 
         private DialogueNode _current;
 
@@ -111,6 +128,9 @@ namespace MRS.Core.Dialogue
                 return;
             }
 
+            // 选项奖励：把选择写进五维属性（「你蹲下来」→ 童心+2 这类叙事后果）。
+            ApplyReward(choice);
+
             // 关键：把选择写入日记。这是「你的日记就是玩家的一生」的机械表达。
             if (!string.IsNullOrWhiteSpace(choice.diaryNote) && saveSystem != null)
             {
@@ -131,8 +151,38 @@ namespace MRS.Core.Dialogue
         public void Advance()
         {
             if (_current == null) return;
+            // 有选项的节点：玩家必须做选择，Advance 不替他决定。
             if (_current.choices != null && _current.choices.Count > 0) return;
+            // 无选项但有续接节点：线性推进（长段旁白/记忆回放靠它流动）。
+            if (!string.IsNullOrEmpty(_current.nextNodeId))
+            {
+                GoTo(_current.nextNodeId);
+                return;
+            }
             End();
+        }
+
+        /// <summary>
+        /// 把选项的五维奖励写入存档。维度表与 CheckCondition 一致：
+        /// courage / tenderness / knowledge / protection / childlike。
+        /// </summary>
+        private void ApplyReward(DialogueChoice choice)
+        {
+            if (saveSystem == null) return;
+            if (string.IsNullOrWhiteSpace(choice.rewardDimension) || choice.rewardAmount == 0) return;
+
+            int dimIndex = choice.rewardDimension switch
+            {
+                "courage" => 0,
+                "tenderness" => 1,
+                "knowledge" => 2,
+                "protection" => 3,
+                "childlike" => 4,
+                _ => -1
+            };
+            if (dimIndex < 0) return;
+
+            saveSystem.Current.AddHeartDimension(dimIndex, choice.rewardAmount);
         }
 
         private void End()

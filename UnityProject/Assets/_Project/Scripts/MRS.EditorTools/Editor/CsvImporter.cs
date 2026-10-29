@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using MRS.Core.Dialogue;
 using MRS.Data;
 using UnityEditor;
 using UnityEngine;
@@ -41,12 +42,142 @@ namespace MRS.EditorTools
                     secret = Get(fields, "秘密"),
                     knotId = Get(fields, "心结"),
                     homeArea = Get(fields, "居住区域")
-                });
+                }            );
         }
 
-        private delegate T RecordFactory(string id, Dictionary<string, string> fields);
+        /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章）。
+        ///
+        /// 读取 <c>Assets/_Project/Data/CSV/dialogue_ch1.csv</c>，按 nodeId 分组，
+        /// 重建一个 DialogueGraph 资产（保留 guid，覆盖式刷新）。
+        ///
+        /// CSV 为「长格式」：每个节点至少一行（气泡）；有选项的节点再追加选项行。
+        /// 列：beat,nodeId,speaker,text,portraitId,nextNodeId,
+        ///     choiceIndex,choiceText,choiceNext,condition,reward,diaryNote
+        ///
+        /// - 节点级 <c>nextNodeId</c>：无选项节点的线性续接（长段旁白/记忆回放靠它流动）。
+        /// - <c>condition</c>：选项的可见门槛，格式 维度:符号:值（如 childlike:ge:2）。
+        /// - <c>reward</c>：选项奖励，格式 维度:+值 / 维度:-值（如 childlike:+2），由 DialogueRunner 写入存档。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1） %#D")]
+        public static void ImportDialogueCh1()
+        {
+            const string fileName = "dialogue_ch1";
+            string csvPath = Path.Combine(Application.dataPath, "_Project/Data/CSV", fileName + ".csv");
+            if (!File.Exists(csvPath))
+            {
+                Debug.LogError($"[CSV] 找不到文件：{csvPath}");
+                return;
+            }
 
-        private static void ImportGeneric<T>(string fileName, string assetName, RecordFactory factory)
+            string[] lines = File.ReadAllLines(csvPath);
+            if (lines.Length < 2)
+            {
+                Debug.LogError($"[CSV] 文件为空或只有表头：{csvPath}");
+                return;
+            }
+
+            string[] headers = lines[0].Split(',');
+            string assetDir = Path.Combine(Application.dataPath, "_Project/Data/SO");
+            Directory.CreateDirectory(assetDir);
+            string assetPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+
+            // 按 nodeId 分组：首行承载气泡文本与节点级信息；choiceIndex 非空的行为选项。
+            var nodeGroups = new Dictionary<string, DialogueNodeBuilder>();
+            int skipped = 0;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                var f = ParseLine(lines[i], headers);
+                string nodeId = Get(f, "nodeId");
+                if (string.IsNullOrWhiteSpace(nodeId)) { skipped++; continue; }
+
+                if (!nodeGroups.TryGetValue(nodeId, out var b))
+                {
+                    b = new DialogueNodeBuilder
+                    {
+                        nodeId = nodeId,
+                        speaker = Get(f, "speaker"),
+                        text = Get(f, "text"),
+                        portraitId = Get(f, "portraitId"),
+                        nextNodeId = Get(f, "nextNodeId"),
+                    };
+                    nodeGroups[nodeId] = b;
+                }
+
+                string choiceIndex = Get(f, "choiceIndex");
+                if (!string.IsNullOrWhiteSpace(choiceIndex))
+                {
+                    var ch = new DialogueChoice
+                    {
+                        text = Get(f, "choiceText"),
+                        nextNodeId = Get(f, "choiceNext"),
+                        condition = Get(f, "condition"),
+                        diaryNote = Get(f, "diaryNote"),
+                    };
+                    string reward = Get(f, "reward");
+                    if (!string.IsNullOrWhiteSpace(reward))
+                    {
+                        var rp = reward.Split(':');
+                        if (rp.Length == 2 && int.TryParse(rp[1], out int amount))
+                        {
+                            ch.rewardDimension = rp[0].Trim();
+                            ch.rewardAmount = amount;
+                        }
+                        else Debug.LogWarning($"[CSV] 第 {i + 1} 行 reward 格式错误：{reward}");
+                    }
+                    b.choices.Add(ch);
+                }
+            }
+
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraph>(assetPath);
+            if (graph == null)
+            {
+                graph = ScriptableObject.CreateInstance<DialogueGraph>();
+                AssetDatabase.CreateAsset(graph, assetPath);
+            }
+
+            graph.nodes = new List<DialogueNode>();
+            foreach (var kv in nodeGroups)
+            {
+                var b = kv.Value;
+                graph.nodes.Add(new DialogueNode
+                {
+                    nodeId = b.nodeId,
+                    speaker = b.speaker,
+                    text = b.text,
+                    portraitId = b.portraitId,
+                    nextNodeId = b.nextNodeId,
+                    choices = b.choices,
+                });
+            }
+            graph.authorNote = "第1章《小猪的新房》对话图 · 由 dialogue_ch1.csv 生成";
+
+            EditorUtility.SetDirty(graph);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            var errs = graph.Validate();
+            Debug.Log($"[CSV] 对话图导入完成：{graph.nodes.Count} 个节点" +
+                      (skipped > 0 ? $"，跳过 {skipped} 行（缺 id）" : "") +
+                      (errs.Count > 0 ? $"，存在 {errs.Count} 处断链请检查" : "，无断链"));
+        }
+
+        private class DialogueNodeBuilder
+        {
+            public string nodeId;
+            public string speaker;
+            public string text;
+            public string portraitId;
+            public string nextNodeId;
+            public List<DialogueChoice> choices = new List<DialogueChoice>();
+        }
+
+        // 必须是泛型委托：T 只有在这层才存在，
+        // 写成 delegate T RecordFactory(...) 会让 T 脱离泛型作用域，报 CS0246。
+        private delegate T RecordFactory<out T>(string id, Dictionary<string, string> fields);
+
+        private static void ImportGeneric<T>(string fileName, string assetName, RecordFactory<T> factory)
             where T : ScriptableObject
         {
             string csvPath = Path.Combine(Application.dataPath, "_Project/Data/CSV", fileName + ".csv");
@@ -121,7 +252,7 @@ namespace MRS.EditorTools
         {
             var result = new Dictionary<string, string>();
             var cells = SplitCsvLine(line);
-            for (int i = 0; i < headers.Length && i < cells.Length; i++)
+            for (int i = 0; i < headers.Length && i < cells.Count; i++)
                 result[headers[i].Trim()] = cells[i].Trim();
             return result;
         }

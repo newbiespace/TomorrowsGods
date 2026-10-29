@@ -3,7 +3,10 @@
     "rootNamespace": "MRS.EditorTools",
     "references": [
         "MRS.Core",
-        "MRS.Data"
+        "MRS.Data",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [
         "Editor"

@@ -90,10 +90,14 @@ namespace MRS.Core.World
         private static void ResetStatics()
         {
             Instance = null;
-            CurrentLayer = WorldLayer.Surface;
+
+            // 注意：CurrentLayer / _blend / _isTransitioning 都是实例成员，
+            // 静态方法里既访问不到也不需要在这里清理 —— 它们的复位放在 Awake() 里，
+            // 这样即便 Domain Reload 与 Scene Reload 双双关闭（实例跨局存活）也成立。
             OnLayerChanged = null;
             OnBlendChanged = null;
             OnTransitionStateChanged = null;
+            SaveRequest = null;
         }
 
         private void Awake()
@@ -109,6 +113,16 @@ namespace MRS.Core.World
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            // 运行时状态复位。
+            // 这里必须做：ResetStatics() 是静态方法，动不了实例成员；
+            // 而当 Domain Reload 与 Scene Reload 双双关闭时，同一个实例会带着上一局的状态跨过来，
+            // 直接表现为「第二次运行游戏时世界还是映界」——正是 ResetStatics 想防的那类幽灵 Bug。
+            CurrentLayer = WorldLayer.Surface;
+            _blend = 0f;
+            _blendTarget = 0f;
+            _blendVelocity = 0f;
+            _isTransitioning = false;
         }
 
         private void OnDestroy()

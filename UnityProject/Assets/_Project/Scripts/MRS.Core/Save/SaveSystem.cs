@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using MRS.Core.World;
 
 namespace MRS.Core.Save
 {
@@ -93,6 +94,17 @@ namespace MRS.Core.Save
                 case 4: childlike = value; break;
             }
         }
+
+        /// <summary>
+        /// 在现有值上增减五维属性，并夹在 [0, 100] 区间。
+        /// 供 DialogueRunner 应用选项奖励（如 childlike:+2）调用。
+        /// </summary>
+        public void AddHeartDimension(int index, int delta)
+        {
+            int next = GetHeartDimension(index) + delta;
+            next = Mathf.Clamp(next, 0, 100);
+            SetHeartDimension(index, next);
+        }
     }
 
     /// <summary>
@@ -114,6 +126,7 @@ namespace MRS.Core.Save
         [Tooltip("自动存档间隔（秒）。0 = 关闭自动存档")]
         [SerializeField] private float autoSaveInterval = 120f;
 
+        [Tooltip("存档槽位数量上限。0 或负数按 1 兜底 —— 否则没有任何槽位可用，整个存档系统会静默失效")]
         [SerializeField] private int maxSlots = 3;
 
         private float _autoSaveTimer;
@@ -121,6 +134,22 @@ namespace MRS.Core.Save
             = new Dictionary<int, Action<SaveData>>();
 
         public SaveData Current { get; private set; } = new SaveData();
+
+        /// <summary>
+        /// 可用槽位数量上限，合法下标为 <c>0..MaxSlots-1</c>。
+        ///
+        /// 【为什么对 Inspector 输入做兜底】
+        /// 若有人把 maxSlots 拖成 0 或负数，按原样用会导致没有任何槽位合法，
+        /// 存档系统整体失效 —— 而这类失效是静默的：玩家以为存了，其实一次都没写成。
+        /// 按 1 兜底至少保证槽位 0 永远可用。
+        /// </summary>
+        public int MaxSlots => Mathf.Max(1, maxSlots);
+
+        /// <summary>
+        /// 槽位下标是否合法。<c>maxSlots</c> 这个字段存在的全部意义就是这道防线：
+        /// 没有它，<c>Save(99)</c> 会真的写出一个 <c>save_99.json</c>。
+        /// </summary>
+        private bool IsValidSlot(int slot) => slot >= 0 && slot < MaxSlots;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -133,6 +162,8 @@ namespace MRS.Core.Save
             if (Instance != null) return;
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            RegisterBuiltinMigrators();
 
             // 注册到 WorldStateDirector，避免 Core 反向依赖
             WorldStateDirector.SaveRequest = AutoSave;
@@ -162,6 +193,14 @@ namespace MRS.Core.Save
         /// <summary>存档到指定槽位。</summary>
         public bool Save(int slot = 0)
         {
+            if (!IsValidSlot(slot))
+            {
+                Debug.LogError(
+                    $"[Save] 无法存档：槽位 {slot} 超出范围 0~{MaxSlots - 1}。" +
+                    "请检查 SaveSystem 的 maxSlots。");
+                return false;
+            }
+
             try
             {
                 Current.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -187,6 +226,14 @@ namespace MRS.Core.Save
 
         public bool Load(int slot = 0)
         {
+            if (!IsValidSlot(slot))
+            {
+                Debug.LogError(
+                    $"[Save] 无法读档：槽位 {slot} 超出范围 0~{MaxSlots - 1}。" +
+                    "请检查 SaveSystem 的 maxSlots。");
+                return false;
+            }
+
             string path = GetSlotPath(slot);
             if (!File.Exists(path))
             {
@@ -213,18 +260,61 @@ namespace MRS.Core.Save
             }
         }
 
-        public bool HasSave(int slot = 0) => File.Exists(GetSlotPath(slot));
+        /// <summary>
+        /// 指定槽位是否有存档。槽位非法时返回 false。
+        /// 【为什么这里不打日志】HasSave 属于查询，可能被 UI 每帧轮询；非法槽位若刷 Error 会淹没 Console。
+        /// </summary>
+        public bool HasSave(int slot = 0) => IsValidSlot(slot) && File.Exists(GetSlotPath(slot));
 
         private int lastSlot = 0;
 
         /// <summary>
-        /// 执行迁移链。
+        /// 注册一个迁移器。
         /// 注册方式：RegisterMigrator(3, d => { d.someNewField = 1; });
         /// 键为「从哪个版本迁出」，值是迁移动作。
+        ///
+        /// 【为什么必须是 public】
+        /// 迁移链只有被真正调用才存在。此前它是 private 且全工程无人调用，
+        /// 等于「文档宣称支持迁移、代码里一个迁移器都注册不上」。
+        /// 开放给外部后，各系统可以为自己新增的字段就地补齐迁移动作。
+        ///
+        /// 【调用时机】
+        /// 这是实例方法 —— 必须在 SaveSystem.Instance 就绪之后（Awake 之后）调用。
+        /// 重复注册同一版本号会覆盖旧动作（字典语义），不会重复执行。
         /// </summary>
-        private void RegisterMigrator(int fromVersion, Action<SaveData> migrate)
+        public void RegisterMigrator(int fromVersion, Action<SaveData> migrate)
         {
             _migrators[fromVersion] = migrate;
+        }
+
+        /// <summary>
+        /// 内置迁移器注册表。在 Awake 中调用，保证迁移链从第一天起就是「活」的。
+        ///
+        /// 【为什么这里要写一个空迁移器】
+        /// 判定一条链死活的依据不是「有没有 RegisterMigrator 方法」，
+        /// 而是「运行时 _migrators 里有没有东西」。空归空，注册动作本身必须存在。
+        /// </summary>
+        private void RegisterBuiltinMigrators()
+        {
+            // v1 → v2：占位空壳。
+            //
+            // v2 结构是追加六个字段（见 Docs/90-技术规范/01-数据字典与命名总表.md）：
+            //   isInsideFragment / fragmentId / fragmentEntryAnchor
+            //   playerName / playerPronoun / avatarId
+            //
+            // ⚠️ 在这些字段真正加进 SaveData、并把 CURRENT_SCHEMA_VERSION 提到 2
+            // 之前，这个迁移器不会被执行 —— Migrate 对
+            // schemaVersion >= CURRENT 的存档直接返回。
+            // 留空是安全的：JsonUtility.FromJson 遇到缺失字段时取类型默认值
+            //（int→0、string→null、List→null）。
+            //
+            // TODO(v2 落地时必须补)：字段加上后，在这里给它们赋「v1 老存档
+            // 应有的默认值」，尤其 string/List 要显式初始化，否则会是 null：
+            //   d.playerName = "小满";（玩家名应取 v1 时期的默认名）
+            //   d.fragmentId = "";
+            //   d.isInsideFragment = false;
+            //   d.unlockedCodex ??= new List<string>();  // 防御 null
+            RegisterMigrator(1, d => { /* v1→v2：暂无字段差异，空迁移 */ });
         }
 
         private void Migrate(SaveData data)

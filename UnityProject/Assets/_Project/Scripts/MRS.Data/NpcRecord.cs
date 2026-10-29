@@ -69,7 +69,7 @@ namespace MRS.Data
         /// <summary>内容完整性检查。评审时逐条对照五支柱。</summary>
         public string Validate()
         {
-            var issues = new System.Text.List<string>();
+            var issues = new System.Collections.Generic.List<string>();
 
             if (string.IsNullOrWhiteSpace(id)) issues.Add("id 为空");
             if (string.IsNullOrWhiteSpace(displayName)) issues.Add("姓名为空");

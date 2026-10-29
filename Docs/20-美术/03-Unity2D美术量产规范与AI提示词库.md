@@ -1,0 +1,339 @@
+<!-- CRLF 声明：本文件统一使用 Windows 标准 CRLF（\r\n）换行符。 -->
+
+> ## 【绝对红线 · 无字底图】
+>
+> 任何包含可读文字的美术贴图（招牌、路牌、海报、书名、符纸、菜单）**一律必须是「无字底图」**：文字本身不进入贴图，运行时由 UI Localization（`TextMeshPro` / `LocalizedString`）按锚点叠加。
+>
+> - 贴图内嵌文字 = 每加一个 Locale 重画一张图，量产崩溃，且违反「美术字剥离」纪律与多语言全链路底线（见 `90-技术规范/03-扩展性架构审计与Mod底线.md` §2）。
+> - Mod 作者无法修改图内文字，扩展性归零。
+> - 美术产出两张资产：① 无字底图（Addressables 按 address 引用）；② 文字锚点表（锚点 id + 默认字号 + 安全区）。
+>
+> **此红线不可协商。** 任何含内嵌文字的美术资产，在验收前必须改为无字底图 + 运行时文字叠加。
+
+# 《明日神明》Unity 2D 美术量产规范与 AI 提示词库
+
+| 项目字段 | 内容 |
+|---|---|
+| 文档版本 | **v1.0** |
+| 状态 | 执行规范 |
+| 最后更新 | 2026-10-04 |
+| 适用引擎 | Unity 6.3 LTS + URP 2D Renderer |
+| 关联 | 10-美术概念与风格基准 / 16-Unity技术栈方案 |
+
+> **本文档的定位**：概念图只定方向，**正式资产必须手绘重绘**。
+> 本文解决的是「手绘完之后怎么进 Unity、怎么保证 150 张图看起来像同一个游戏」。
+
+---
+
+## 1. 三层视觉分区（进 Unity 前先分清）
+
+| 层 | 内容 | 贴图规格 | 数量级 |
+|---|---|---|---|
+| **背景层（B）** | 天空、远景、中景、山/水 | 2048×1024，压缩 RGB565 | 12 场景 × 3–4 张 |
+| **视差层（P）** | 可移动的中近景物件 | 2048×1024，RGBA | 12 场景 × 4–6 张 |
+| **物件层（O）** | 建筑、道具、角色、敌人（挂 `SkinAnchor`） | 512–1024，RGBA | 约 120 个 |
+
+**为什么必须分开**：背景与视差层不参与同图异层切换，物件层必须挂 `SkinAnchor` 且**每个都有两套贴图**。混在一起会导致切换时整张图闪变。
+
+---
+
+## 2. 锁定色板
+
+### 2.1 现实层（白日）
+
+| 用途 | 色值 | 说明 |
+|---|---|---|
+| 天光 | `#CFE3EA` | 湿润的南方天空，不是纯蓝 |
+| 远景墙 | `#B8C4BE` | 灰绿，退到背景里 |
+| 中景主体 | `#D9CDB8` | 暖米黄，视觉落点 |
+| 近景暗部 | `#8A7F6E` | 暖灰褐，**禁止纯黑** |
+| 植被 | `#7E9A6E` | 苔绿，不鲜艳 |
+| 招牌/点缀 | `#C0704A` | 褪色橘红，唯一的高饱和色 |
+| 路面 | `#B4AFA6` | 湿石板灰 |
+
+### 2.2 映界层（夜）
+
+| 用途 | 色值 | 说明 |
+|---|---|---|
+| 底色 | `#1B2438` | 深靛，**不是黑** |
+| 环境光 | `#2E4055` | 冷青灰 |
+| 辉光 | `#E8A85C` | 暖琥珀，**唯一光源色** |
+| 文字/符号 | `#F2D9A0` | 飘浮的亮字 |
+| 透明星点 | `#C9DDE8` | 路面下的星 |
+
+### 2.3 碎片世界（容器内）
+
+| 用途 | 色值 |
+|---|---|
+| 纸面 | `#DCCFB8` |
+| 纸暗部 | `#B9A88C` |
+| 金属/容器 | `#8C8579` |
+| 微光 | `#F0C070` |
+
+> **一条硬规则**：任何时候都不允许出现纯黑 `#000000` 和纯白 `#FFFFFF`。
+> 这是水彩感的底线。哪怕最深的暗部也用 `#1B1B20` 这种带色的黑。
+
+---
+
+## 3. 风格锁定的技术手段
+
+| 手段 | 做法 | 为什么有效 |
+|---|---|---|
+| **参考图锁定** | 固定用 01/04 两张图作为 image-to-image 的参考 | 每次生成的笔触起点一致 |
+| **三段式提示词** | 所有提示词以同一段"风格前缀"开头（见第 6 节） | 语义锚定 |
+| **统一上色（人工）** | AI 出草稿 → 你统一铺暗部色与高光色 | 一次性锁死色板 |
+| **后处理统一** | 全场景共用 `PaperGrain` + `Vignette` 强度 | 后期是最强的风格统一层 |
+| **法线贴图不做** | 纯 2D，不烘焙法线 | 省一大步工序，且水彩不需要 |
+
+### 3.1 统一上色 SOP（约 1–2 小时/场景）
+
+1. AI 草稿 → 分层重绘（`结构清理`）
+2. **铺暗部**：所有阴影统一用 `#8A7F6E`（现实）/ `#1B2438`（映界），不允许自定义
+3. **铺亮部**：统一提亮到 `#E8DCC8` 附近
+4. **点缀色**：只有一处允许用 `#C0704A`，用于引导视线
+5. **描边**：不用描边，靠色块区分（唯一例外是角色，用 `#5A4F44` 细描边）
+
+> 第 2 步是风格锁定的关键。**只要你把暗部色锁死，10 个场景就会像 10 个游戏出自同一个人。**
+
+---
+
+## 4. Unity 2D 导入规范
+
+### 4.1 贴图设置（每个资产都要对）
+
+| 项 | 值 |
+|---|---|
+| `Sprite Mode` | 2D and UI |
+| `Pixels Per Unit` | **100**（全项目统一，不要改） |
+| `Filter Mode` | **Bilinear**（2.5D 场景用；有像素风的图才用 Point） |
+| `Compression` | **Normal**（DXT5 / ASTC 6x6） |
+| `Wrap Mode` | Clamp（背景层若需平铺才改 Repeat） |
+| `Mip Maps` | 开启（缩放场景会抖） |
+
+### 4.2 图层与排序
+
+```
+Sorting Layer 顺序（必须在 Project Settings 里配好，不要用 Order in Layer 硬调）：
+  10_BG_Sky
+  20_BG_Far
+  30_BG_Mid
+  40_World      ← SkinAnchor 物件层
+  50_Actor      ← 角色
+  60_FX
+  70_FG_Near
+  80_UI_Overlay ← 薄雾
+  90_UI
+```
+
+每个视差层的根物体挂 `ParallaxLayer`，并放进对应的 Sorting Layer。
+
+### 4.3 命名规则
+
+| 类型 | 格式 | 例 |
+|---|---|---|
+| 现实贴图 | `env_{area}_{obj}_S` | `env_oldstreet_shopA_S` |
+| 映界贴图 | `env_{area}_{obj}_R` | `env_oldstreet_shopA_R` |
+| 角色 | `chr_{name}_{pose}` | `chr_xiaoman_idle` |
+| 心结体 | `knot_{type}_{state}` | `knot_obsession_calm` |
+| 图标 | `ui_{category}_{name}` | `ui_codex_courage` |
+
+**核心约定**：`_S` 后缀 = Surface（现实），`_R` 后缀 = Reflectia（映界）。
+配套的 `SkinAnchor.anchorId` 用 **`{area}_{obj}`**（如 `oldstreet_shopA`），**不带 `env_` 前缀、不带 `_S/_R` 后缀**。
+
+> ⚠️ **2026-10-28 修正**：本节原写作 `env_{area}_{obj}`，与代码 `SkinAnchor.cs` tooltip 实测（`{area}_{obj}`）冲突。按「代码是运行时终极权威」（`90-技术规范/01` §0），**以 `{area}_{obj}` 为准**，本条已更正。
+
+### 4.4 Sprite Atlas 规则
+
+| 规则 | 原因 |
+|---|---|
+| **每场景一个 Atlas** | 跨场景引用会导致加载时序问题 |
+| 背景/视差层与物件层**分开打包** | 切换世界层时只重载物件层 |
+| Padding 4px，Enable Rotation ✅ | 减少 Draw Call |
+| 物件层 Atlas 上限 **2048** | Steam Deck 显存考虑 |
+
+> **UI 不走本节规则**：UI 图集（Padding 8 / Rotation 关 / 全局一张）与九宫格切图阈值，见 **`20-美术/04-UI美术切图与九宫格规范.md`**。
+
+---
+
+## 5. 60% 资产复用策略（本项目最重要的成本杠杆）
+
+> 概念图 01 与 02 的构图完全一致 —— 这就是复用的形式。
+
+| 层 | 复用方式 | 额外美术成本 |
+|---|---|---|
+| 天空 | **共用一张**，只换色调与粒子 | 0 |
+| 远景 | 共用，只做色相偏移 | 0 |
+| 中景 | 共用轮廓，改贴图 | 30% |
+| 近景/前景 | **现实/映界各一张** | 100% |
+| 物件（建筑/道具） | 每件两套贴图 | 100% |
+| 角色 | 一套贴图，靠光照+色调区分 | 0 |
+| 心结体 | 4 种基础型 + 换色 | 0 |
+
+**结论：整体约 60% 资产零额外成本。** 这就是为什么不做 3D。
+
+**角色是 0 成本的关键**——第 06 张心象图已经证明：同一张角色贴图，靠 2D 光照 + 色调 + 边缘溶解就能变成心象形态。
+
+---
+
+## 6. AI 提示词库
+
+> **用法**：先复制「风格前缀」，再拼接「内容描述」。
+> 生成后**必须**人工统一上色（3.1 节），AI 直出图不入库。
+
+### 6.1 风格前缀（三选一，对应三层）
+
+**A. 现实层**
+```
+Hand-painted 2D game concept art, watercolor and gouache texture with visible
+paper grain and soft wet edges. Warm diffused daylight, humid hazy air, long
+soft shadows. Muted palette of cream, moss green, faded terracotta, warm grey
+and soft blue. Painterly children's-book illustration, generous soft edges, no
+harsh black outlines, no pure black. Cozy slice-of-life atmosphere. No text,
+no watermark.
+```
+
+**B. 映界层**
+```
+Hand-painted 2D game concept art, watercolor and gouache texture with visible
+paper grain. No sunlight — all light comes from scattered floating orbs of
+soft amber glow. Cool teal and indigo palette with warm amber accents, dreamy,
+wistful, mysterious yet gentle and completely safe, absolutely no horror. Soft
+diffused glow, painterly children's-book illustration, no harsh black outlines.
+No text, no watermark.
+```
+
+**C. 碎片世界**
+```
+Hand-painted 2D game concept art, watercolor and gouache texture with visible
+paper grain. Tiny microscopic world with powerful miniature scale cues: a
+single paper fiber looks like a huge cliff, floating dust specks drift like
+snow, a discarded matchstick lies like a fallen log. Warm amber and soft cream
+palette with cool blue shadows. Magical, tender, nostalgic. No text, no watermark.
+```
+
+### 6.2 关键内容模板
+
+**场景（背景层）**
+```
+{Style Prefix A}
+
+{Area description}. {Time of day}. {3-5 个具体物件}.
+Wide establishing shot, eye-level, painterly background art for a healing
+narrative game. No people, no text.
+```
+
+**物件（挂 SkinAnchor 的单品）**
+```
+{Style Prefix A}
+
+A single {object}, isolated on a plain warm cream paper background, three-quarter
+view, soft diffuse light, no cast shadow. Painterly illustration for a 2D game
+asset. No text.
+```
+> 生成后需**重绘出边缘干净的透明背景版本**。
+
+**角色立绘**
+```
+{Style Prefix A}
+
+A {age} {description}, full body, front three-quarter view, simple neutral
+pose, isolated on a plain warm cream paper background with no scenery.
+{Expression description}. Ordinary person, not a mascot.
+Consistent character design reference art. No text, no watermark.
+```
+
+**心结体**（最重要的模板，必须显式排除恐怖）
+```
+{Style Prefix A}
+
+A being made of {material}, with {light source}. Its form is {form
+description}. It suggests {emotion}. It is {mood}, not menacing.
+Crucially: it must NOT look like a monster, a demon, a beast, or anything
+threatening. It must read as a concentrated emotion given form.
+Painterly children's-book illustration, soft edges, no harsh outlines. No text.
+```
+
+**角色心象（映界形态）**
+```
+{Style Prefix B}
+
+The SAME {character description} as the reference, but as a dream-reflection
+form: edges slightly translucent and softly dissolving into drifting paper
+motes, fabric softened into folded pale cloth, faint warm amber light glowing
+from inside the chest. Calm and slightly translucent, not scary, not
+ghostly-horror — gentle and wistful. No text, no watermark.
+```
+> **必须以角色立绘为参考图（image-to-image）**，否则认不出是同一个人。
+
+### 6.3 负面提示词（每次都带）
+
+```
+monster, demon, beast, horror, scary, evil, dark atmosphere, threatening,
+photorealistic, 3d render, anime style, cel shading, thick black outline,
+pure black, pure white, text, watermark, logo, signature, deformed hands,
+extra fingers
+```
+
+---
+
+## 7. 产能测算与时间分配（个人版）
+
+| 阶段 | 资产量 | 单位耗时 | 合计 | AI 可分担 |
+|---|---|---|---|---|
+| 背景层（现实） | 12 场景 × 3 张 | 1.5 h | 54 h | 草稿 40% |
+| 视差层 | 12 场景 × 4 张 | 0.8 h | 38 h | 草稿 40% |
+| 物件层（现实） | 约 120 个 | 0.3 h | 36 h | 草稿 30% |
+| 物件层（映界） | 约 120 个 | 0.3 h | 36 h | 草稿 40% |
+| 角色 | 20 个 × 3 姿态 | 0.8 h | 48 h | 草稿 30% |
+| 心结体 | 4 型 × 4 状态 | 1.0 h | 16 h | 草稿 40% |
+| UI + 图标 | 约 60 个 | 0.2 h | 12 h | 草稿 30% |
+| **合计** | — | — | **约 240 h** | — |
+
+> **240 小时 ≈ 6 个月每周 8 小时。** 这是纯美术工时，不含游戏逻辑。
+>
+> **控制手段**：物件层是最容易失控的部分。超过 120 个就必须砍章节，
+> 不能靠加班 —— 加班会让画风崩，最后返工更贵。
+
+### 7.1 减产顺序（到点必砍）
+
+1. UI 图标改用手绘简化版
+2. 角色姿态从 3 个减到 2 个
+3. 心结体状态从 4 个减到 2 个
+4. 视差层从 6 层减到 4 层
+5. **物件层减数量 = 砍章节**（不可协商）
+
+---
+
+## 8. 开工前检查清单
+
+导入任何一张图之前，逐条确认：
+
+- [ ] 用的是对应层级的风格前缀（A/B/C）
+- [ ] 带了 6.3 的负面提示词
+- [ ] 生成尺寸 ≥ 1536×1024（后续要缩放）
+- [ ] **已经人工统一上色**（暗部色锁死）
+- [ ] 边缘干净、无 AI 残留噪点、无文字水印
+- [ ] 命名符合 4.3 规则（现实 `_S` / 映界 `_R`）
+- [ ] 物件类资产已切成透明背景
+- [ ] 贴图设置符合 4.1（尤其 PPU=100 与 Bilinear）
+
+> **第 5 条和第 6 条最容易漏。** AI 图里的文字和错误命名会导致
+> 后期批量处理全部错位。
+
+---
+
+## 9. 与 Steam AI 披露的关系
+
+**规则**（2026-01-16 起）：玩家实际看到的 AI 生成内容必须披露；后台效率工具豁免。
+
+本项目的口径：
+
+| 内容 | 是否 AI 生成 | 是否需要披露 |
+|---|---|---|
+| 概念图（`20-美术/概念图/` 目录） | 是 | **不披露**（不进游戏） |
+| 贴图草稿 | 是 | 中间产物，不进游戏 |
+| **最终入库贴图** | **否**（人工重绘 + 统一上色） | **不披露** |
+| 代码 | AI 辅助 | 豁免（效率工具） |
+
+> 这条管线是**双赢**：既锁死风格，又让合规口径清晰。
+> 如果直接把 AI 原图入库，既风格无法统一，又必须披露。

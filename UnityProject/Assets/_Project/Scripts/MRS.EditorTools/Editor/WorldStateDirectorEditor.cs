@@ -72,10 +72,11 @@ namespace MRS.EditorTools
     /// <summary>全局快捷键面板：不论选中什么都能切换世界层。</summary>
     public static class WorldLayerQuickSwitch
     {
-        [MenuItem("MRS/世界层/进入映界 %#r")]
+        // 快捷键改为 %#1 / %#2：原先两条都写成 %#r 会重复冲突（Unity 只认先注册的那条）。
+        [MenuItem("MRS/世界层/进入映界 %#1")]
         static void EnterReflectia() => Apply(true);
 
-        [MenuItem("MRS/世界层/回到现实 %#r")]
+        [MenuItem("MRS/世界层/回到现实 %#2")]
         static void EnterSurface() => Apply(false);
 
         private static void Apply(bool reflectia)

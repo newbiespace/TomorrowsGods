@@ -58,7 +58,7 @@ namespace MRS.EditorTools
             Report(anchors.Length, issues, $"场景：{UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene().name}");
         }
 
-        [MenuItem(MenuRoot + "/检查全部场景 %#v")]
+        [MenuItem(MenuRoot + "/检查全部场景 %#a")]
         public static void ValidateAllScenes()
         {
             var scenePaths = AssetDatabase.FindAssets("t:Scene")
