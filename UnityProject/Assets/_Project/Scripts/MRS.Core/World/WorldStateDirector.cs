@@ -55,6 +55,12 @@ namespace MRS.Core.World
         /// <summary>是否正在过渡中。交互系统据此拒绝玩家输入。</summary>
         public bool IsTransitioning => _isTransitioning;
 
+        /// <summary>
+        /// 过渡时长（秒）。过渡演出据此决定输入锁的最短时长。
+        /// 只对外暴露只读值：duration 的修改权留在 Inspector，避免运行时被别的系统篡改。
+        /// </summary>
+        public float TransitionDuration => Mathf.Max(0.05f, transitionDuration);
+
         /// <summary>昼夜因子，供光照与色调插值使用。</summary>
         public float DayNightFactor
         {

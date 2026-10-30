@@ -64,21 +64,40 @@ namespace MRS.Core.World
         [SerializeField, Range(0.2f, 0.6f)] private float mistHoldDuration = 0.28f;
         [SerializeField, Range(0.1f, 0.5f)] private float mistOutDuration = 0.18f;
 
+        [Tooltip("薄雾峰值不透明度。0.25 足够盖住贴图跳变，再高就成了黑屏")]
+        [SerializeField, Range(0f, 1f)] private float mistPeakAlpha = 0.25f;
+
+        [Header("输入锁")]
+        [Tooltip("最短锁定时长（秒）。优先取 WorldStateDirector 的过渡时长；场景里没有它时用这个值。")]
+        [SerializeField, Min(0f)] private float fallbackLockDuration = 0.8f;
+
+        [Tooltip("最长锁定时长（秒）。无论演出卡在哪一步，到点必须解锁 —— 这是一道硬上限。")]
+        [SerializeField, Min(0.1f)] private float maxLockDuration = 5f;
+
         [Header("自动挂接")]
         [SerializeField] private bool subscribeOnEnable = true;
 
         private Coroutine _running;
+        private WorldStateDirector _director;
 
         private void OnEnable()
         {
+            // 不管订不订阅都缓存导演：锁定时长要问它要过渡时长
+            TryGetComponent(out _director);
             if (!subscribeOnEnable) return;
-            if (TryGetComponent(out WorldStateDirector director))
-                WorldStateDirector.OnTransitionStateChanged += OnTransitionStateChanged;
+            WorldStateDirector.OnTransitionStateChanged += OnTransitionStateChanged;
         }
 
         private void OnDisable()
         {
             WorldStateDirector.OnTransitionStateChanged -= OnTransitionStateChanged;
+
+            // 谁锁的谁解。过渡没走完就被禁用（切场景、被剧情移除）时，
+            // 绝不能把输入永久留在锁定态 —— 那是「游戏没崩，但玩家动不了」的最坏形态。
+            if (_running == null) return;
+            StopCoroutine(_running);
+            _running = null;
+            InputLock.Unlock();
         }
 
         private void OnTransitionStateChanged(bool transitioning)
@@ -92,12 +111,16 @@ namespace MRS.Core.World
         {
             InputLock.Lock();
 
+            // 用 unscaledTime 计时：若过场撞上 timeScale=0 的暂停，计时不该跟着停 ——
+            // 否则解锁会被无限推迟，玩家解除暂停后依然动不了。
+            float start = Time.unscaledTime;
+
             if (mistOverlay != null)
             {
                 mistOverlay.blocksRaycasts = true;
-                yield return FadeMist(0f, 0.25f, mistInDuration);
+                yield return FadeMist(0f, mistPeakAlpha, mistInDuration);
                 yield return new WaitForSeconds(mistHoldDuration);
-                yield return FadeMist(0.25f, 0f, mistOutDuration);
+                yield return FadeMist(mistPeakAlpha, 0f, mistOutDuration);
                 mistOverlay.blocksRaycasts = false;
             }
             else
@@ -106,6 +129,17 @@ namespace MRS.Core.World
                 yield return new WaitForSeconds(
                     mistInDuration + mistHoldDuration + mistOutDuration);
             }
+
+            // 薄雾演出（约 0.58s）比世界层混合（0.8s）短。
+            // 雾散了但贴图还在渐变时解锁，玩家能打断一次尚未完成的演出，
+            // 表现为「画面还在变，人却已经能走了」。这里把差额补足。
+            float minLock = _director != null
+                ? _director.TransitionDuration
+                : fallbackLockDuration;
+
+            while (Time.unscaledTime - start < minLock
+                   && Time.unscaledTime - start < maxLockDuration)
+                yield return null;
 
             InputLock.Unlock();
             _running = null;

@@ -76,6 +76,13 @@ namespace MRS.Core.World
         private MaterialPropertyBlock _block;
         private float _appliedBlend = -1f;
 
+        /// <summary>配套着色器名。材质自检与运行时兜底都靠它定位。</summary>
+        private const string SkinShaderName = "MRS/SkinAnchor";
+
+        /// <summary>所有锚点共用的兜底材质（仅在渲染器上没有正确材质时才创建）。</summary>
+        private static Material s_SkinMaterial;
+
+        private static readonly int MainTex = Shader.PropertyToID("_MainTex");
         private static readonly int SurfaceTex = Shader.PropertyToID("_SurfaceTex");
         private static readonly int ReflectiaTex = Shader.PropertyToID("_ReflectiaTex");
         private static readonly int BlendProp = Shader.PropertyToID("_Blend");
@@ -100,9 +107,50 @@ namespace MRS.Core.World
             _renderer = GetComponent<SpriteRenderer>();
             _block = new MaterialPropertyBlock();
             _phaseOffset = Mathf.Abs(anchorId?.GetHashCode() ?? 0) % 1000 * 0.006f;
+            EnsureSkinMaterial();
             ApplyImmediate(WorldStateDirector.Instance != null
                 ? WorldStateDirector.Instance.Blend
                 : 0f);
+        }
+
+        /// <summary>
+        /// 确保渲染器用的是 <c>MRS/SkinAnchor</c> 材质。
+        ///
+        /// 【为什么必须在运行时兜这一层】
+        /// 本类只往材质写 <c>MaterialPropertyBlock</c>，从不指定材质。
+        /// 若渲染器上挂的是默认的 Sprites/Default，那几个属性在该材质上根本不存在 ——
+        /// 于是贴图传了、_Blend 传了、代码全绿、画面一动不动。
+        /// 这类失败没有任何报错，是最难查的一类。
+        ///
+        /// 【为什么所有锚点共用一份材质】
+        /// 差异全部由 per-renderer 的 PropertyBlock 承载，材质本身无需多份，
+        /// 共用一份既省内存也让 SRP Batcher 有机会生效。
+        /// </summary>
+        private void EnsureSkinMaterial()
+        {
+            if (_renderer == null) return;
+
+            var current = _renderer.sharedMaterial;
+            if (current != null && current.HasProperty(BlendProp)) return;
+
+            if (s_SkinMaterial == null)
+            {
+                var shader = Shader.Find(SkinShaderName);
+                if (shader == null)
+                {
+                    Debug.LogWarning(
+                        $"[SkinAnchor] 找不到着色器 {SkinShaderName}，" +
+                        "锚点将不产生交叉淡入效果。", this);
+                    return;
+                }
+                s_SkinMaterial = new Material(shader)
+                {
+                    hideFlags = HideFlags.HideAndDontSave,
+                    name = "SkinAnchor (Runtime)",
+                };
+            }
+
+            _renderer.sharedMaterial = s_SkinMaterial;
         }
 
         private void Update()
@@ -123,6 +171,11 @@ namespace MRS.Core.World
 
             // 贴图交给着色器插值，CPU 不换 Sprite
             _block.Clear();
+            // 必须显式回写 _MainTex：SetPropertyBlock 是**整块替换**，
+            // 会把 SpriteRenderer 自己塞进来的 _MainTex（精灵纹理）一并清掉。
+            // 着色器拿 _MainTex 当 alpha 遮罩，丢了它镂空精灵会被画成实心方块。
+            _block.SetTexture(MainTex,
+                _renderer.sprite != null ? _renderer.sprite.texture : Texture2D.whiteTexture);
             _block.SetTexture(SurfaceTex, surfaceSprite != null ? surfaceSprite.texture : Texture2D.whiteTexture);
             _block.SetTexture(ReflectiaTex, reflectiaSprite != null ? reflectiaSprite.texture : Texture2D.blackTexture);
             _block.SetFloat(BlendProp, blend);
