@@ -1,0 +1,24 @@
+{
+    "name": "MRS.Tests.Resonance",
+    "rootNamespace": "MRS.Tests.Resonance",
+    "references": [
+        "MRS.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "UnityEngine.TestRunner.dll",
+        "UnityEditor.TestRunner.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
