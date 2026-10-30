@@ -71,6 +71,7 @@ namespace MRS.EditorTools.Setup
             var square = EnsureSquareSprite();
             var surface = EnsureFacadeSprite(SurfaceSpritePath, SurfacePalette);
             var reflectia = EnsureFacadeSprite(ReflectiaSpritePath, ReflectiaPalette);
+            var soft = GrayboxVisual.EnsureSoftBlockSprite();
 
             if (square == null || surface == null || reflectia == null)
             {
@@ -91,20 +92,21 @@ namespace MRS.EditorTools.Setup
             var scene = EditorSceneManager.NewScene(
                 NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var player = BuildPlayer(square);
+            var player = BuildPlayer(soft);
             BuildCamera(player.transform);
 
             var worldRoot = new GameObject("World").transform;
             BuildParallax(square, worldRoot);
             BuildGround(square, worldRoot);
+            GrayboxVisual.BuildTownSilhouette(soft, worldRoot, VisualStyle.TownReflectia);
             BuildAnchors(surface, reflectia, skinMaterial, worldRoot);
 
             var mist = BuildMist(square);
             var systems = BuildSystems(mist);
 
-            BuildNpc(square, systems.runner);
-            BuildProp(square, systems.runner);
-            BuildGate(square);
+            BuildNpc(soft, systems.runner);
+            BuildProp(soft, systems.runner);
+            BuildGate(soft);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI：菜单 + 右上角提示 + 实时状态桥接
@@ -291,10 +293,10 @@ namespace MRS.EditorTools.Setup
 
         // ============ 场景构件 ============
 
-        private static GameObject BuildPlayer(Sprite square)
+        private static GameObject BuildPlayer(Sprite soft)
         {
-            var go = MakeQuad("Player", square,
-                new Color(0.86f, 0.80f, 0.68f),
+            var go = GrayboxVisual.MakeCharacter("Player", soft,
+                VisualStyle.PlayerBody, VisualStyle.PlayerHead,
                 new Vector2(0.7f, 1.3f),
                 new Vector3(-3f, -0.9f, 0f), 10, null);
             go.tag = "Player";
@@ -310,7 +312,7 @@ namespace MRS.EditorTools.Setup
 
             var controller = go.AddComponent<PlayerController>();
             var so = new SerializedObject(controller);
-            SetupDialogueScene.SetRef(so, "bodyRenderer", go.GetComponent<SpriteRenderer>());
+            SetupDialogueScene.SetRef(so, "bodyRenderer", go.transform.Find("Body").GetComponent<SpriteRenderer>());
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return go;
@@ -337,8 +339,8 @@ namespace MRS.EditorTools.Setup
             // 这是最便宜也最有效的「天黑了」信号，成本只有一个 Color.Lerp。
             var tint = go.AddComponent<BlendTint>();
             so = new SerializedObject(tint);
-            SetColor(so, "surfaceBackground", new Color(0.16f, 0.15f, 0.19f));
-            SetColor(so, "reflectiaBackground", new Color(0.09f, 0.09f, 0.15f));
+            SetColor(so, "surfaceBackground", VisualStyle.CameraBgSurface);
+            SetColor(so, "reflectiaBackground", VisualStyle.CameraBgReflectia);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -524,10 +526,10 @@ namespace MRS.EditorTools.Setup
             return new LayerSystems(save, world, runner);
         }
 
-        private static void BuildNpc(Sprite square, DialogueRunner runner)
+        private static void BuildNpc(Sprite soft, DialogueRunner runner)
         {
-            var go = MakeQuad("NPC_小满", square,
-                new Color(0.72f, 0.66f, 0.86f),
+            var go = GrayboxVisual.MakeCharacter("NPC_小满", soft,
+                VisualStyle.NpcBody, VisualStyle.NpcHead,
                 new Vector2(0.7f, 1.3f),
                 new Vector3(0.5f, -0.9f, 0f), 10, null);
 
@@ -540,10 +542,10 @@ namespace MRS.EditorTools.Setup
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildProp(Sprite square, DialogueRunner runner)
+        private static void BuildProp(Sprite soft, DialogueRunner runner)
         {
-            var go = MakeQuad("Prop_窗台", square,
-                new Color(0.55f, 0.50f, 0.42f),
+            var go = GrayboxVisual.MakeProp("Prop_窗台", soft,
+                VisualStyle.PropBody,
                 new Vector2(1f, 0.6f),
                 new Vector3(2.8f, -1.3f, 0f), 5, null);
 
@@ -557,12 +559,11 @@ namespace MRS.EditorTools.Setup
         }
 
         /// <summary>界域之门：走到这里按 E 也能切层（比按 T 更像玩法）。</summary>
-        private static void BuildGate(Sprite square)
+        private static void BuildGate(Sprite soft)
         {
-            var go = MakeQuad("Gate_界域之门", square,
-                new Color(0.30f, 0.28f, 0.44f),
-                new Vector2(0.5f, 2.2f),
-                new Vector3(5.5f, -0.4f, 0f), 8, null);
+            var go = GrayboxVisual.MakeGate("Gate_界域之门", soft,
+                VisualStyle.GatePillar, VisualStyle.GateGlow,
+                new Vector3(5.5f, -0.4f, 0f));
 
             go.AddComponent<LayerSwitchInteractable>();
             var so = new SerializedObject(go.GetComponent<LayerSwitchInteractable>());

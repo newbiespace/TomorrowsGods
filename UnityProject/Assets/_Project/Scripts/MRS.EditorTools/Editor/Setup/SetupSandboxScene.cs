@@ -54,6 +54,7 @@ namespace MRS.EditorTools.Setup
             SetupDialogueScene.EnsureFolder(ScenesFolder);
 
             var square = EnsureSquareSprite();
+            var soft = GrayboxVisual.EnsureSoftBlockSprite();
             if (square == null)
             {
                 EditorUtility.DisplayDialog(
@@ -74,16 +75,17 @@ namespace MRS.EditorTools.Setup
             var scene = EditorSceneManager.NewScene(
                 NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var player = BuildPlayer(square);
+            var player = BuildPlayer(soft);
             BuildCamera(player.transform);
 
             var systems = BuildSystems();
 
             var worldRoot = new GameObject("World").transform;
             BuildParallax(square, worldRoot);
+            GrayboxVisual.BuildTownSilhouette(soft, worldRoot, VisualStyle.TownFar);
 
-            BuildNpc(square, systems.runner);
-            BuildProp(square, systems.runner);
+            BuildNpc(soft, systems.runner);
+            BuildProp(soft, systems.runner);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI：菜单 + 右上角提示 + 实时状态桥接
@@ -171,10 +173,10 @@ namespace MRS.EditorTools.Setup
 
         // ============ 场景构件 ============
 
-        private static GameObject BuildPlayer(Sprite square)
+        private static GameObject BuildPlayer(Sprite soft)
         {
-            var go = MakeQuad("Player", square,
-                new Color(0.86f, 0.80f, 0.68f),
+            var go = GrayboxVisual.MakeCharacter("Player", soft,
+                VisualStyle.PlayerBody, VisualStyle.PlayerHead,
                 new Vector2(0.7f, 1.3f),
                 new Vector3(-2f, -0.9f, 0f), 10, null);
             go.tag = "Player";
@@ -192,7 +194,8 @@ namespace MRS.EditorTools.Setup
 
             var controller = go.AddComponent<PlayerController>();
             var so = new SerializedObject(controller);
-            SetupDialogueScene.SetRef(so, "bodyRenderer", go.GetComponent<SpriteRenderer>());
+            // 身体渲染器在 Body 子物体上（MakeCharacter 的结构），翻转朝向只翻身体
+            SetupDialogueScene.SetRef(so, "bodyRenderer", go.transform.Find("Body").GetComponent<SpriteRenderer>());
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return go;
@@ -208,7 +211,7 @@ namespace MRS.EditorTools.Setup
             cam.orthographic = true;
             cam.orthographicSize = 6f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.16f, 0.15f, 0.19f);
+            cam.backgroundColor = VisualStyle.CameraBgSurface;
 
             var follow = go.AddComponent<CameraFollow2D>();
             var so = new SerializedObject(follow);
@@ -266,10 +269,10 @@ namespace MRS.EditorTools.Setup
             ground.AddComponent<BoxCollider2D>().size = Vector2.one;
         }
 
-        private static void BuildNpc(Sprite square, DialogueRunner runner)
+        private static void BuildNpc(Sprite soft, DialogueRunner runner)
         {
-            var go = MakeQuad("NPC_小满", square,
-                new Color(0.72f, 0.66f, 0.86f),
+            var go = GrayboxVisual.MakeCharacter("NPC_小满", soft,
+                VisualStyle.NpcBody, VisualStyle.NpcHead,
                 new Vector2(0.7f, 1.3f),
                 new Vector3(2.2f, -0.9f, 0f), 10, null);
 
@@ -282,10 +285,10 @@ namespace MRS.EditorTools.Setup
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BuildProp(Sprite square, DialogueRunner runner)
+        private static void BuildProp(Sprite soft, DialogueRunner runner)
         {
-            var go = MakeQuad("Prop_窗台", square,
-                new Color(0.55f, 0.50f, 0.42f),
+            var go = GrayboxVisual.MakeProp("Prop_窗台", soft,
+                VisualStyle.PropBody,
                 new Vector2(1f, 0.6f),
                 new Vector3(5.2f, -1.3f, 0f), 5, null);
 
