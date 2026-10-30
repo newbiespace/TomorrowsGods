@@ -110,6 +110,8 @@ namespace MRS.EditorTools.Setup
             BuildProp(soft, systems.runner);
             BuildGate(soft);
             BuildFragmentEntry(soft);
+            // 猪圈：时间跳跃过场结束后，玩家被送到这里，接上"明天见"的收尾剧情。
+            BuildPigsty(soft);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI：菜单 + 右上角提示 + 实时状态桥接
@@ -117,6 +119,9 @@ namespace MRS.EditorTools.Setup
 
             // 【P3】手账（Codex）UI：图鉴 + 科普手账，Tab 呼出
             SetupCodexUi.Build(panelSettings);
+
+            // 【P5】任务追踪条（左上角目标）+ 按键提示气泡（靠近时"按 E …"）
+            SetupHudUi.Build(panelSettings);
 
             // 与 SetupDialogueScene 同序：先让资产落盘（GUID 稳定），再存引用它们的场景
             SetupDialogueScene.EnsureScenePanelSettings();
@@ -583,6 +588,7 @@ namespace MRS.EditorTools.Setup
             SetupDialogueScene.SetRef(so, "runner", runner);
             SetString(so, "propName", "便利店窗台");
             SetString(so, "description", "灰盒占位：这里将来放一段调查文本。");
+            SetString(so, "hintText", "按 E 查看");
             SetString(so, "unlockCodexId", string.Empty);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -597,6 +603,7 @@ namespace MRS.EditorTools.Setup
             go.AddComponent<LayerSwitchInteractable>();
             var so = new SerializedObject(go.GetComponent<LayerSwitchInteractable>());
             SetString(so, "pointName", "界域之门");
+            SetString(so, "hintText", "按 E 穿越");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -612,7 +619,45 @@ namespace MRS.EditorTools.Setup
             var so = new SerializedObject(entry);
             SetString(so, "fragmentSceneName", "FragmentSandbox");
             SetString(so, "returnSceneName", "LayerSandbox");
+            SetString(so, "hintText", "按 E 进入碎片世界");
             SetBool(so, "requestSave", true);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// 猪圈（后山）：时间跳跃过场结束后，玩家被传送到这里。
+        ///
+        /// 【为什么要有实体，而不是全靠对话交代】
+        /// 过场把人凭空放到一片空地上，玩家第一反应是"我是不是卡了"。
+        /// 一个看得见的猪圈 + 一头小猪，让「第二天清晨」这一跳有个落脚点。
+        /// 收尾对话由 Chapter1Director 自动触发，所以这里不需要 NPC 交互体。
+        ///
+        /// 【传送落点用锚点而不是坐标常量】
+        /// 见 <see cref="SceneAnchor"/>：位置属于场景，剧情只按 id 取。
+        /// </summary>
+        private static void BuildPigsty(Sprite soft)
+        {
+            var fence = new Color(0.52f, 0.45f, 0.36f);      // 旧木栅栏
+            var pigBody = new Color(0.78f, 0.64f, 0.60f);    // 小猪：低饱和暖粉
+            var pigHead = new Color(0.86f, 0.73f, 0.68f);
+
+            // 栅栏：两根立柱 + 一道横梁，围出一个一眼可读的"圈"
+            GrayboxVisual.MakeProp("Pigsty_Post1", soft, fence,
+                new Vector2(0.16f, 1.2f), new Vector3(8.8f, -1.3f, 0f), 5, null);
+            GrayboxVisual.MakeProp("Pigsty_Post2", soft, fence,
+                new Vector2(0.16f, 1.2f), new Vector3(11.2f, -1.3f, 0f), 5, null);
+            GrayboxVisual.MakeProp("Pigsty_Rail", soft, fence,
+                new Vector2(2.6f, 0.14f), new Vector3(10f, -0.78f, 0f), 5, null);
+
+            // 小猪"新房"
+            GrayboxVisual.MakeCharacter("Pig_新房", soft, pigBody, pigHead,
+                new Vector2(0.9f, 0.6f), new Vector3(10.4f, -1.35f, 0f), 10, null);
+
+            var anchorGo = new GameObject("Anchor_猪圈");
+            anchorGo.transform.position = new Vector3(10f, -0.9f, 0f);
+            var anchor = anchorGo.AddComponent<SceneAnchor>();
+            var so = new SerializedObject(anchor);
+            SetString(so, "anchorId", "pigsty");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

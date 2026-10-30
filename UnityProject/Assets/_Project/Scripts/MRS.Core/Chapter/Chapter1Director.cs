@@ -55,6 +55,22 @@ namespace MRS.Core.Chapter
         [Tooltip("可选的过场环境音。留空则只做视觉过场。")]
         [SerializeField] private AudioClip timeJumpAmbient;
 
+        [Tooltip("过场中间显示的大字。")]
+        [SerializeField] private string timeJumpTitle = "第二天清晨";
+
+        [Header("章节目标")]
+        [Tooltip("各阶段左上角追踪条显示的目标文字。留空则该阶段不显示。")]
+        [SerializeField] private string objectiveSurface = "去后山看看小满";
+        [SerializeField] private string objectiveReflectia = "寻找碎片入口";
+        [SerializeField] private string objectiveFragment = "面对执念";
+
+        [Header("收尾（时间跳跃之后）")]
+        [Tooltip("过场结束后玩家被送到的场景锚点 id（猪圈）。")]
+        [SerializeField] private string pigstyAnchorId = "pigsty";
+
+        [Tooltip("收尾剧情的起始节点。CSV 里 f01 起是「第二天清晨 → 明天见」。")]
+        [SerializeField] private string endingStartNodeId = "f01";
+
         // —— 跨场景进度（静态保留）——
         private static Step s_step = Step.SurfaceChat;
 
@@ -109,6 +125,7 @@ namespace MRS.Core.Chapter
             {
                 // 现实便利店：先锁住碎片入口，等对话结束再放行。
                 SetFragmentEntryEnabled(false);
+                QuestTrackerUI.SetObjective(objectiveSurface);
                 _runner = FindFirstObjectByType<DialogueRunner>();
                 if (_runner != null) _runner.OnDialogueEnded += OnDialogueEnded;
             }
@@ -116,6 +133,7 @@ namespace MRS.Core.Chapter
             {
                 // 已切到映界：碎片入口放行，自由走向入口。
                 SetFragmentEntryEnabled(true);
+                QuestTrackerUI.SetObjective(objectiveReflectia);
             }
             else if (s_step == Step.FragmentCleared)
             {
@@ -128,6 +146,7 @@ namespace MRS.Core.Chapter
             else // Returned：终态，确保可自由探索。
             {
                 SetFragmentEntryEnabled(true);
+                QuestTrackerUI.Clear();
             }
         }
 
@@ -154,6 +173,8 @@ namespace MRS.Core.Chapter
             // 进入碎片世界：先锁住退出之门，打赢共鸣对决才开。
             var exit = FindFirstObjectByType<FragmentExitInteractable>();
             if (exit != null) exit.enabled = false;
+
+            QuestTrackerUI.SetObjective(objectiveFragment);
 
             _resonanceUI = FindFirstObjectByType<ResonanceUI>();
             if (_resonanceUI != null) _resonanceUI.OnResolved += OnResonanceResolved;
@@ -223,6 +244,62 @@ namespace MRS.Core.Chapter
             overlay.RemoveFromHierarchy();
             InputLock.Unlock();
 
+            // 过场落幕 = 新的一天开始：把玩家送到猪圈，接上"明天见"的收尾剧情。
+            // 顺序不能反：先解锁再开对话，否则对话自己上的锁会和这里的解锁打架。
+            TeleportToPigsty();
+            StartEndingDialogue();
+        }
+
+        /// <summary>
+        /// 把玩家送到猪圈。
+        ///
+        /// 【为什么用锚点而不是写死坐标】
+        /// 猪圈的位置属于场景，不属于剧情。写成常量后，美术一挪猪圈，
+        /// 过场结束就会把人传到空气里 —— 而且这种 bug 只在整章通关那一刻才暴露。
+        /// </summary>
+        private void TeleportToPigsty()
+        {
+            var position = SceneAnchor.FindPosition(pigstyAnchorId);
+            if (position == null)
+            {
+                Debug.LogWarning(
+                    $"[Chapter1] 场景里找不到锚点 \"{pigstyAnchorId}\"，玩家留在原地。" +
+                    "请确认跑过最新版的「创建双层灰盒场景」。");
+                return;
+            }
+
+            var player = PlayerController.Instance;
+            if (player == null)
+            {
+                Debug.LogWarning("[Chapter1] 场景里没有玩家控制器，无法传送到猪圈。");
+                return;
+            }
+
+            player.Teleport(position.Value);
+        }
+
+        /// <summary>播放收尾剧情（第二天猪圈 → 明天见）。</summary>
+        private void StartEndingDialogue()
+        {
+            if (string.IsNullOrEmpty(endingStartNodeId)) return;
+
+            var runner = FindFirstObjectByType<DialogueRunner>();
+            if (runner == null)
+            {
+                Debug.LogWarning("[Chapter1] 找不到 DialogueRunner，收尾剧情无法播放。");
+                return;
+            }
+
+            _runner = runner;
+            runner.StartDialogue(endingStartNodeId, OnEndingDialogueEnded);
+        }
+
+        /// <summary>收尾剧情播完：第一章真正结束，落一次自动存档。</summary>
+        private void OnEndingDialogueEnded()
+        {
+            ToastUI.Show("第 1 章《小猪的新房》· 完", 3f);
+            QuestTrackerUI.Clear();
+
             // 标记第一章已通关到存档（自动槽），让"最小可交付作品"留下进度痕迹。
             var save = SaveSystem.Instance;
             if (save?.Current != null)
@@ -230,8 +307,6 @@ namespace MRS.Core.Chapter
                 save.Current.chapterId = "ch1";
                 save.AutoSave();
             }
-
-            s_step = Step.Returned;
         }
 
         private VisualElement BuildTimeJumpOverlay()
@@ -256,7 +331,7 @@ namespace MRS.Core.Chapter
             overlay.style.opacity = 0f;
             overlay.pickingMode = PickingMode.Ignore;
 
-            var label = new Label("三个月后");
+            var label = new Label(timeJumpTitle);
             label.style.fontSize = 84f;
             label.style.color = new Color(0.95f, 0.93f, 0.88f, 1f);
             label.style.unityFontStyleAndWeight = FontStyle.Bold;

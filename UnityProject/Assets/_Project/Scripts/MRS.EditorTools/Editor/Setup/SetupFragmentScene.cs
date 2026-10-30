@@ -85,6 +85,9 @@ namespace MRS.EditorTools.Setup
             SetupSaveUi.Build(panelSettings, "ch1", 1);
             SetupCodexUi.Build(panelSettings);
 
+            // 【P5】任务追踪条 + 按键提示气泡：碎片世界里也要能看到"面对执念"
+            SetupHudUi.Build(panelSettings);
+
             // 与 SetupDialogueScene 同序：先落盘资产（GUID 稳定），再存引用它们的场景
             SetupDialogueScene.EnsureScenePanelSettings();
             AssetDatabase.SaveAssets();
@@ -276,7 +279,10 @@ namespace MRS.EditorTools.Setup
         {
             var go = GrayboxVisual.MakeProp("FragmentExit_回到映界", soft, Accent,
                 new Vector2(0.8f, 1.8f), new Vector3(11f, -0.6f, 0f), 5, null);
-            go.AddComponent<FragmentExitInteractable>();
+            var exit = go.AddComponent<FragmentExitInteractable>();
+            var so = new SerializedObject(exit);
+            SetString(so, "hintText", "按 E 回到映界");
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>
@@ -287,7 +293,10 @@ namespace MRS.EditorTools.Setup
         {
             var go = GrayboxVisual.MakeProp("FragmentBoss_共鸣对决台", soft, BossFloor,
                 new Vector2(1.0f, 1.6f), new Vector3(9f, -0.6f, 0f), 5, null);
-            go.AddComponent<FragmentResonanceTrigger>();
+            var boss = go.AddComponent<FragmentResonanceTrigger>();
+            var so = new SerializedObject(boss);
+            SetString(so, "hintText", "按 E 面对执念");
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>

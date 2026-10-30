@@ -49,6 +49,21 @@ namespace MRS.Core.World
         [SerializeField] private Color markerColor = new Color(1f, 0.92f, 0.63f, 1f);
         [SerializeField] private float markerHeight = 1.4f;
 
+        [Tooltip("靠近时头顶气泡显示的按键提示。留空则该物体不显示气泡（例如纯装饰）。")]
+        [SerializeField] private string hintText = "按 E 交谈";
+
+        /// <summary>按键提示文字。由 InteractPromptUI 读取。</summary>
+        public string HintText => hintText;
+
+        /// <summary>
+        /// 按键提示在世界中的悬挂位置（菱形标记上方一点）。
+        ///
+        /// 放在这里而不是 UI 侧计算：标记高度是各物体可调的，
+        /// UI 不该知道每个物体把标记挂多高。
+        /// </summary>
+        public Vector3 HintWorldPosition =>
+            transform.position + new Vector3(0f, markerHeight + 0.45f, 0f);
+
         /// <summary>玩家是否在触发半径内（未必是焦点）。</summary>
         public bool InRange { get; private set; }
 

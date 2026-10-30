@@ -78,7 +78,7 @@ MonoBehaviour:
     nextNodeId: a05
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: codex_lin_surface
+    collectCodexId: 
     choices: []
   - nodeId: a04b
     speaker: "\u5C0F\u674E"
@@ -150,7 +150,7 @@ MonoBehaviour:
     nextNodeId: a08
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: codex_note_life_1
+    collectCodexId: 
     choices: []
   - nodeId: a08
     speaker: "\u65C1\u767D"
@@ -177,7 +177,7 @@ MonoBehaviour:
     nextNodeId: a11
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: codex_note_animal_1
+    collectCodexId: 
     choices: []
   - nodeId: a11
     speaker: "\u5C0F\u6EE1"
@@ -921,6 +921,24 @@ MonoBehaviour:
     speaker: "\u6267\u5FF5\u85E4"
     text: "\u2026\u2026\u539F\u6765\u6211\u7F20\u4F4F\u7684\uFF0C\u662F\u6211\u81EA\u5DF1\u3002"
     portraitId: 
+    nextNodeId: e16
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    collectCodexId: 
+    choices: []
+  - nodeId: e16
+    speaker: "\u5C0F\u706F"
+    text: "\u6211\u4EEC\u8BE5\u51FA\u53BB\u4E86\u3002\u5F00\u4E0D\u5F00\uFF0C\u5F97\u5979\u81EA\u5DF1\u51B3\u5B9A\u3002"
+    portraitId: 
+    nextNodeId: e17
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    collectCodexId: 
+    choices: []
+  - nodeId: e17
+    speaker: "\u65C1\u767D"
+    text: "\u4F60\u4ECE\u50A8\u84C4\u7F50\u91CC\u9000\u51FA\u6765\u3002\u6620\u754C\u7684\u98CE\u5148\u51B7\u4E0B\u6765\uFF0C\u7136\u540E\u2014\u2014\u662F\u6E05\u6668\u3002"
+    portraitId: 
     nextNodeId: f01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1244,6 +1262,16 @@ MonoBehaviour:
   - nodeId: f28
     speaker: "\u65C1\u767D"
     text: "\u3010\u5982\u679C\u4ECA\u5929\u770B\u4E0D\u5230\u795E\u660E\uFF0C\u4E5F\u8BB8\u660E\u5929\u5C31\u80FD\u9047\u89C1\u3002\u3011"
+    portraitId: 
+    nextNodeId: f29
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    collectCodexId: 
+    choices: []
+  - nodeId: f29
+    speaker: "\u65C1\u767D"
+    text: "\u2014\u2014 \u7B2C 1 \u7AE0\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300B\xB7
+      \u5B8C \u2014\u2014"
     portraitId: 
     nextNodeId: 
     jumpToGraphAddress: 

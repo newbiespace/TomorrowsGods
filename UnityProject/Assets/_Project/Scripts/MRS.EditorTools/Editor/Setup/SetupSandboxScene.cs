@@ -94,6 +94,9 @@ namespace MRS.EditorTools.Setup
             // 【P3】手账（Codex）UI：图鉴 + 科普手账，Tab 呼出
             SetupCodexUi.Build(panelSettings);
 
+            // 【P5】任务追踪条 + 按键提示气泡
+            SetupHudUi.Build(panelSettings);
+
             // 与 SetupDialogueScene 同序：先让资产落盘（GUID 稳定），再存引用它们的场景
             SetupDialogueScene.EnsureScenePanelSettings();
             AssetDatabase.SaveAssets();
