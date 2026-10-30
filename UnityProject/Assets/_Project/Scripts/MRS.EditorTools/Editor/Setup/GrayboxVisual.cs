@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MRS.EditorTools.Setup
 {
@@ -195,6 +196,48 @@ namespace MRS.EditorTools.Setup
             return t * t * (3f - 2f * t);
         }
 
+        // ============ 过曝遮罩（缩小穿越用） ============
+
+        /// <summary>
+        /// 生成一张全屏过曝遮罩（Canvas + CanvasGroup + Image）。
+        ///
+        /// 【为什么不是复用 LayerTransitionDirector 的薄雾】
+        /// 薄雾是"世界在变"的柔化层，逻辑挂在 LayerTransitionDirector 上；
+        /// 过曝是"缩小穿越"的闪光层，逻辑挂在 WorldStackDirector 上。
+        /// 两者可在同一帧共存（薄雾排序 500、过曝 600），互不耦合。
+        /// 颜色取暖白而非纯白：纯白在深色场景上会瞬盲式闪烁，违反 UI 规范的"无高对比闪烁"。
+        /// </summary>
+        public static CanvasGroup BuildOverexposureOverlay(int sortingOrder = 600)
+        {
+            var go = new GameObject("Overexposure");
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = sortingOrder;
+
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var group = go.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+
+            var imageGo = new GameObject("OverexposureImage");
+            imageGo.transform.SetParent(go.transform, false);
+            var image = imageGo.AddComponent<Image>();
+            image.color = new Color(0.96f, 0.98f, 1f);
+            image.raycastTarget = false;
+
+            var rect = imageGo.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            return group;
+        }
     }
 
     /// <summary>

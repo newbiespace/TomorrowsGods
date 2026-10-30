@@ -102,11 +102,13 @@ namespace MRS.EditorTools.Setup
             BuildAnchors(surface, reflectia, skinMaterial, worldRoot);
 
             var mist = BuildMist(square);
-            var systems = BuildSystems(mist);
+            var overexposure = GrayboxVisual.BuildOverexposureOverlay();
+            var systems = BuildSystems(mist, overexposure);
 
             BuildNpc(soft, systems.runner);
             BuildProp(soft, systems.runner);
             BuildGate(soft);
+            BuildFragmentEntry(soft);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI：菜单 + 右上角提示 + 实时状态桥接
@@ -326,7 +328,8 @@ namespace MRS.EditorTools.Setup
 
             var cam = go.AddComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 6f;
+            // 映界相机的基准正交尺寸 = 8.0（规范：缩小穿越从这里 8.0 → 碎片 3.2）
+            cam.orthographicSize = 8f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.16f, 0.15f, 0.19f);
 
@@ -487,7 +490,7 @@ namespace MRS.EditorTools.Setup
             return group;
         }
 
-        private static LayerSystems BuildSystems(CanvasGroup mist)
+        private static LayerSystems BuildSystems(CanvasGroup mist, CanvasGroup overexposure)
         {
             var go = new GameObject("Systems");
             var save = go.AddComponent<SaveSystem>();
@@ -502,6 +505,13 @@ namespace MRS.EditorTools.Setup
             var transition = go.AddComponent<LayerTransitionDirector>();
             so = new SerializedObject(transition);
             SetupDialogueScene.SetRef(so, "mistOverlay", mist);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 缩小穿越演出（L3 碎片世界）：过曝遮罩由 WorldStackDirector 驱动，
+            // 与 LayerTransitionDirector 的薄雾互不耦合（排序 600 > 500）。
+            var stack = go.AddComponent<WorldStackDirector>();
+            so = new SerializedObject(stack);
+            SetupDialogueScene.SetRef(so, "overexposureOverlay", overexposure);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             go.AddComponent<LayerSwitchInput>();
@@ -568,6 +578,22 @@ namespace MRS.EditorTools.Setup
             go.AddComponent<LayerSwitchInteractable>();
             var so = new SerializedObject(go.GetComponent<LayerSwitchInteractable>());
             SetString(so, "pointName", "界域之门");
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>碎片入口：走到这里按 E 触发缩小穿越，进入小猪的储蓄罐内部。</summary>
+        private static void BuildFragmentEntry(Sprite soft)
+        {
+            var go = GrayboxVisual.MakeProp("FragmentEntry_碎片入口", soft,
+                new Color(0.80f, 0.74f, 0.52f),  // 暖金提示色，与界域之门区分
+                new Vector2(0.8f, 2.0f),
+                new Vector3(6.8f, -0.4f, 0f), 5, null);
+
+            var entry = go.AddComponent<FragmentEntryInteractable>();
+            var so = new SerializedObject(entry);
+            SetString(so, "fragmentSceneName", "FragmentSandbox");
+            SetString(so, "returnSceneName", "LayerSandbox");
+            SetBool(so, "requestSave", true);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

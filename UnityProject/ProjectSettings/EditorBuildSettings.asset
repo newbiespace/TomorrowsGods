@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/FragmentSandbox.unity
+    guid: ff9c3e3286eeab448ae28d9730ec3154
+  - enabled: 1
     path: Assets/_Project/Scenes/LayerSandbox.unity
     guid: 5fa9eac58c340314c8f426d919d95e20
   - enabled: 1
