@@ -156,6 +156,26 @@ namespace MRS.Core.Resonance
             ApplyPlayerAction(ref ctx, action, ref result);
             // 2) 心结体对本次行动的"反应"（含谣言分裂写死规则）
             ApplyKnotReaction(ref ctx, action, responded, ref result);
+
+            // 2.5)【松手判定 —— 关键，不能挪到后面】
+            // 玩家这一下若已经把心墙 / 副本解到 0，当场判定共鸣达成，
+            // 敌人不再有"修复 / 反击"的机会。
+            //
+            // 【为什么必须放在敌人回合之前】
+            // 执念的机制是"每回合把心墙重新缠紧 +N"。若先让它修复、再判胜负，
+            // 心墙的最低值就等于修复量 N —— 永远 > 0，永远赢不了：
+            // 玩家把墙从 3 削到 0，它缠回 2；再削到 0，又缠回 2……
+            // 这场对决在数学上就是死锁的，与玩家水平、与维度高低都无关。
+            // 叙事上也正是如此：不是你打碎了它，是它**松开了**——松开的瞬间就来不及反悔。
+            if (ctx.Status == BattleStatus.Ongoing && IsResolved(ctx))
+            {
+                ctx.Turn++;
+                ctx.Status = BattleStatus.Resonated;
+                result.Log += " 它松开了。";
+                result.StatusAfter = ctx.Status;
+                return result;
+            }
+
             // 3) 敌人被动回合行动（按 Surge 烈度）
             ApplyEnemyTurn(ref ctx, action, responded, ref result);
             // 4) 每回合专注恢复（用差值记账，FocusMax 被降低时如实反映夹紧）
@@ -265,6 +285,19 @@ namespace MRS.Core.Resonance
                     int e = vsFalse ? ResonanceTuning.EvidenceVsFalsehoodReduce : ResonanceTuning.EvidenceGeneralReduce;
                     // 网络暴力需 NPC 出面，玩家举证弱（§5.4）
                     if (ctx.Knot == KnotType.NetViolence) e = ResonanceTuning.EvidenceGeneralReduce;
+
+                    // 执念：举证 = "归还记忆"（§5.4 正解的一半）。
+                    // 记忆是剧情给的东西，不是练级练出来的，因此不设维度门槛——
+                    // 否则玩家属性不够时，执念唯一的正解就整条消失，战斗变成数学死锁。
+                    if (ctx.Knot == KnotType.Obsession)
+                    {
+                        e = ResonanceTuning.MemoryReturnReduce;
+                        ctx.Wall = Math.Max(0, ctx.Wall - e);
+                        result.WallDelta -= e;
+                        result.Log += "你把那段记忆还给了它，藤蔓松了一大截。";
+                        break;
+                    }
+
                     ctx.Wall = Math.Max(0, ctx.Wall - e);
                     result.WallDelta -= e;
                     result.Log += vsFalse ? "你举出事实，谎言之墙松动。" : "你试图举证。";
@@ -274,7 +307,20 @@ namespace MRS.Core.Resonance
                 {
                     // 守护：减免本回合情绪伤害、护同伴（§5.3）。对执念还能抑制其修复。
                     ctx.GuardedThisTurn = true;
-                    result.Log += "你挡在它与所爱之间。";
+
+                    // 执念：守护 = 正解的另一半 —— 护住它想缠住的东西，藤蔓才会松手。
+                    // 同样不设维度门槛：愿意挡在前面是一个选择，不是一项属性。
+                    if (ctx.Knot == KnotType.Obsession)
+                    {
+                        int g = ResonanceTuning.ObsessionGuardReduce;
+                        ctx.Wall = Math.Max(0, ctx.Wall - g);
+                        result.WallDelta -= g;
+                        result.Log += " 它想缠的东西被你护住了，藤蔓松了一圈。";
+                    }
+                    else
+                    {
+                        result.Log += "你挡在它与所爱之间。";
+                    }
                     break;
                 }
                 case PlayerAction.Imagine:
@@ -345,9 +391,25 @@ namespace MRS.Core.Resonance
                 case KnotType.Obsession:
                     // 执念：每回合修复心墙；守护可抑制（你护住了它想缠住的东西）
                     int repair = ResonanceTuning.ObsessionRepairBase + Math.Max(0, severity - 1);
+
+                    // 藤蔓也会累：僵持越久，它每回合缠回去的越少。
+                    // 这是"绝不卡死"的兜底 —— 用 Turn（单调递增）而不是"连续无进展数"，
+                    // 否则会出现"松动一回合 → 计数清零 → 又缠紧"的震荡，玩家永远走不出去。
+                    int weaken = ctx.Turn / ResonanceTuning.StallTurnsPerWeaken;
+                    if (weaken > 0)
+                    {
+                        repair = Math.Max(0, repair - weaken);
+                        result.Log += " 它缠得比刚才松了一点。";
+                    }
+
                     if (ctx.GuardedThisTurn) repair = Math.Max(0, repair - ResonanceTuning.GuardDamageReduction);
                     ctx.Wall = Math.Min(ctx.WallMax, ctx.Wall + repair);
                     result.WallDelta += repair;
+
+                    // 修复量必须写出来。心墙自己长回去却不告诉玩家，
+                    // 玩家只会得出"我明明削了它，怎么没变化"——然后判定这个战斗是坏的。
+                    if (repair > 0) result.Log += $" 它重新缠紧，心墙 +{repair}。";
+                    else result.Log += " 它没能缠回去。";
                     break;
 
                 case KnotType.Despair:

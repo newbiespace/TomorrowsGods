@@ -52,7 +52,18 @@ namespace MRS.Core.World
     /// 贴图切换的瞬间（blend 跨过 0.5，附加物切换显隐）会有可见跳变。
     /// 一层薄雾能盖住它，让过渡读起来像「世界在变」而不是「画面在闪」。
     /// </summary>
-    [RequireComponent(typeof(WorldStateDirector))]
+    // 【为什么这里没有 RequireComponent(typeof(WorldStateDirector))】
+    // 它只在一处用到导演：解锁计时时问一句「你的过渡时长是多少」。
+    // 而 WorldStateDirector 是全局单例（Instance），直接问即可，根本不需要同体。
+    //
+    // 保留 RequireComponent 会制造一个真实的编辑期死锁：
+    // 常驻单例独占 GameObject 之后，想把 WorldStateDirector 挪走或删掉时，
+    // Unity 会拒绝 —— "Can't remove WorldStateDirector because
+    // LayerTransitionDirector depends on it"。
+    // 更糟的是它把我们钉回了错误的布局：LayerTransitionDirector 引用的是
+    // **本场景**的薄雾遮罩，本该是场景级组件；一旦因这条依赖被迫挂在常驻物体上，
+    // 它会随 DontDestroyOnLoad 存活到下一场景，而那时 mistOverlay 指向的物体已被销毁，
+    // 薄雾静默失效 —— 不报错，只是演出缺一块，事后极难定位。
     public class LayerTransitionDirector : MonoBehaviour
     {
         [Header("薄雾")]
@@ -78,12 +89,10 @@ namespace MRS.Core.World
         [SerializeField] private bool subscribeOnEnable = true;
 
         private Coroutine _running;
-        private WorldStateDirector _director;
 
         private void OnEnable()
         {
-            // 不管订不订阅都缓存导演：锁定时长要问它要过渡时长
-            TryGetComponent(out _director);
+            // 不再 TryGetComponent 缓存导演：它与本组件不同物体（常驻单例独占容器）。
             if (!subscribeOnEnable) return;
             WorldStateDirector.OnTransitionStateChanged += OnTransitionStateChanged;
         }
@@ -133,8 +142,11 @@ namespace MRS.Core.World
             // 薄雾演出（约 0.58s）比世界层混合（0.8s）短。
             // 雾散了但贴图还在渐变时解锁，玩家能打断一次尚未完成的演出，
             // 表现为「画面还在变，人却已经能走了」。这里把差额补足。
-            float minLock = _director != null
-                ? _director.TransitionDuration
+            // 现取单例而不是缓存：OnEnable 可能早于 WorldStateDirector.Awake，
+            // 那时缓存会永久拿到 null，演出时长静默退化成兜底值。
+            var director = WorldStateDirector.Instance;
+            float minLock = director != null
+                ? director.TransitionDuration
                 : fallbackLockDuration;
 
             while (Time.unscaledTime - start < minLock

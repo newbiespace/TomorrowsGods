@@ -142,7 +142,8 @@ namespace MRS.EditorTools.Setup
                 "  （按 T 切层仍可手动调试，但主线请走对话 → 映界）\n" +
                 "· 走到「碎片入口」旁按 E：镜头推近 + 过曝 → 进入碎片世界\n" +
                 "· 在碎片世界打赢共鸣对决 → 门解锁 → 回到映界 → 触发「三个月后」过场\n" +
-                "· 走到「界域之门」旁按 E：也可手动切层（调试用）\n\n" +
+                "· 走到「界域之门」旁按 E：也可手动切层（调试用）\n" +
+                "· 通关后会自动弹出「感谢试玩」屏；问卷链接填在场景物体 DemoEndScreen 上\n\n" +
                 "验证清单：\n" +
                 "1. 完成小满对话后画面自动沉入映界（薄雾 0.8 秒）\n" +
                 "2. 对话前碎片入口是锁的（无标记），对话后才出现\n" +
@@ -516,16 +517,17 @@ namespace MRS.EditorTools.Setup
             SetFloat(so, "transitionDuration", TransitionDuration);
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // LayerTransitionDirector 有 RequireComponent(WorldStateDirector)，
-            // 必须与它同物体 —— 所以它随 WorldState 一起常驻。它没有自己的单例守卫，
-            // 且只依赖本场景的薄雾遮罩，常驻后不会被再次触发（碎片世界里没有切层入口）。
-            var transition = worldGo.AddComponent<LayerTransitionDirector>();
+            // 场景级系统：不常驻，随场景生灭。
+            var go = new GameObject("Systems");
+
+            // 层间过渡演出（薄雾）。它引用的是**本场景**的薄雾遮罩，所以必须是场景级
+            // 组件；挂在常驻物体上会随 DontDestroyOnLoad 存活到下一场景，那时 mistOverlay
+            // 指向的物体已被销毁，薄雾静默失效（不报错，只是演出缺一块）。
+            // 它只向 WorldStateDirector 问一个过渡时长，无需同体（已去掉 RequireComponent）。
+            var transition = go.AddComponent<LayerTransitionDirector>();
             so = new SerializedObject(transition);
             SetupDialogueScene.SetRef(so, "mistOverlay", mist);
             so.ApplyModifiedPropertiesWithoutUndo();
-
-            // 场景级系统：不常驻，随场景生灭。
-            var go = new GameObject("Systems");
 
             // 缩小穿越演出（L3 碎片世界）：过曝遮罩由 WorldStackDirector 驱动，
             // 与 LayerTransitionDirector 的薄雾互不耦合（排序 600 > 500）。

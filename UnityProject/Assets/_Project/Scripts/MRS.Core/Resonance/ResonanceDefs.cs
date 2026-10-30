@@ -158,6 +158,51 @@ namespace MRS.Core.Resonance
             KnotType.Forgetfulness => "遗忘",
             _ => "?",
         };
+
+        /// <summary>
+        /// 开局时告诉玩家"它到底是什么机制"。
+        ///
+        /// 【为什么必须有这一句】
+        /// 非暴力对决的全部乐趣在于"看懂它，然后选择正确的方式"。
+        /// 不给规律，玩家只能乱按；而执念的规律（每回合自我修复）看不见的话，
+        /// 玩家会得出"这战斗坏掉了"的结论 —— 实际上是他一直在做无效的事。
+        /// </summary>
+        public static string KnotHint(KnotType k) => k switch
+        {
+            KnotType.Obsession =>
+                "它每回合都会把心墙重新缠紧。护住它想缠的东西，再把记忆还给它。",
+            KnotType.Rumor =>
+                "你越回应它，它分裂得越多。不接话，它才会散。",
+            KnotType.NetViolence =>
+                "它靠你的回应增殖。沉默，等能出面的人来。",
+            KnotType.Prejudice =>
+                "它只认旧信息，共情没用。拿出事实。",
+            KnotType.Despair =>
+                "它每回合让你的专注上限更低。温柔地陪着它，别硬碰。",
+            KnotType.Forgetfulness =>
+                "它正在被遗忘。在它消失前，说出它的名字。",
+            KnotType.Jealousy =>
+                "它在学你的上一回合。不与它比较，它就失去燃料。",
+            KnotType.Fear =>
+                "它用幻象消耗你的专注。直说真话，靠近它。",
+            _ => string.Empty,
+        };
+
+        /// <summary>
+        /// 僵持提示：连续几回合心墙都没降时给的一句引导。
+        ///
+        /// 【为什么需要】
+        /// 用错方法时，执念不会杀死你，也不会让你赢——它只会僵在那里。
+        /// 玩家看不出自己在做无效功，会以为程序卡死。这句话是唯一的出口。
+        /// </summary>
+        public static string StallHint(KnotType k) => k switch
+        {
+            KnotType.Obsession =>
+                "藤蔓又缠回去了——硬碰没有用。试着用「守护」护住它所缠之物，或用「举证」把记忆还给它。",
+            KnotType.Rumor =>
+                "黑雾还在变多。别再回应它了。",
+            _ => "心墙没有松动。换个方式试试。",
+        };
     }
 
     /// <summary>
@@ -207,7 +252,7 @@ namespace MRS.Core.Resonance
 
         // —— 共情 ——
         public const int EmpathizeCost = 1;
-        public const int EmpathizeBaseReduce = 1;       // 不匹配时削心墙
+        public const int EmpathizeBaseReduce = 2;       // 不匹配时削心墙（>=1 才有"我在推进"的手感）
         public const int EmpathizeMatchedReduce = 3;    // 温柔匹配时大幅削
 
         // —— 直说 ——
@@ -236,7 +281,11 @@ namespace MRS.Core.Resonance
 
         // —— 敌人被动（按 Surge 烈度缩放）——
         public const int FearFocusDrainBase = 1;        // 恐惧：降专注
+        // —— 执念（正解 = 守护 + 归还记忆）——
         public const int ObsessionRepairBase = 1;       // 执念：修复心墙
+        public const int ObsessionGuardReduce = 3;      // 守护：护住它所缠之物 → 削墙（不设维度门槛）
+        public const int MemoryReturnReduce = 4;        // 归还记忆：对执念的举证 → 大幅削墙
+        public const int StallTurnsPerWeaken = 3;       // 每僵持这么多回合，执念的修复 -1（藤蔓也会累）
         public const int DespairFocusMaxDrainBase = 1;  // 绝望：降专注上限
         public const int EnemyBaseSurgeDamage = 1;      // 通用情绪伤害（专注）
 

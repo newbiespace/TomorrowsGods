@@ -130,23 +130,115 @@ namespace MRS.Tests.Resonance
         }
 
         // =========================================================
-        //  不变量 5：执念 —— 每回合修复心墙（+2）；守护当回合抑制修复
+        //  不变量 5：执念 —— 每回合修复心墙（+2）；守护＝正解（削墙 + 抑制修复）
         // =========================================================
         [Test]
-        public void Obsession_RepairsWall_GuardSuppresses()
+        public void Obsession_RepairsWall_GuardSuppressesAndReduces()
         {
+            // (a) 不守护：每回合修复 +2（Surge=2 → base1 + (2-1)）
             var ctx = NewCtx(KnotType.Obsession, Zero());
             ctx.Wall = 5; // 压到上限以下以观察修复
 
             var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Listen);
             Assert.AreEqual(2, r.WallDelta, "执念每回合修复心墙 +2");
             Assert.AreEqual(7, ctx.Wall, "5 + 2 修复");
+            Assert.IsTrue(r.Log.Contains("重新缠紧"),
+                "修复必须写进日志：看不见的修复，玩家只会以为战斗坏了");
 
+            // (b) 守护：削墙 3，且当回合修复被完全抑制（§5.4 正解「守护」的一半）
             var ctx2 = NewCtx(KnotType.Obsession, Zero());
             ctx2.Wall = 5;
+
             var r2 = ResonanceManager.Simulate(ref ctx2, PlayerAction.Guard);
-            Assert.AreEqual(0, r2.WallDelta, "守护当回合抑制执念修复");
-            Assert.AreEqual(5, ctx2.Wall, "墙保持 5");
+            Assert.AreEqual(-ResonanceTuning.ObsessionGuardReduce, r2.WallDelta,
+                "守护对执念：削心墙，且修复被抑制");
+            Assert.AreEqual(5 - ResonanceTuning.ObsessionGuardReduce, ctx2.Wall);
+        }
+
+        // =========================================================
+        //  不变量 7（回归）：零维度下执念仍必须可赢 —— 守护路径
+        //
+        //  【这次的 bug】设计文档 §5.4 写的执念正解是「守护 + 归还记忆」，
+        //  但实现里"归还记忆"根本不存在，唯一削墙手段（共情/直说）又卡在
+        //  温柔/勇气的维度门槛后面。新档玩家五维是 0 → 共情只削 1，
+        //  而执念每回合修复 2 → 心墙单调递增，数学上无法获胜。
+        //  正解不设维度门槛：愿意挡在前面是选择，不是属性。
+        // =========================================================
+        [Test]
+        public void Obsession_ZeroDimensions_StillWinnableViaGuard()
+        {
+            var ctx = NewCtx(KnotType.Obsession, Zero());
+            Assert.AreEqual(12, ctx.Wall, "执念起始心墙");
+
+            int turns = 0;
+            while (ctx.Status == BattleStatus.Ongoing && turns < 12)
+            {
+                ResonanceManager.Simulate(ref ctx, PlayerAction.Guard);
+                turns++;
+            }
+
+            Assert.AreEqual(BattleStatus.Resonated, ctx.Status,
+                "五维全 0 时，纯守护路径仍必须能化解执念（正解不得依赖属性门槛）");
+            Assert.LessOrEqual(turns, 6, "正解路径应在 6 回合内结束，不该磨");
+        }
+
+        // =========================================================
+        //  不变量 8：归还记忆 —— 举证对执念必须能净削心墙（零维度下同样成立）
+        // =========================================================
+        [Test]
+        public void Obsession_EvidenceReturnsMemory_NetNegative_ZeroDimensions()
+        {
+            var ctx = NewCtx(KnotType.Obsession, Zero());
+            int before = ctx.Wall;
+
+            var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Evidence);
+
+            Assert.Less(ctx.Wall, before,
+                "零维度下归还记忆必须让心墙净下降（削墙 > 当回合修复）");
+            Assert.IsTrue(r.Log.Contains("记忆"), "归还记忆应在日志里说清楚做了什么");
+        }
+
+        // =========================================================
+        //  不变量 9（回归·根因）：松手判定 —— 削到 0 的当回合必须胜利
+        //
+        //  【真正的 bug】胜负判定原本在回合最末，而执念的"每回合修复 +N"在它之前。
+        //  于是心墙最低只能降到修复量 N，永远 > 0：玩家把墙从 3 削到 0，它缠回 2，
+        //  再削到 0，又缠回 2……无论玩家多会玩、维度多高，数学上都赢不了。
+        //  修复方式：把"松手"判定提到敌人回合之前 —— 它不是被打碎的，是松开的。
+        // =========================================================
+        [Test]
+        public void Obsession_ZeroWallResolvesImmediately_RepairCannotRevive()
+        {
+            var ctx = NewCtx(KnotType.Obsession, Zero());
+            ctx.Wall = ResonanceTuning.MemoryReturnReduce; // 一击恰好归零的临界值
+
+            var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Evidence);
+
+            Assert.AreEqual(BattleStatus.Resonated, ctx.Status,
+                "削到 0 的当回合必须判定共鸣达成（修复不得抢在它前面）");
+            Assert.AreEqual(0, ctx.Wall, "修复不得在松手判定时把心墙拉回正数");
+            Assert.IsTrue(r.Log.Contains("松开"), "松手应在日志里被说成「松开」而不是「打碎」");
+        }
+
+        // =========================================================
+        //  不变量 10：正解之外仍要留一条可行路 —— 温柔达标时共情路径也能赢
+        // =========================================================
+        [Test]
+        public void Obsession_MatchedEmpathize_AlsoWins()
+        {
+            var dims = new MindDimensions { Tenderness = ResonanceTuning.DimensionMatchThreshold };
+            var ctx = NewCtx(KnotType.Obsession, dims);
+
+            int turns = 0;
+            while (ctx.Status == BattleStatus.Ongoing && turns < 30)
+            {
+                ResonanceManager.Simulate(ref ctx, PlayerAction.Empathize);
+                turns++;
+            }
+
+            Assert.AreEqual(BattleStatus.Resonated, ctx.Status,
+                "温柔达标时，不靠守护也应能靠共情赢（正解是最快的路，不该是唯一的路）");
+            Assert.LessOrEqual(turns, 15, "这条次优路径不该磨太久");
         }
 
         // =========================================================

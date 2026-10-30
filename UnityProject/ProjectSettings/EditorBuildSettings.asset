@@ -6,16 +6,73 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/FragmentSandbox.unity
-    guid: ff9c3e3286eeab448ae28d9730ec3154
-  - enabled: 1
     path: Assets/_Project/Scenes/LayerSandbox.unity
     guid: 5fa9eac58c340314c8f426d919d95e20
   - enabled: 1
-    path: Assets/_Project/Scenes/Sandbox.unity
-    guid: f91dd9f5ba0507044bd3654d443e92ae
-  - enabled: 1
+    path: Assets/_Project/Scenes/FragmentSandbox.unity
+    guid: ff9c3e3286eeab448ae28d9730ec3154
+  - enabled: 0
     path: Assets/_Project/Scenes/DialogueTest.unity
     guid: 63f0f3d3ff2fa0943b1e8c47683fefd9
+  - enabled: 1
+    path: Assets/_Project/Scenes/Sandbox.unity
+    guid: f91dd9f5ba0507044bd3654d443e92ae
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~GroupEditorTests_Group.unity
+    guid: c066f683ae7d4fe44ab920a22865e4a9
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings.ccd2.unity
+    guid: 0d12ded092455874a9617579ade9b0e7
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings.ccd3.unity
+    guid: 08079bcd5a38ec5459e95445f2f3554b
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings.unity
+    guid: c0b327cec738b6e4ea324f6496c73809
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_62.ccd2.unity
+    guid: 00199d5950377489b9f4b906ad0cd38f
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_62.ccd3.unity
+    guid: 2d4ef00a112a4481cbfcb0081858241f
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_62.unity
+    guid: c0e6fc22d33db480e853a4b2c01cf42d
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_65.ccd2.unity
+    guid: 585d86c78f82aa044898d4226f87a937
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_65.ccd3.unity
+    guid: 96db442c62e20974288fcee99145c6a9
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_AddressableAssetSettings_65.unity
+    guid: c5e300ed27d1e554abae91e70f961ebc
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_Group.unity
+    guid: 5ff39781fd7edcc479cec1dfcfe2d9ef
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_GroupTemplate.unity
+    guid: f0f1b78a97fcd1e4aa45deb60db1d673
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_GroupTemplate_62.unity
+    guid: 4bee11bbdc9364d3cb1df424edd82535
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_Group_62.unity
+    guid: 5cbd2db12a5d64ba9ac02fdc86d178e8
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_ProfileDataSourceSettings.unity
+    guid: e78f261bbbf61e54990aba7192f284fe
+  - enabled: 0
+    path: Packages/com.unity.addressables/Tests/Editor/Expected/~SerializationTests_ProfileDataSourceSettings_62.unity
+    guid: c2b6acd5f3e084f5a938c4cb2687f54e
+  - enabled: 0
+    path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Basic.unity
+    guid: e026d555eae824f65922633f37a14385
+  - enabled: 0
+    path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Indoors.unity
+    guid: 41b58a5346e82e4489f95a96a01905f4
+  - enabled: 0
+    path: Packages/com.unity.render-pipelines.universal/Editor/SceneTemplates/Standard.unity
+    guid: 5cae0d87369a2405eaa962b8d920b947
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

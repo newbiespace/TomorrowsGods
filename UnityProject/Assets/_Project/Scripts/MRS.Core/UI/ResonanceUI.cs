@@ -75,8 +75,8 @@ namespace MRS.Core.UI
             (PlayerAction.Listen,  "倾听", "—",   "恢复专注，获取情报。无消耗。"),
             (PlayerAction.Empathize,"共情", "温柔", "温柔达标时大幅削心墙；对偏见无效。"),
             (PlayerAction.Speak,   "直说", "勇气", "勇气达标时破墙；不足则激怒心结。"),
-            (PlayerAction.Evidence,"举证", "知识", "对偏见 / 谣言的谎言之墙最强。"),
-            (PlayerAction.Guard,   "守护", "守护", "减免本回合情绪伤害，抑制执念修复。"),
+            (PlayerAction.Evidence,"举证", "知识", "对偏见 / 谣言的谎言之墙最强；对执念＝归还记忆。"),
+            (PlayerAction.Guard,   "守护", "—",   "挡在它与所爱之间。对执念：削心墙并阻止它修复。"),
             (PlayerAction.Imagine, "想象", "童心", "大幅平复心结情绪。"),
             (PlayerAction.Silence, "沉默", "—",   "不回应。谣言 / 网暴的唯一正解。"),
         };
@@ -88,6 +88,9 @@ namespace MRS.Core.UI
         private bool _active;
         private bool _lockedByMe;
         private bool _built;
+
+        /// <summary>连续"心墙没有下降"的回合数，用于僵持提示。</summary>
+        private int _stallTurns;
 
         /// <summary>
         /// 一场对决结束事件。参数为是否"共鸣达成"（true=胜利，false=梦境崩塌 / 中止）。
@@ -336,6 +339,13 @@ namespace MRS.Core.UI
             _endPanel.style.display = DisplayStyle.None;
             AddLog("你踏入它的梦境。");
 
+            // 开局就把机制摊开：非暴力对决的乐趣在于"看懂它，再选对方式"，
+            // 而不是让玩家在一排按钮里试错。
+            string hint = ResonanceWords.KnotHint(knot);
+            if (!string.IsNullOrEmpty(hint)) AddLog("【它的规律】" + hint);
+
+            _stallTurns = 0;
+
             BuildActionButtons();
             RefreshStats();
 
@@ -445,6 +455,18 @@ namespace MRS.Core.UI
 
             if (bad) PlayBadShake();
             else if (good) PlayGoodFlash();
+
+            // 僵持提示：连续几回合心墙都没降，说明玩家在做无效功。
+            // 执念不会杀死你、也不会让你赢——它只会僵在那里。
+            // 不给出口，玩家会以为程序卡死。
+            if (!ResonanceKnots.ReplicatesOnResponse(_mgr.Context.Knot))
+            {
+                if (result.WallDelta >= 0) _stallTurns++;
+                else _stallTurns = 0;
+
+                if (_stallTurns > 0 && _stallTurns % 3 == 0)
+                    AddLog("【提示】" + ResonanceWords.StallHint(_mgr.Context.Knot));
+            }
 
             if (result.StatusAfter == BattleStatus.Resonated) EndBattle(true);
             else if (result.StatusAfter == BattleStatus.Collapsed) EndBattle(false);

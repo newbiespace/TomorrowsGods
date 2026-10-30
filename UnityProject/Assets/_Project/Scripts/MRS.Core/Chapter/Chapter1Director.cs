@@ -71,6 +71,13 @@ namespace MRS.Core.Chapter
         [Tooltip("收尾剧情的起始节点。CSV 里 f01 起是「第二天清晨 → 明天见」。")]
         [SerializeField] private string endingStartNodeId = "f01";
 
+        [Header("Demo 收屏（P6）")]
+        [Tooltip("通关 Toast 之后，隔多久弹出「感谢试玩」屏。太短会盖住 Toast，太长玩家已经关窗。")]
+        [SerializeField, Min(0f)] private float endScreenDelay = 2.6f;
+
+        [Tooltip("关掉后不再自动弹感谢屏（正式发行版可关）。")]
+        [SerializeField] private bool showEndScreen = true;
+
         // —— 跨场景进度（静态保留）——
         private static Step s_step = Step.SurfaceChat;
 
@@ -86,6 +93,19 @@ namespace MRS.Core.Chapter
         {
             s_step = Step.SurfaceChat;
             s_instance = null;
+        }
+
+        /// <summary>
+        /// 重置章节进度（供「再玩一次」调用）。
+        ///
+        /// 【为什么必须显式提供这个方法】
+        /// 进度在静态字段里，重载场景不会清掉它。没有这个方法，
+        /// 感谢屏上的「再玩一次」会把玩家送进一个已经通关的世界——故事不会重来。
+        /// </summary>
+        public static void ResetProgress()
+        {
+            s_step = Step.SurfaceChat;
+            QuestTrackerUI.Clear();
         }
 
         private void Start()
@@ -307,6 +327,21 @@ namespace MRS.Core.Chapter
                 save.Current.chapterId = "ch1";
                 save.AutoSave();
             }
+
+            if (showEndScreen) StartCoroutine(ShowEndScreenAfterToast());
+        }
+
+        /// <summary>
+        /// 先让通关 Toast 读完，再落感谢屏。
+        ///
+        /// 【为什么隔开而不是立刻弹】
+        /// Toast「第 1 章·完」是这一章的最后一句话，它是情绪的句号。
+        /// 感谢屏盖在它上面，玩家会以为程序出错了；隔 2.6 秒，两句话各自说完。
+        /// </summary>
+        private IEnumerator ShowEndScreenAfterToast()
+        {
+            yield return new WaitForSecondsRealtime(endScreenDelay);
+            DemoEndScreen.Show();
         }
 
         private VisualElement BuildTimeJumpOverlay()
