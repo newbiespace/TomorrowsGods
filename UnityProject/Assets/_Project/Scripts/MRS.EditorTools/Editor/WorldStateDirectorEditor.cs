@@ -15,7 +15,9 @@ namespace MRS.EditorTools
     /// 用法：选中场景里的 WorldStateDirector，点 MRS/世界层/切到映界。
     /// </summary>
     [CustomEditor(typeof(WorldStateDirector))]
-    public class WorldStateDirectorEditor : Editor
+    // 用完全限定名，不写裸 Editor：一旦 MRS.EditorTools 下出现名为 Editor 的子命名空间，
+    // 裸写会被解析成命名空间并报 CS0118。这是本工程的复发坑，这里永久免疫。
+    public class WorldStateDirectorEditor : UnityEditor.Editor
     {
         public override void OnInspectorGUI()
         {

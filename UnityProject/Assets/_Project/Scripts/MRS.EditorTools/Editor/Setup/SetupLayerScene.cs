@@ -123,6 +123,10 @@ namespace MRS.EditorTools.Setup
             // 【P5】任务追踪条（左上角目标）+ 按键提示气泡（靠近时"按 E …"）
             SetupHudUi.Build(panelSettings);
 
+            // 【音频】常驻单例，独占「Audio」物体。启动即播 bgm.surface（当前为合成占位音），
+            // 切层时听觉自动跟随变闷。
+            SetupAudio.Build();
+
             // 与 SetupDialogueScene 同序：先让资产落盘（GUID 稳定），再存引用它们的场景
             SetupDialogueScene.EnsureScenePanelSettings();
             AssetDatabase.SaveAssets();

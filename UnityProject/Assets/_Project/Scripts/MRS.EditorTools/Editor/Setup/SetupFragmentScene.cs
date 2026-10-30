@@ -88,6 +88,9 @@ namespace MRS.EditorTools.Setup
             // 【P5】任务追踪条 + 按键提示气泡：碎片世界里也要能看到"面对执念"
             SetupHudUi.Build(panelSettings);
 
+            // 【音频】幂等：双层场景若已装配则复用同一个常驻单例（不会重复创建）。
+            SetupAudio.Build();
+
             // 与 SetupDialogueScene 同序：先落盘资产（GUID 稳定），再存引用它们的场景
             SetupDialogueScene.EnsureScenePanelSettings();
             AssetDatabase.SaveAssets();

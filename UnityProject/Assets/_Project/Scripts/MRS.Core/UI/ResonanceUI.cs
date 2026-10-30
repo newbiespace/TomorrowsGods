@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
+using MRS.Core.Audio;
 using MRS.Core.Resonance;
 using MRS.Core.World;
 
@@ -353,6 +354,9 @@ namespace MRS.Core.UI
             _lockedByMe = !InputLock.IsLocked;
             if (_lockedByMe) InputLock.Lock();
 
+            // 听觉前台让给心结反应：音乐退后，音效上前（快照 Battle）。
+            AudioManager.Mood(AudioMood.Battle);
+
             _overlay.style.display = DisplayStyle.Flex;
         }
 
@@ -591,6 +595,13 @@ namespace MRS.Core.UI
                 InputLock.Unlock();
                 _lockedByMe = false;
             }
+
+            // 退出战斗快照。回到「当前世界层该有的听觉」而不是写死映界 ——
+            // 万一将来在现实层也能触发对决，这里不会把玩家留在错误的听感里。
+            var wd = WorldStateDirector.Instance;
+            AudioManager.Mood(wd != null && wd.CurrentLayer == WorldLayer.Reflectia
+                ? AudioMood.Reflectia
+                : AudioMood.Surface);
 
             _endLabel.text = resonated
                 ? "共鸣达成。\n你听见了它真正想说的那句话。"
