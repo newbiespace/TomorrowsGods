@@ -195,6 +195,7 @@ namespace MRS.Core.UI
 
         private void OnDisable()
         {
+            IsReady = false;
             if (runner != null)
             {
                 runner.OnNodeChanged -= Render;
@@ -308,6 +309,30 @@ namespace MRS.Core.UI
             BuildTooltip();
 
             _built = true;
+
+            // 只有真正建成了才算「可用」。交互体在开对话前会查这个开关：
+            // UI 没建成却照常锁输入，就是「按 E 之后人动不了、屏幕上什么也没有」——
+            // 那是本项目出现过一次、且最容易被误判为「卡死」的失败形态。
+            IsReady = true;
+        }
+
+        /// <summary>
+        /// 场景里是否存在一份<b>已建成</b>的对话 UI。
+        ///
+        /// 【为什么需要这个开关】
+        /// 交互体（NPC）与 UI 是两个独立组件：UI 建不起来时 <c>Awake</c> 会把自己禁用，
+        /// 而 Awake 里的 <c>enabled = false</c> 会让 <c>OnEnable</c> 根本不执行 ——
+        /// 于是事件一行都没订阅。此时 NPC 照常锁输入、照常把对话跑起来，
+        /// 玩家看到的是「移动锁死了，但一个字都没有」，而 Console 只有一条早先的报错。
+        /// 有了这个开关，交互体可以在开对话前就该拒绝，把硬失败变成一条明确的错误日志。
+        /// </summary>
+        public static bool IsReady { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetReadyFlag()
+        {
+            // 关闭 Domain Reload 时静态量会跨局残留，不复位会让第二局误判「UI 已就绪」
+            IsReady = false;
         }
 
         private void BuildDustBar()

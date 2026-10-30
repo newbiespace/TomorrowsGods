@@ -1,5 +1,6 @@
 using UnityEngine;
 using MRS.Core.Dialogue;
+using MRS.Core.UI;
 
 namespace MRS.Core.World
 {
@@ -61,6 +62,20 @@ namespace MRS.Core.World
                 return;
             }
 
+            // 【为什么先确认对话 UI 还活着，再锁输入】
+            // UI 建不起来时它会把自己禁用，而 Awake 里的 enabled=false 会让 OnEnable 不执行，
+            // 事件一行都没订阅。此时若照常锁输入并开对话，玩家看到的是
+            //「按 E 之后人动不了、屏幕上什么也没有」——不崩、不报错、只是游戏坏了。
+            // 这是本项目实测出现过一次的失败形态，必须在入口就挡住。
+            if (!DialogueUI.IsReady)
+            {
+                Debug.LogError(
+                    $"[NPC] {DisplayName()} 无法开始对话：对话 UI 未就绪（多半是 UIDocument " +
+                    "没挂 PanelSettings）。已取消本次交互并放弃锁输入 —— " +
+                    "宁可这次点不动，也不能把玩家永久锁死。请检查 Console 里 [DialogueUI] 的报错。");
+                return;
+            }
+
             // 先锁再开：反过来的话，对话框弹出的那一瞬间玩家还能挪一步
             InputLock.Lock();
             _dialogueRunning = true;
@@ -69,6 +84,17 @@ namespace MRS.Core.World
                 target.StartDialogue(nodeId, OnDialogueFinished);
             else
                 target.StartDialogueAt(graphAddress, nodeId, OnDialogueFinished);
+
+            // 兜底：StartDialogue 要么同步进入节点，要么同步结束（此时回调已解锁）。
+            // 两条路都走完却仍无当前节点，说明对话根本没跑起来 —— 立刻把输入还回去。
+            if (_dialogueRunning && target.CurrentNode == null)
+            {
+                _dialogueRunning = false;
+                InputLock.Unlock();
+                Debug.LogError(
+                    $"[NPC] {DisplayName()} 的对话启动后立即结束（起始节点「{nodeId}」可能不存在），" +
+                    "已撤销输入锁。");
+            }
         }
 
         private void OnDialogueFinished()

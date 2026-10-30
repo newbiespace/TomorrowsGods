@@ -196,6 +196,27 @@ namespace MRS.Core.World
         public void EnterSurface() => SetLayer(WorldLayer.Surface);
 
         /// <summary>
+        /// 无演出地把世界层直接置为指定层。仅供读档使用。
+        ///
+        /// 【为什么读档不能走 SetLayer】
+        /// SetLayer 会触发过渡演出：锁输入 0.8 秒、放薄雾、还可能触发一次自动存档。
+        /// 读档时放过渡等于「刚读进来就演一段没来由的变天」；更糟的是若过渡途中又触发
+        /// 自动存档，会和本次读档争抢 <see cref="SaveSystem.Current"/>。
+        /// 这里只把 blend 与目标层一次性落到位，并把变化广播出去，让锚点贴图跟着刷新。
+        /// </summary>
+        public void ApplyLayerImmediate(WorldLayer target)
+        {
+            _blendTarget = target == WorldLayer.Reflectia ? 1f : 0f;
+            _blend = _blendTarget;
+            _blendVelocity = 0f;
+            _isTransitioning = false;
+            CurrentLayer = target;
+
+            OnBlendChanged?.Invoke(_blend);
+            OnLayerChanged?.Invoke(target);
+        }
+
+        /// <summary>
         /// 切换前请求存档。由存档系统在 Awake 时赋值。
         /// </summary>
         public static Action SaveRequest;

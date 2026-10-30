@@ -146,10 +146,40 @@ namespace MRS.Core.Save
         public int MaxSlots => Mathf.Max(1, maxSlots);
 
         /// <summary>
+        /// 自动存档槽位下标。恒等于 <see cref="MaxSlots"/> —— 手动槽位是 0..MaxSlots-1，
+        /// 取 MaxSlots 天然不会和任何一个手动槽位撞车，无需额外常量。
+        /// </summary>
+        public int AutoSlotIndex => MaxSlots;
+
+        /// <summary>
         /// 槽位下标是否合法。<c>maxSlots</c> 这个字段存在的全部意义就是这道防线：
         /// 没有它，<c>Save(99)</c> 会真的写出一个 <c>save_99.json</c>。
+        /// 自动槽位额外放行 —— 它不在手动区间内，但同样是合法目标。
         /// </summary>
-        private bool IsValidSlot(int slot) => slot >= 0 && slot < MaxSlots;
+        private bool IsValidSlot(int slot) =>
+            (slot >= 0 && slot < MaxSlots) || slot == AutoSlotIndex;
+
+        // ===== 存档事件（供 UI 反馈层订阅）=====
+        // 用事件而不是让 UI 轮询文件：轮询会在每次打开菜单时读 4 次盘，
+        // 而事件让「自动存档中…」这种瞬时提示有精确的起止点。
+
+        /// <summary>写盘前触发。桥接层在此时把玩家位置、章节等实时状态灌进 <see cref="Current"/>。</summary>
+        public event Action<SaveData> OnBeforeSave;
+
+        /// <summary>读档成功后触发。桥接层在此时把数据应用回场景（传送玩家、切世界层）。</summary>
+        public event Action<SaveData> OnAfterLoad;
+
+        /// <summary>存档结束。参数：槽位、是否成功。</summary>
+        public event Action<int, bool> OnSaved;
+
+        /// <summary>读档结束。参数：槽位、是否成功。</summary>
+        public event Action<int, bool> OnLoaded;
+
+        /// <summary>槽位被删除。</summary>
+        public event Action<int> OnSlotDeleted;
+
+        /// <summary>自动存档即将开始。用于显示「自动存档中…」——它必须在写盘之前亮起。</summary>
+        public event Action OnAutoSaveStarting;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -187,7 +217,10 @@ namespace MRS.Core.Save
 
         private string GetSlotPath(int slot)
         {
-            return Path.Combine(Application.persistentDataPath, $"save_{slot}.json");
+            // 自动槽位单独一个文件名：玩家在资源管理器里找存档时，
+            // 一眼能分清「我自己存的」和「系统帮我存的」。
+            string fileName = slot == AutoSlotIndex ? "save_auto.json" : $"save_{slot}.json";
+            return Path.Combine(Application.persistentDataPath, fileName);
         }
 
         /// <summary>存档到指定槽位。</summary>
@@ -203,25 +236,38 @@ namespace MRS.Core.Save
 
             try
             {
+                // 先让桥接层把实时状态灌进来，再写时间戳 —— 顺序反了会把上一帧的位置写进档
+                OnBeforeSave?.Invoke(Current);
+                EnsureCollections(Current);
+
                 Current.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 Current.schemaVersion = SaveData.CURRENT_SCHEMA_VERSION;
 
                 string json = JsonUtility.ToJson(Current, prettyPrint: true);
                 File.WriteAllText(GetSlotPath(slot), json);
                 Debug.Log($"[Save] 已存档到槽位 {slot}（第 {Current.gameDay} 天）");
+                OnSaved?.Invoke(slot, true);
                 return true;
             }
             catch (System.Exception e)
             {
                 Debug.LogError($"[Save] 存档失败：{e.Message}");
+                OnSaved?.Invoke(slot, false);
                 return false;
             }
         }
 
-        /// <summary>自动存档：写入最近使用的槽位。</summary>
+        /// <summary>
+        /// 自动存档：写进自动槽位，不覆盖玩家的手动存档。
+        ///
+        /// 【为什么不再写 lastSlot】
+        /// 原实现把自动存档写到玩家最近用过的手动槽位 —— 一次层间过渡就能把
+        /// 玩家精心保留的进度盖掉，而玩家完全不知情。自动存档必须是独立的那一格。
+        /// </summary>
         public void AutoSave()
         {
-            Save(lastSlot);
+            OnAutoSaveStarting?.Invoke();
+            Save(AutoSlotIndex);
         }
 
         public bool Load(int slot = 0)
@@ -249,15 +295,86 @@ namespace MRS.Core.Save
 
                 Migrate(data);
                 Current = data;
-                lastSlot = slot;
+                lastSlot = slot == AutoSlotIndex ? lastSlot : slot;
+
+                // JsonUtility 不会序列化 Dictionary，relations 反序列化后必然是 null；
+                // List 字段在存档被外部编辑过时也可能是 null。不补齐就会在后续写入时炸空引用。
+                EnsureCollections(Current);
+
                 Debug.Log($"[Save] 已读取槽位 {slot}");
+                OnAfterLoad?.Invoke(Current);
+                OnLoaded?.Invoke(slot, true);
                 return true;
             }
             catch (System.Exception e)
             {
                 Debug.LogError($"[Save] 读档失败：{e.Message}");
+                OnLoaded?.Invoke(slot, false);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// 只读地取一份槽位数据，<b>不改变</b> <see cref="Current"/>。
+        /// UI 列槽位信息时用它 —— 若用 Load 来预览，预览动作本身就把进度改了。
+        /// </summary>
+        public SaveData Peek(int slot)
+        {
+            if (!IsValidSlot(slot)) return null;
+
+            string path = GetSlotPath(slot);
+            if (!File.Exists(path)) return null;
+
+            try
+            {
+                var data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
+                if (data == null) return null;
+                EnsureCollections(data);
+                return data;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[Save] 槽位 {slot} 的存档无法解析：{e.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>删除槽位。自动槽位同样允许删除（玩家有权清掉系统生成的东西）。</summary>
+        public bool Delete(int slot)
+        {
+            if (!IsValidSlot(slot)) return false;
+
+            string path = GetSlotPath(slot);
+            if (!File.Exists(path)) return false;
+
+            try
+            {
+                File.Delete(path);
+                Debug.Log($"[Save] 已删除槽位 {slot}");
+                OnSlotDeleted?.Invoke(slot);
+                return true;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"[Save] 删除失败：{e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 补齐反序列化后缺失的集合字段。
+        ///
+        /// 【为什么必须显式补】
+        /// <c>relations</c> 是 Dictionary，JsonUtility <b>根本不序列化</b>它 —— 每次读档后必为 null，
+        /// 不是「可能」是「一定」。另两个 List 在存档被手改或跨版本时也可能为 null。
+        /// 不补的后果不是报错，而是「读档一切正常，玩到某次 NPC 交互时突然空引用」。
+        /// </summary>
+        private static void EnsureCollections(SaveData data)
+        {
+            if (data == null) return;
+            if (data.unlockedCodex == null) data.unlockedCodex = new List<string>();
+            if (data.diary == null) data.diary = new List<SaveData.DiaryEntry>();
+            if (data.relations == null) data.relations = new Dictionary<string, int>();
         }
 
         /// <summary>
