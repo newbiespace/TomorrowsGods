@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf2b233d23a952845bbe8376c9fd8be5, type: 3}
+  m_Name: Codex_Note_Life_1
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Codex.CodexEntry
+  id: codex_note_life_1
+  category: 1
+  title: "\u8870\u8001\u4E0E\u8BB0\u5FC6"
+  body: "\u6D77\u9A6C\u4F53\u968F\u5E74\u9F84\u840E\u7F29\uFF0C\u8BB0\u5FC6\u4F1A\u5148\u892A\u53BB\u6700\u8FD1\u7684\u3001\u518D\u892A\u53BB\u6700\u8FDC\u7684\u2014\u2014\u6240\u4EE5\u8001\u4EBA\u5E38\u8BB0\u5F97\u5E74\u5C11\uFF0C\u5374\u5FD8\u4E86\u65E9\u996D\u3002"
+  npcId: 
+  npcName: 
+  ledgerKind: 0
+  noteCategory: 0
+  unlockHint: 
+  eternallyAbsent: 0

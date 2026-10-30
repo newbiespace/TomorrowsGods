@@ -78,7 +78,7 @@ MonoBehaviour:
     nextNodeId: a05
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: 
+    collectCodexId: codex_lin_surface
     choices: []
   - nodeId: a04b
     speaker: "\u5C0F\u674E"
@@ -150,7 +150,7 @@ MonoBehaviour:
     nextNodeId: a08
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: 
+    collectCodexId: codex_note_life_1
     choices: []
   - nodeId: a08
     speaker: "\u65C1\u767D"
@@ -177,7 +177,7 @@ MonoBehaviour:
     nextNodeId: a11
     jumpToGraphAddress: 
     jumpToNodeId: 
-    collectCodexId: 
+    collectCodexId: codex_note_animal_1
     choices: []
   - nodeId: a11
     speaker: "\u5C0F\u6EE1"
