@@ -221,9 +221,11 @@ namespace MRS.EditorTools.Setup
 
         private static SandboxSystems BuildSystems()
         {
-            var systemsGo = new GameObject("Systems");
-            var save = systemsGo.AddComponent<SaveSystem>();
-            var world = systemsGo.AddComponent<WorldStateDirector>();
+            // 【常驻单例必须独占 GameObject —— 不可违反】
+            // DontDestroyOnLoad 的作用域是整个 GameObject，会把同一容器上的兄弟组件
+            // 一起拖进常驻场景。SaveSystem / WorldStateDirector 因此各占一个物体。
+            var save = new GameObject("SaveSystem").AddComponent<SaveSystem>();
+            var world = new GameObject("WorldState").AddComponent<WorldStateDirector>();
 
             var runnerGo = new GameObject("DialogueRunner");
             var runner = runnerGo.AddComponent<DialogueRunner>();

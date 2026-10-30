@@ -111,9 +111,18 @@ namespace MRS.Core.World
             if (Instance != null && Instance != this)
             {
                 Debug.LogWarning(
-                    "[WorldStateDirector] 场景中存在多个实例，销毁后来的一个。" +
+                    "[WorldStateDirector] 场景中存在多个实例，销毁多出来的这一个组件。" +
                     "本类必须全局唯一。", this);
-                Destroy(gameObject);
+
+                // 【只销毁组件，绝不销毁 GameObject】
+                // 本类是 DontDestroyOnLoad 的全局单例，而 Setup 脚本把多个系统
+                // （SaveSystem / WorldStackDirector / Chapter1Director）挂在同一个
+                // 名为 Systems 的容器物体上。跨场景加载时，新场景必然会再造一份本组件，
+                // 此时若 Destroy(gameObject)，整个容器会被一起带走 ——
+                // 新场景的 WorldStackDirector 随之消失，缩小穿越的"到达淡出 + 解锁"
+                // 永远执行不到，表现为「进了碎片世界，画面正常，但人一动不动」。
+                // 容器不是本组件的所有物，单例守卫无权销毁它。
+                Destroy(this);
                 return;
             }
 

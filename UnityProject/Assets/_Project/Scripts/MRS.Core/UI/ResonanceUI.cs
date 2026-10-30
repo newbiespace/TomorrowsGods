@@ -89,6 +89,13 @@ namespace MRS.Core.UI
         private bool _lockedByMe;
         private bool _built;
 
+        /// <summary>
+        /// 一场对决结束事件。参数为是否"共鸣达成"（true=胜利，false=梦境崩塌 / 中止）。
+        /// 章节导演订阅它：胜利后才解开碎片世界的退出之门。
+        /// 注意：场景被销毁导致 OnDisable 调 EndBattle(false) 时也会触发，订阅方按 resonated 自行过滤。
+        /// </summary>
+        public event System.Action<bool> OnResolved;
+
         // ============ 生命周期 ============
 
         private void Awake()
@@ -595,6 +602,8 @@ namespace MRS.Core.UI
 
             _endLabel.Add(_endButtonRow);
             _endPanel.style.display = DisplayStyle.Flex;
+
+            OnResolved?.Invoke(resonated);
         }
 
         // ============ 小工具 ============

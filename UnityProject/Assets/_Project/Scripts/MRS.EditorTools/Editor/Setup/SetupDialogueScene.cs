@@ -78,9 +78,12 @@ namespace MRS.EditorTools.Setup
             camGo.transform.position = new Vector3(0f, 0f, -10f);
 
             // 系统层：SaveSystem 提供五维，WorldStateDirector 决定心尘条是否显示
-            var systemsGo = new GameObject("Systems");
-            var saveSystem = systemsGo.AddComponent<SaveSystem>();
-            var worldDirector = systemsGo.AddComponent<WorldStateDirector>();
+            // 【常驻单例必须独占 GameObject —— 不可违反】
+            // DontDestroyOnLoad 的作用域是整个 GameObject：它常驻时会把同一容器上的
+            // 兄弟组件一并拖进常驻场景，新场景里那些系统的新实例会被各自的单例守卫销毁，
+            // 留下上一场景的陈旧实例 —— 表现为「进了新场景，画面正常，人却一动不动」。
+            var saveSystem = new GameObject("SaveSystem").AddComponent<SaveSystem>();
+            var worldDirector = new GameObject("WorldState").AddComponent<WorldStateDirector>();
 
             // 对话运行时
             var runnerGo = new GameObject("DialogueRunner");

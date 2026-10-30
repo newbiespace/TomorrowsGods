@@ -8,6 +8,7 @@ using MRS.Core.Dialogue;
 using MRS.Core.Save;
 using MRS.Core.UI;
 using MRS.Core.World;
+using MRS.Core.Chapter;
 using DialogueGraphAsset = MRS.Core.Dialogue.DialogueGraph;
 
 namespace MRS.EditorTools.Setup
@@ -130,16 +131,17 @@ namespace MRS.EditorTools.Setup
             EditorUtility.DisplayDialog(
                 "双层灰盒场景已就绪",
                 $"场景：{ScenePath}\n\n" +
-                "点 Play 后：\n" +
+                "点 Play 后（这是第一章主流程场景）：\n" +
                 "· A/D 或 ←/→：走动\n" +
-                "· 按 T：在现实 / 映界之间切换（默认 0.8 秒）\n" +
-                "· 走到「界域之门」旁按 E：同样触发切换\n" +
-                "· 过渡期间移动被锁，薄雾升起再散去\n" +
-                "· 走到小满旁按 E：开始对话\n\n" +
+                "· 走到小满旁按 E：开始便利店对话；**对话结束会自动沉入映界**并解锁碎片入口\n" +
+                "  （按 T 切层仍可手动调试，但主线请走对话 → 映界）\n" +
+                "· 走到「碎片入口」旁按 E：镜头推近 + 过曝 → 进入碎片世界\n" +
+                "· 在碎片世界打赢共鸣对决 → 门解锁 → 回到映界 → 触发「三个月后」过场\n" +
+                "· 走到「界域之门」旁按 E：也可手动切层（调试用）\n\n" +
                 "验证清单：\n" +
-                "1. 按 T 后六层背景颜色整体滑向夜色，不是瞬切\n" +
-                "2. 四栋建筑的立面与窗光交叉淡入（锚点生效）\n" +
-                "3. 过渡中角色走不动，约 0.8 秒后恢复\n" +
+                "1. 完成小满对话后画面自动沉入映界（薄雾 0.8 秒）\n" +
+                "2. 对话前碎片入口是锁的（无标记），对话后才出现\n" +
+                "3. 四栋建筑的立面与窗光交叉淡入（锚点生效）\n" +
                 "4. 连按 T 不会出现画面抽搐（过渡中被忽略）",
                 "开始测试");
         }
@@ -492,20 +494,33 @@ namespace MRS.EditorTools.Setup
 
         private static LayerSystems BuildSystems(CanvasGroup mist, CanvasGroup overexposure)
         {
-            var go = new GameObject("Systems");
-            var save = go.AddComponent<SaveSystem>();
-            var world = go.AddComponent<WorldStateDirector>();
+            // 【常驻单例必须独占 GameObject —— 不可违反】
+            // DontDestroyOnLoad 的作用域是整个 GameObject。若某个常驻单例与别的系统
+            // 共用容器，它常驻时会把同一容器上的兄弟组件（WorldStackDirector /
+            // Chapter1Director / LayerSwitchInput）一起拖进常驻场景。
+            // 后果是新场景里那些系统的新实例会被各自的单例守卫销毁，
+            // 留下上一场景的陈旧实例 —— 表现为「进了新场景，画面正常，人却一动不动」。
+            // 所以每一个 DontDestroyOnLoad 的单例都独占一个物体，绝不与他人共享容器。
+            var saveGo = new GameObject("SaveSystem");
+            var save = saveGo.AddComponent<SaveSystem>();
+
+            var worldGo = new GameObject("WorldState");
+            var world = worldGo.AddComponent<WorldStateDirector>();
 
             var so = new SerializedObject(world);
             SetFloat(so, "transitionDuration", TransitionDuration);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // LayerTransitionDirector 有 RequireComponent(WorldStateDirector)，
-            // 必须挂同一个物体上 —— 上面的 world 已经满足了。
-            var transition = go.AddComponent<LayerTransitionDirector>();
+            // 必须与它同物体 —— 所以它随 WorldState 一起常驻。它没有自己的单例守卫，
+            // 且只依赖本场景的薄雾遮罩，常驻后不会被再次触发（碎片世界里没有切层入口）。
+            var transition = worldGo.AddComponent<LayerTransitionDirector>();
             so = new SerializedObject(transition);
             SetupDialogueScene.SetRef(so, "mistOverlay", mist);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 场景级系统：不常驻，随场景生灭。
+            var go = new GameObject("Systems");
 
             // 缩小穿越演出（L3 碎片世界）：过曝遮罩由 WorldStackDirector 驱动，
             // 与 LayerTransitionDirector 的薄雾互不耦合（排序 600 > 500）。
@@ -515,6 +530,10 @@ namespace MRS.EditorTools.Setup
             so.ApplyModifiedPropertiesWithoutUndo();
 
             go.AddComponent<LayerSwitchInput>();
+
+            // 第一章流程导演：串起"对话 → 切映界 → 碎片 → 共鸣 → 退出 → 时间跳跃"。
+            // 它在场景里自寻各原子能力并监听事件，无需额外接线。
+            go.AddComponent<Chapter1Director>();
 
             var runnerGo = new GameObject("DialogueRunner");
             var runner = runnerGo.AddComponent<DialogueRunner>();

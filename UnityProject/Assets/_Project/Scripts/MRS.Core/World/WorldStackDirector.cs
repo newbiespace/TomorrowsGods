@@ -72,6 +72,20 @@ namespace MRS.Core.World
         private CanvasGroup _overlay;
         private readonly Stack<string> _returnStack = new Stack<string>();
 
+        /// <summary>
+        /// 本实例是否持有输入锁。
+        ///
+        /// 【为什么必须记"这是我锁的"】
+        /// InputLock 是全局单一事实源，谁都能解。若本实例在没锁过时也去 Unlock()，
+        /// 会把别人（对话、共鸣对决、时间跳跃过场）正当持有的锁一并解掉 ——
+        /// 那是另一类"演出还在放，人已经能走了"的错。
+        /// 只有自己锁过才负责解；同时这也是"穿越没走完就被销毁"时的兜底依据。
+        /// </summary>
+        private bool _holdsLock;
+
+        /// <summary>进场淡出是否从全白开始（经由缩小穿越到达时为 true）。</summary>
+        private bool _fadeFromFullWhite;
+
         /// <summary>是否正在穿越演出中。交互系统据此拒绝触发。</summary>
         public bool IsTransitioning { get; private set; }
 
@@ -94,16 +108,53 @@ namespace MRS.Core.World
             Instance = null;
             OnDepthChanged = null;
             s_pendingArrival = false;
+
+            // 换场景兜底。重复订阅在 Domain Reload 关闭时会叠加，先退再订。
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        /// <summary>
+        /// 跨场景的输入锁看门狗。
+        ///
+        /// 【不变式】只有"缩小穿越"允许把输入锁带过场景边界（由 s_pendingArrival 标记），
+        /// 而且它已经由旧实例的 <see cref="OnDisable"/> 解掉、由新实例的
+        /// <see cref="ArriveFade"/> 重新锁上。除此之外，任何跨场景存活下来的锁都是陈旧锁，
+        /// 一律清掉 —— 这是"输入永久锁死"的最后一道兜底，
+        /// 即便某个场景忘了挂 WorldStackDirector 也不会再出现走不动的死局。
+        /// </summary>
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (s_pendingArrival) return;
+            InputLock.Unlock();
         }
 
         private void Awake()
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogWarning(
-                    "[WorldStack] 场景中存在多个实例，销毁后来的一个。本类必须全局唯一。", this);
-                Destroy(gameObject);
-                return;
+                // 【陈旧实例必须让位 —— 这是"进了新场景却动不了"的关键修复】
+                // DontDestroyOnLoad 的作用域是整个 GameObject：本组件只要与某个常驻单例
+                // （SaveSystem / WorldStateDirector）共用一个容器，上一场景的整个容器
+                // ——连同本组件——就会被捎带存活到新场景。那个陈旧实例的 Start 早已跑过，
+                // 永远不会执行"到达淡出 + 解锁输入"，于是新场景里玩家一动不动。
+                // 本类按设计就是"每个场景各一个实例"，所以本场景的实例必须接管。
+                if (Instance.gameObject.scene != gameObject.scene)
+                {
+                    var stale = Instance;
+                    Instance = this;
+
+                    // 只销毁那个陈旧组件（不是它的容器）。
+                    // 它的 OnDisable 会顺带把自己持有的输入锁解掉 —— 谁锁的谁解。
+                    Destroy(stale);
+                }
+                else
+                {
+                    Debug.LogWarning(
+                        "[WorldStack] 同一场景内存在多个实例，销毁多出来的这一个组件。", this);
+                    Destroy(this);
+                    return;
+                }
             }
 
             Instance = this;
@@ -112,13 +163,65 @@ namespace MRS.Core.World
 
         private void Start()
         {
-            // 经由缩小穿越到达本场景：把全白遮罩淡出、回交控制权
-            if (s_pendingArrival) ArriveFade();
+            // 交接标记一次性消费：先把标记摘掉，再决定怎么演。
+            // 若留着它，一旦本次 ArriveFade 因任何原因没跑完，
+            // 之后所有换场景都会被看门狗当作"穿越中"跳过解锁 —— 死锁会被固化。
+            bool arriving = s_pendingArrival;
+            s_pendingArrival = false;
+            _fadeFromFullWhite = arriving;
+
+            if (arriving)
+            {
+                ArriveFade();
+                return;
+            }
+
+            // 非穿越进入本场景（直接 Play、读档、菜单重开）：
+            // 任何从上一场存活下来的锁都是陈旧锁，到这里必须清掉。
+            //
+            // 顺带兜住另一半"人动不了"的成因：timeScale 卡在 0。
+            // FixedUpdate 在 timeScale=0 时根本不会被调用，PlayerController 就算没被锁
+            // 也一帧都走不动。任何暂停菜单都会在换场景前自行关闭，
+            // 所以"新场景开局 timeScale=0"同样是陈旧状态，必须复位。
+            IsTransitioning = false;
+
+            if (InputLock.IsLocked || Mathf.Approximately(Time.timeScale, 0f))
+            {
+                Debug.LogWarning(
+                    "[WorldStack] 进入新场景时发现陈旧的输入锁 / timeScale=0，已强制复位。" +
+                    "若这条日志频繁出现，说明有系统把锁或暂停带过了场景边界，应改为在自身 OnDisable 里释放。",
+                    this);
+            }
+
+            InputLock.Unlock();
+            if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = 1f;
+        }
+
+        private void OnDisable()
+        {
+            // 谁锁的谁解。穿越演出没走完就被禁用（切场景是最常见的一种）时，
+            // 绝不能把输入永久留在锁定态 —— 那是「游戏没崩，但玩家动不了」的最坏形态。
+            // 新场景若需要继续锁，会在自己的 Start 里由 ArriveFade 重新锁上。
+            if (_crossing != null)
+            {
+                StopCoroutine(_crossing);
+                _crossing = null;
+            }
+
+            ReleaseLock();
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        /// <summary>只在自己持有锁时才解锁，避免误解别人的锁。</summary>
+        private void ReleaseLock()
+        {
+            if (!_holdsLock) return;
+            _holdsLock = false;
+            InputLock.Unlock();
         }
 
         // ============ 外部入口 ============
@@ -171,6 +274,7 @@ namespace MRS.Core.World
         {
             IsTransitioning = true;
             InputLock.Lock();
+            _holdsLock = true;
 
             // 反射式解耦：存档系统自身启动时注册到 WorldStateDirector.SaveRequest，
             // 避免 Core 程序集反向依赖具体的存档实现（同 LayerTransitionDirector 的做法）。
@@ -214,9 +318,13 @@ namespace MRS.Core.World
 
         private void ArriveFade()
         {
-            IsTransitioning = true; // 进场白幕期间保持锁定
+            // 旧实例的 OnDisable 在切场景那一刻已经把锁解掉了（谁锁的谁解）。
+            // 白幕还没散时必须重新锁上，否则玩家能在全白画面里先走出一段。
+            IsTransitioning = true;
+            InputLock.Lock();
+            _holdsLock = true;
 
-            if (s_pendingArrival)
+            if (_fadeFromFullWhite)
             {
                 var cam = ResolveCamera();
                 if (cam != null) cam.orthographicSize = s_arrivalSize;
@@ -227,7 +335,7 @@ namespace MRS.Core.World
 
         private IEnumerator FadeIn()
         {
-            float startAlpha = s_pendingArrival ? 1f : 0f;
+            float startAlpha = _fadeFromFullWhite ? 1f : 0f;
             if (_overlay != null)
             {
                 _overlay.alpha = startAlpha;
@@ -247,10 +355,11 @@ namespace MRS.Core.World
                 _overlay.blocksRaycasts = false;
             }
 
-            // 谁锁的谁解：穿越没走完就被禁用（切场景）也绝不留输入锁死。
+            // 谁锁的谁解：即便演出中途被打断，也绝不留输入锁死。
             s_pendingArrival = false;
+            _fadeFromFullWhite = false;
             IsTransitioning = false;
-            InputLock.Unlock();
+            ReleaseLock();
 
             CurrentDepth = s_arrivalDepth;
             OnDepthChanged?.Invoke(CurrentDepth);

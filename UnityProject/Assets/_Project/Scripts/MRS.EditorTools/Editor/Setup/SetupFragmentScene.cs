@@ -8,6 +8,7 @@ using MRS.Core.Dialogue;
 using MRS.Core.Save;
 using MRS.Core.UI;
 using MRS.Core.World;
+using MRS.Core.Chapter;
 using DialogueGraphAsset = MRS.Core.Dialogue.DialogueGraph;
 
 namespace MRS.EditorTools.Setup
@@ -73,6 +74,11 @@ namespace MRS.EditorTools.Setup
             BuildFragmentTerrain(soft, worldRoot);
             BuildFragmentExit(soft);
 
+            // 第四区共鸣对决台：走近按 E 触发共鸣对决（维度取自玩家存档）
+            BuildFragmentBoss(soft);
+            // 共鸣对决 UI：碎片场景里必须存在，Chapter1Director 才能监听胜利并自动开门
+            BuildResonanceUi(panelSettings);
+
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI + 【P3】手账 UI：保证碎片世界里这些系统也在
@@ -96,12 +102,15 @@ namespace MRS.EditorTools.Setup
                 "· 在映界走到「碎片入口」旁按 E：镜头推近 + 过曝白幕 → 加载本场景\n" +
                 "· 本场景镜头为贴脸特写（orthographicSize 3.2）\n" +
                 "· 走过四区（认识世界 / 环境解谜 / 真相回放 / 共鸣对决）\n" +
-                "· 走到最右侧「回到映界」旁按 E：镜头拉远 + 白幕 → 回到映界\n\n" +
+                "· 走到第四区「共鸣对决台」旁按 E：拉起共鸣对决（维度取玩家存档）\n" +
+                "· 战斗胜利后，最右侧「回到映界」之门才解锁；未胜则门一直锁着\n" +
+                "· 走到「回到映界」旁按 E：镜头拉远 + 白幕 → 回到映界 → 时间跳跃过场\n\n" +
                 "验证清单：\n" +
                 "1. 进入时画面有约 1.6 秒的推近 + 暖白过曝，不是硬切\n" +
-                "2. 离开时反向拉远，约 1.2 秒\n" +
-                "3. 穿越全程移动被锁，白幕散去后才恢复\n" +
-                "4. 四区地形分散在 x = -5 ~ 11，走动时能依次看到",
+                "2. 一开始「回到映界」门是锁的（无菱形标记），打赢才出现\n" +
+                "3. 战斗胜利后门解锁，离开时反向拉远约 1.2 秒\n" +
+                "4. 回到映界后自动播放「三个月后」时间跳跃过场\n" +
+                "5. 四区地形分散在 x = -5 ~ 11，走动时能依次看到",
                 "开始测试");
         }
 
@@ -195,9 +204,18 @@ namespace MRS.EditorTools.Setup
 
         private static FragmentSystems BuildSystems(CanvasGroup overexposure)
         {
+            // 【常驻单例必须独占 GameObject —— 不可违反】
+            // DontDestroyOnLoad 的作用域是整个 GameObject，会把同一容器上的兄弟组件
+            // 一起拖进常驻场景。所以 SaveSystem 与 WorldStateDirector 各占一个物体，
+            // 场景级导演（Chapter1Director / WorldStackDirector）单独一个容器。
+            var save = new GameObject("SaveSystem").AddComponent<SaveSystem>();
+            var world = new GameObject("WorldState").AddComponent<WorldStateDirector>();
+
+            // 场景级系统：不常驻，随场景生灭。
             var systemsGo = new GameObject("Systems");
-            var save = systemsGo.AddComponent<SaveSystem>();
-            systemsGo.AddComponent<WorldStateDirector>();
+
+            // 第一章流程导演：碎片世界里它负责"锁住出口 + 监听共鸣胜利开门"。
+            systemsGo.AddComponent<Chapter1Director>();
 
             var stack = systemsGo.AddComponent<WorldStackDirector>();
             var so = new SerializedObject(stack);
@@ -215,7 +233,7 @@ namespace MRS.EditorTools.Setup
             so = new SerializedObject(runner);
             SetupDialogueScene.SetRef(so, "graph", graph);
             SetupDialogueScene.SetRef(so, "saveSystem", save);
-            SetupDialogueScene.SetRef(so, "worldDirector", systemsGo.GetComponent<WorldStateDirector>());
+            SetupDialogueScene.SetRef(so, "worldDirector", world);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return new FragmentSystems(save, runner);
@@ -259,6 +277,31 @@ namespace MRS.EditorTools.Setup
             var go = GrayboxVisual.MakeProp("FragmentExit_回到映界", soft, Accent,
                 new Vector2(0.8f, 1.8f), new Vector3(11f, -0.6f, 0f), 5, null);
             go.AddComponent<FragmentExitInteractable>();
+        }
+
+        /// <summary>
+        /// 第四区共鸣对决台：在 Boss 台放一个交互体，玩家按 E 拉起共鸣对决。
+        /// 维度由 FragmentResonanceTrigger 实时从玩家存档取，无需在此接线。
+        /// </summary>
+        private static void BuildFragmentBoss(Sprite soft)
+        {
+            var go = GrayboxVisual.MakeProp("FragmentBoss_共鸣对决台", soft, BossFloor,
+                new Vector2(1.0f, 1.6f), new Vector3(9f, -0.6f, 0f), 5, null);
+            go.AddComponent<FragmentResonanceTrigger>();
+        }
+
+        /// <summary>
+        /// 共鸣对决 UI（战斗界面）。复用工程既有 PanelSettings，
+        /// 其 Awake 会自行把界面树建进 UIDocument 的 rootVisualElement。
+        /// 不显示时整块隐藏，不影响碎片世界的自由探索。
+        /// </summary>
+        private static void BuildResonanceUi(PanelSettings panelSettings)
+        {
+            var go = new GameObject("ResonanceBattleUI");
+            var doc = go.AddComponent<UIDocument>();
+            if (panelSettings != null && !SetupDialogueScene.AssignPanelSettings(doc, panelSettings))
+                Debug.LogWarning("[Setup] ResonanceUI 的 PanelSettings 首次挂载未生效，保存前由最终门禁重试。");
+            go.AddComponent<ResonanceUI>();
         }
 
         private static void BuildDialogueUi(
