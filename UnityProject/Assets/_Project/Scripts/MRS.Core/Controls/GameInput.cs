@@ -104,6 +104,13 @@ namespace MRS.Core.Controls
         /// <summary>把内容文本里的按键名替换成当前方案的按键名（键鼠原样 / 手柄 E→A / 触屏 按E→轻触）。</summary>
         public static string LocalizeKeyHint(string text) => InputPromptManager.Localize(text, Current);
 
+        /// <summary>
+        /// 统一的交互提示文案（默认"按 E 交谈"）。经 <see cref="MRS.Core.L"/> 收口，
+        /// 未来接多语言时只改 L 一处、全局生效。所有交互体的默认提示都应引用它，
+        /// 不要再硬编码"按 E 交谈"这类字符串。
+        /// </summary>
+        public static string InteractHint => L.Get("hint_interact", "按 E 交谈");
+
         // ============ 域重载复位 ============
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -50,8 +50,8 @@ namespace MRS.Core.World
         [SerializeField] private Color markerColor = new Color(1f, 0.92f, 0.63f, 1f);
         [SerializeField] private float markerHeight = 1.4f;
 
-        [Tooltip("靠近时头顶气泡显示的按键提示。留空则该物体不显示气泡（例如纯装饰）。")]
-        [SerializeField] private string hintText = "按 E 交谈";
+        [Tooltip("靠近时头顶气泡显示的按键提示。留空则该物体不显示气泡（例如纯装饰）。默认值经 GameInput.InteractHint 收口，未来接多语言时全局生效，不要再手写\"按 E 交谈\"。")]
+        [SerializeField] private string hintText = GameInput.InteractHint;
 
         /// <summary>按键提示文字。由 InteractPromptUI 读取。</summary>
         public string HintText => hintText;
