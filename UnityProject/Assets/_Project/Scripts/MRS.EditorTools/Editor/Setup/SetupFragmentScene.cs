@@ -224,7 +224,11 @@ namespace MRS.EditorTools.Setup
             var systemsGo = new GameObject("Systems");
 
             // 第一章流程导演：碎片世界里它负责"锁住出口 + 监听共鸣胜利开门"。
-            systemsGo.AddComponent<Chapter1Director>();
+            // 同一份配置资产：流程由数据决定，两个场景共用一条流程线。
+            var chapter = systemsGo.AddComponent<Chapter1Director>();
+            var chapterSo = new SerializedObject(chapter);
+            SetupDialogueScene.SetRef(chapterSo, "sequence", SetupChapterSequence.Build());
+            chapterSo.ApplyModifiedPropertiesWithoutUndo();
 
             var stack = systemsGo.AddComponent<WorldStackDirector>();
             var so = new SerializedObject(stack);

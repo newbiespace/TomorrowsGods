@@ -1,0 +1,255 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using MRS.Core.Chapter;
+using MRS.Core.World;
+
+// 【命名空间必须是 MRS.EditorTools.Setup，不能写成 MRS.EditorTools.Editor.Setup】
+// 后者会凭空造出一个叫 MRS.EditorTools.Editor 的子命名空间，
+// 于是整个 MRS.EditorTools 命名空间里的 "Editor" 这个名字全部被它遮蔽 ——
+// 任何 `: Editor` 的自定义检查器都会报 CS0118 "'Editor' is a namespace but is used like a type"。
+// 这个坑在本工程踩过两次，改动命名空间前务必确认没有制造新的遮蔽层。
+namespace MRS.EditorTools.Setup
+{
+    /// <summary>
+    /// 第一章流程配置资产的生成与装配。
+    ///
+    /// 【这次交付的是"数据结构 + 被第 1 章填满的实例"，不是通用抽象】
+    /// 抽象应当从两个以上具体案例中提炼。目前只有第 1 章一个样本，所以本文件的价值是
+    /// **实证这套结构能完整表达 ch1 的每一步**。第 2 章进来时若不够用，
+    /// 扩展是加字段的增量，不会推翻这里配好的内容。
+    /// </summary>
+    internal static class SetupChapterSequence
+    {
+        private const string MenuRoot = "MRS/工具/";
+        private const string Dir = "Assets/_Project/Data/Resources/Chapter";
+
+        /// <summary>放在 Resources 下：Inspector 引用万一丢失，运行时能自愈。</summary>
+        public const string AssetPath = Dir + "/ch1.asset";
+
+        [MenuItem(MenuRoot + "生成第 1 章流程配置资产", priority = 1050)]
+        public static void CreateMenu()
+        {
+            var asset = Build();
+            if (asset == null) return;
+
+            var issues = asset.Validate();
+            if (issues.Count > 0)
+            {
+                Debug.LogError("[Setup] 第 1 章流程配置自检未通过：\n· " + string.Join("\n· ", issues));
+                EditorUtility.DisplayDialog(
+                    "流程配置自检未通过",
+                    "配置已生成，但存在以下问题：\n\n· " + string.Join("\n· ", issues),
+                    "知道了");
+                return;
+            }
+
+            EditorUtility.FocusProjectWindow();
+            Selection.activeObject = asset;
+
+            Debug.Log(
+                $"[Setup] 第 1 章流程配置：{AssetPath}\n" +
+                "六个阶段：\n" +
+                "  surface_chat     现实对话 → 映界\n" +
+                "  reflectia        映界寻入口 → 进入碎片世界\n" +
+                "  fragment         碎片内对决 → 胜利开门\n" +
+                "  fragment_cleared 回到现实 → 时间跳跃\n" +
+                "  ending           传送猪圈 → 收尾对话\n" +
+                "  finale           通关 Toast → 存档 → 感谢屏\n\n" +
+                "改流程不用改代码：直接编辑这份资产即可。");
+
+            EditorUtility.DisplayDialog(
+                "第 1 章流程配置已生成",
+                "路径：Assets/_Project/Data/Resources/Chapter/ch1.asset\n\n" +
+                "流程线（六个阶段）：\n" +
+                "1. 去后山看看小满　→ 对话结束\n" +
+                "2. 寻找碎片入口　　→ 进入碎片世界\n" +
+                "3. 面对执念　　　　→ 共鸣对决胜利（失败不推进，可重来）\n" +
+                "4. 时间跳跃　　　　→「第二天清晨」\n" +
+                "5. 猪圈收尾　　　　→ 播「明天见」\n" +
+                "6. 通关　　　　　　→ Toast + 存档 + 感谢屏\n\n" +
+                "今后调整主线只需改这份资产，Chapter1Director 不用动。",
+                "知道了");
+        }
+
+        /// <summary>确保资产存在并填好第一章流程。幂等：已存在则覆盖内容（保留引用）。</summary>
+        internal static ChapterSequenceConfig Build()
+        {
+            EnsureFolder();
+
+            var asset = AssetDatabase.LoadAssetAtPath<ChapterSequenceConfig>(AssetPath);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<ChapterSequenceConfig>();
+                AssetDatabase.CreateAsset(asset, AssetPath);
+            }
+
+            FillChapter1(asset);
+
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        private static void EnsureFolder()
+        {
+            if (AssetDatabase.IsValidFolder(Dir)) return;
+
+            // 逐级创建，避免 Resources 目录本身也不存在时 AssetDatabase.CreateFolder 失败
+            var current = "Assets";
+            foreach (var part in Dir.Split('/'))
+            {
+                if (part == "Assets") continue;
+                var next = current + "/" + part;
+                if (!AssetDatabase.IsValidFolder(next))
+                    AssetDatabase.CreateFolder(current, part);
+                current = next;
+            }
+        }
+
+        // ============================================================
+        //  第 1 章流程线（与 Chapter1Director 的原硬编码行为逐条等价）
+        // ============================================================
+
+        private static void FillChapter1(ChapterSequenceConfig c)
+        {
+            c.chapterId = "ch1";
+            c.displayName = "第 1 章 · 小猪的新房";
+
+            c.timeJumpTotal = 4.0f;
+            c.timeJumpFadeRatio = 0.35f;
+            c.timeJumpTitle = "第二天清晨";
+            c.timeJumpAmbient = null;
+
+            c.showEndScreen = true;
+            c.endScreenDelay = 2.6f;
+
+            c.steps = new List<ChapterStepConfig>
+            {
+                // ---- 1. 现实便利店：和小满说话，说完了世界才沉下去 ----
+                new ChapterStepConfig
+                {
+                    stepId = "surface_chat",
+                    scene = ChapterSceneFilter.LayerWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        setObjective = true,
+                        objectiveText = "去后山看看小满",
+                        // 先锁住碎片入口：没聊过就跳进碎片世界，玩家会不知道自己在干什么
+                        setFragmentEntry = true,
+                        fragmentEntryEnabled = false,
+                    },
+                    // 完成瞬间才提示"睡着了"——放在 onEnter 会导致每次重载场景都弹一次
+                    onComplete = new ChapterStepActions
+                    {
+                        showToast = true,
+                        toastText = "你伏在柜台上睡着了，世界沉入映界……",
+                        toastDuration = 2.2f,
+                    },
+                    trigger = ChapterTriggerKind.DialogueEnded,
+                    nextStepId = "reflectia",
+                },
+
+                // ---- 2. 映界：入口放行，走到入口按 E 缩小穿越 ----
+                new ChapterStepConfig
+                {
+                    stepId = "reflectia",
+                    scene = ChapterSceneFilter.LayerWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        setObjective = true,
+                        objectiveText = "寻找碎片入口",
+                        setFragmentEntry = true,
+                        fragmentEntryEnabled = true,
+                        // 带过渡演出地切层（layerImmediate = false）
+                        setLayer = true,
+                        layerValue = (int)WorldLayer.Reflectia,
+                        layerImmediate = false,
+                    },
+                    // 本阶段没有"在这里完成"的条件：它的完成条件是玩家进了碎片世界。
+                    // 这就是 EnteredScene 的用途——跨场景交接。
+                    trigger = ChapterTriggerKind.EnteredScene,
+                    triggerScene = ChapterSceneFilter.FragmentWorld,
+                    nextStepId = "fragment",
+                },
+
+                // ---- 3. 碎片世界：打赢执念才开门 ----
+                new ChapterStepConfig
+                {
+                    stepId = "fragment",
+                    scene = ChapterSceneFilter.FragmentWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        setObjective = true,
+                        objectiveText = "面对执念",
+                        setFragmentExit = true,
+                        fragmentExitEnabled = false,
+                    },
+                    onComplete = new ChapterStepActions
+                    {
+                        setFragmentExit = true,
+                        fragmentExitEnabled = true,
+                        showToast = true,
+                        toastText = "心结消解，归途之门在身后开启。",
+                        toastDuration = 2.2f,
+                    },
+                    // 失败（梦境崩塌）不推进：玩家原地重来，无惩罚
+                    trigger = ChapterTriggerKind.ResonanceWon,
+                    nextStepId = "fragment_cleared",
+                },
+
+                // ---- 4. 回到现实：立刻复位层 + 播时间跳跃 ----
+                // 注意 scene 必须是 LayerWorld：这些动作在碎片世界内部执行会掀翻表现层。
+                new ChapterStepConfig
+                {
+                    stepId = "fragment_cleared",
+                    scene = ChapterSceneFilter.LayerWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        // WorldStateDirector 常驻，仍停在映界；这里即时复位，不演过渡
+                        setLayer = true,
+                        layerValue = (int)WorldLayer.Surface,
+                        layerImmediate = true,
+                        playTimeJump = true,
+                    },
+                    trigger = ChapterTriggerKind.None, // 过场放完就走
+                    nextStepId = "ending",
+                },
+
+                // ---- 5. 猪圈的清晨 ----
+                new ChapterStepConfig
+                {
+                    stepId = "ending",
+                    scene = ChapterSceneFilter.LayerWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        teleportToAnchor = true,
+                        anchorId = "pigsty",
+                        startDialogue = true,
+                        dialogueNodeId = "f01",
+                    },
+                    trigger = ChapterTriggerKind.None, // 由对话结束回调推进
+                    nextStepId = "finale",
+                },
+
+                // ---- 6. 通关：Toast 是这一章的句号，读完再落感谢屏 ----
+                new ChapterStepConfig
+                {
+                    stepId = "finale",
+                    scene = ChapterSceneFilter.LayerWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        showToast = true,
+                        toastText = "第 1 章《小猪的新房》· 完",
+                        toastDuration = 3f,
+                        clearObjective = true,
+                        autoSave = true,
+                        showEndScreen = true,
+                    },
+                    trigger = ChapterTriggerKind.None,
+                    nextStepId = "", // 终态
+                },
+            };
+        }
+    }
+}

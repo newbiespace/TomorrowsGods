@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,89 +10,69 @@ using MRS.Core.World;
 namespace MRS.Core.Chapter
 {
     /// <summary>
-    /// 第一章流程导演：把分散的原子能力串成一条"从开始到通关"的真实流程线。
+    /// 章节流程导演：读取 <see cref="ChapterSequenceConfig"/> 把原子能力串成一条完整流程线。
     ///
-    /// 【流程线】
-    ///   现实便利店对话 →（对话结束事件）→ 切到映界 → 走到碎片入口 →（缩小穿越）→
-    ///   碎片世界内触发共鸣对决 →（OnResonated 胜利）→ 解开退出之门 → 退出碎片世界 →
-    ///   回到现实 →（时间跳跃过场）→「三个月后」。
+    /// 【它其实是通用引擎，类名为什么还叫 Chapter1】
+    /// 本类不再包含任何第一章特有的逻辑——流程完全由配置资产决定。之所以保留旧类名，
+    /// 是因为两个场景资产里已经序列化了对它的引用；改名会让所有场景丢失该组件，
+    /// 而收益只是"名字更好听"。将来真要复用给第 2 章，重命名是一次性安全操作。
     ///
     /// 【跨场景状态怎么保持】
-    /// 本类每个场景各有一个实例（不 DontDestroyOnLoad），因为场景切换会销毁旧实例。
-    /// 真正的"章节进度"用静态字段 <see cref="s_step"/> 跨场景保留——
-    /// 与 WorldStackDirector 用静态 s_pendingArrival 做跨场景交接是同一套思路：
+    /// 每场景一个实例（不 DontDestroyOnLoad），进度用静态字段 <see cref="s_stepId"/> 保留。
     /// 静态字段在一次游玩会话的多次 LoadScene 之间不会被清掉（只有 Domain Reload 才清，
     /// 那由 SubsystemRegistration 重置），且天然满足"关闭 Domain Reload"的工程设定。
     ///
-    /// 【为什么只做"编排"，不放具体演出】
-    /// 每个原子能力（对话 / 切层 / 缩小穿越 / 共鸣 / 时间跳跃）各自负责自己的演出与状态机；
-    /// 本类只负责"在正确的时刻调用正确的能力"，并监听它们的事件推进章节进度。
+    /// 【推进的唯一闸门】
+    /// 一个阶段只允许完成一次（<see cref="_advanced"/>）。异步动作回调、事件触发、
+    /// 同步直推这三条路径都可能指向同一次推进，没有闸门就会出现"跳两步"。
     /// </summary>
     public class Chapter1Director : MonoBehaviour
     {
-        /// <summary>第一章流程步骤。静态保留以跨场景传递。</summary>
-        public enum Step
-        {
-            /// <summary>现实便利店：需与小满对话。</summary>
-            SurfaceChat = 0,
+        /// <summary>Inspector 引用丢失时的自愈路径。流程不能因为一次引用丢失就停摆。</summary>
+        private const string FallbackResourcePath = "Chapter/ch1";
 
-            /// <summary>已切到映界，可走向碎片入口。</summary>
-            Reflectia = 1,
+        /// <summary>单次推进链条上限。配置成环时保底，而不是把主线程卡死。</summary>
+        private const int MaxChainDepth = 16;
 
-            /// <summary>碎片世界内共鸣对决已胜，回到映界后触发时间跳跃。</summary>
-            FragmentCleared = 2,
-
-            /// <summary>时间跳跃已播放（终态，防重复触发）。</summary>
-            Returned = 3,
-        }
-
-        [Header("时间跳跃过场")]
-        [Tooltip("过场总时长（秒）：淡入 + 停留（含环境音）+ 淡出。")]
-        [SerializeField, Min(0.5f)] private float timeJumpTotal = 4.0f;
-
-        [Tooltip("淡入 / 淡出各占总时长的比例（0~0.45）。")]
-        [SerializeField, Range(0f, 0.45f)] private float fadeRatio = 0.35f;
-
-        [Tooltip("可选的过场环境音。留空则只做视觉过场。")]
-        [SerializeField] private AudioClip timeJumpAmbient;
-
-        [Tooltip("过场中间显示的大字。")]
-        [SerializeField] private string timeJumpTitle = "第二天清晨";
-
-        [Header("章节目标")]
-        [Tooltip("各阶段左上角追踪条显示的目标文字。留空则该阶段不显示。")]
-        [SerializeField] private string objectiveSurface = "去后山看看小满";
-        [SerializeField] private string objectiveReflectia = "寻找碎片入口";
-        [SerializeField] private string objectiveFragment = "面对执念";
-
-        [Header("收尾（时间跳跃之后）")]
-        [Tooltip("过场结束后玩家被送到的场景锚点 id（猪圈）。")]
-        [SerializeField] private string pigstyAnchorId = "pigsty";
-
-        [Tooltip("收尾剧情的起始节点。CSV 里 f01 起是「第二天清晨 → 明天见」。")]
-        [SerializeField] private string endingStartNodeId = "f01";
-
-        [Header("Demo 收屏（P6）")]
-        [Tooltip("通关 Toast 之后，隔多久弹出「感谢试玩」屏。太短会盖住 Toast，太长玩家已经关窗。")]
-        [SerializeField, Min(0f)] private float endScreenDelay = 2.6f;
-
-        [Tooltip("关掉后不再自动弹感谢屏（正式发行版可关）。")]
-        [SerializeField] private bool showEndScreen = true;
+        [Tooltip("章节流程配置。留空时会尝试从 Resources/Chapter/ch1 加载。")]
+        [SerializeField] private ChapterSequenceConfig sequence;
 
         // —— 跨场景进度（静态保留）——
-        private static Step s_step = Step.SurfaceChat;
+        private static string s_stepId;
 
-        // —— 本场景订阅的对象（用于退订，避免跨场景泄漏）——
+        // —— 本场景实例状态 ——
+        private ChapterSequenceConfig _sequence;
+        private ChapterStepConfig _step;
+        private bool _advanced;
         private DialogueRunner _runner;
         private ResonanceUI _resonanceUI;
 
         /// <summary>当前生效的导演实例。用于顶掉被常驻容器捎带过来的陈旧副本。</summary>
         private static Chapter1Director s_instance;
 
+        private ChapterSequenceConfig Sequence
+        {
+            get
+            {
+                if (_sequence != null) return _sequence;
+
+                _sequence = sequence;
+                if (_sequence == null)
+                {
+                    _sequence = Resources.Load<ChapterSequenceConfig>(FallbackResourcePath);
+                    if (_sequence != null)
+                        Debug.LogWarning(
+                            $"[Chapter] Inspector 上的流程配置引用丢失，已从 Resources/{FallbackResourcePath} 恢复。" +
+                            "请重跑场景 Setup 菜单把它重新挂上。");
+                }
+                return _sequence;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            s_step = Step.SurfaceChat;
+            s_stepId = null;
             s_instance = null;
         }
 
@@ -104,12 +85,27 @@ namespace MRS.Core.Chapter
         /// </summary>
         public static void ResetProgress()
         {
-            s_step = Step.SurfaceChat;
+            s_stepId = null;
             QuestTrackerUI.Clear();
         }
 
+        /// <summary>
+        /// 供配置了 <c>trigger = Manual</c> 的阶段由外部推进（交互体、拾取物、自定义逻辑）。
+        /// 找不到当前实例时静默无效。
+        /// </summary>
+        public static void AdvanceManual() => s_instance?.Advance(0);
+
         private void Start()
         {
+            if (Sequence == null)
+            {
+                Debug.LogError(
+                    "[Chapter] 没有章节流程配置，流程导演已停用（场景仍可自由探索，但主线不会推进）。" +
+                    "请跑「MRS/工具/生成第 1 章流程配置资产」并把资产挂到本组件的 Sequence 字段。", this);
+                enabled = false;
+                return;
+            }
+
             // 与 WorldStackDirector 同因：DontDestroyOnLoad 的容器会把上一场景的副本
             // 捎带到本场景。副本对本场景一无所知却还挂着旧场景的事件订阅，
             // 因此本场景的实例接管，陈旧副本退场。
@@ -124,102 +120,260 @@ namespace MRS.Core.Chapter
             }
 
             s_instance = this;
-
-            // 用"场景里是否存在碎片出口"区分双层场景与碎片场景，而不是靠场景名字符串。
-            bool isFragment = FindFirstObjectByType<FragmentExitInteractable>() != null;
-            if (isFragment) ConfigureFragmentScene();
-            else ConfigureLayerScene();
+            ApplyCurrentStep(0);
         }
 
         private void OnDestroy()
         {
-            if (_runner != null) _runner.OnDialogueEnded -= OnDialogueEnded;
-            if (_resonanceUI != null) _resonanceUI.OnResolved -= OnResonanceResolved;
+            Unsubscribe();
+            if (s_instance == this) s_instance = null;
         }
 
-        // ============ 双层场景（现实 / 映界）编排 ============
+        // ============ 流程推进 ============
 
-        private void ConfigureLayerScene()
+        private void ApplyCurrentStep(int depth)
         {
-            if (s_step == Step.SurfaceChat)
+            var seq = Sequence;
+            if (seq == null) return;
+
+            _step = string.IsNullOrEmpty(s_stepId) ? seq.FirstStep : seq.FindStep(s_stepId);
+            if (_step == null)
             {
-                // 现实便利店：先锁住碎片入口，等对话结束再放行。
-                SetFragmentEntryEnabled(false);
-                QuestTrackerUI.SetObjective(objectiveSurface);
-                _runner = FindFirstObjectByType<DialogueRunner>();
-                if (_runner != null) _runner.OnDialogueEnded += OnDialogueEnded;
+                Debug.LogError(
+                    $"[Chapter] 配置 \"{seq.chapterId}\" 里找不到阶段 \"{s_stepId}\"，流程停在原地。", this);
+                return;
             }
-            else if (s_step == Step.Reflectia)
+
+            s_stepId = _step.stepId;
+            _advanced = false;
+
+            // 跨场景交接：本阶段的动作不在这个场景执行，但"到达这里"就是它的完成条件。
+            // 例如「映界寻找碎片入口」的完成条件是「玩家进入了碎片世界」。
+            if (_step.trigger == ChapterTriggerKind.EnteredScene && SceneMatches(_step.triggerScene))
             {
-                // 已切到映界：碎片入口放行，自由走向入口。
-                SetFragmentEntryEnabled(true);
-                QuestTrackerUI.SetObjective(objectiveReflectia);
+                Advance(depth + 1);
+                return;
             }
-            else if (s_step == Step.FragmentCleared)
+
+            if (!SceneMatches(_step.scene)) return; // 不在本场景执行：等回到正确的场景
+
+            bool hasAsync = RunActions(_step.onEnter);
+            SubscribeTrigger();
+
+            // 没有任何等待理由就立刻推进：纯过渡阶段不必停在原地。
+            if (_step.trigger == ChapterTriggerKind.None && !hasAsync) Advance(depth + 1);
+        }
+
+        private void Advance(int depth)
+        {
+            if (_advanced) return; // 一次性闸门：三条推进路径只允许命中一次
+            _advanced = true;
+
+            if (depth > MaxChainDepth)
             {
-                // 从碎片世界回来：先回到现实层（WorldStateDirector 是 DontDestroyOnLoad，
-                // 仍停在映界，这里即时复位，不演过渡），再只播一次时间跳跃。
-                s_step = Step.Returned;
-                WorldStateDirector.Instance?.ApplyLayerImmediate(WorldLayer.Surface);
-                StartCoroutine(PlayTimeJump());
+                Debug.LogError(
+                    $"[Chapter] 单次推进链条超过 {MaxChainDepth} 层，疑似配置成环（nextStepId 指回了自己），已中止。", this);
+                return;
             }
-            else // Returned：终态，确保可自由探索。
+
+            Unsubscribe();
+            RunActions(_step.onComplete);
+
+            if (_step == null || string.IsNullOrWhiteSpace(_step.nextStepId)) return; // 终态
+            s_stepId = _step.nextStepId;
+            ApplyCurrentStep(depth + 1);
+        }
+
+        // ============ 动作执行 ============
+
+        /// <summary>执行一组动作。返回是否启动了异步动作（异步动作未完成时不能推进）。</summary>
+        private bool RunActions(ChapterStepActions a)
+        {
+            if (a == null) return false;
+            bool async = false;
+
+            if (a.setObjective)
             {
-                SetFragmentEntryEnabled(true);
-                QuestTrackerUI.Clear();
+                if (string.IsNullOrEmpty(a.objectiveText)) QuestTrackerUI.Clear();
+                else QuestTrackerUI.SetObjective(a.objectiveText);
             }
+
+            if (a.clearObjective) QuestTrackerUI.Clear();
+
+            if (a.setFragmentEntry) SetEnabled<FragmentEntryInteractable>(a.fragmentEntryEnabled);
+            if (a.setFragmentExit) SetEnabled<FragmentExitInteractable>(a.fragmentExitEnabled);
+
+            if (a.setLayer) ApplyLayer((WorldLayer)a.layerValue, a.layerImmediate);
+
+            if (a.teleportToAnchor) TeleportToAnchor(a.anchorId);
+
+            if (a.showToast && !string.IsNullOrEmpty(a.toastText))
+                ToastUI.Show(a.toastText, a.toastDuration);
+
+            if (a.autoSave) MarkChapterCleared();
+
+            if (a.startDialogue && !string.IsNullOrEmpty(a.dialogueNodeId))
+            {
+                StartDialogue(a.dialogueNodeId);
+                async = true;
+            }
+
+            if (a.playTimeJump)
+            {
+                StartCoroutine(PlayTimeJumpThen(() => Advance(0)));
+                async = true;
+            }
+
+            if (a.showEndScreen && Sequence.showEndScreen)
+            {
+                StartCoroutine(ShowEndScreenThen(() => Advance(0)));
+                async = true;
+            }
+
+            return async;
         }
 
-        /// <summary>对话结束事件：现实便利店对话收尾 → 切到映界，并打开碎片入口。</summary>
-        private void OnDialogueEnded()
+        private static void SetEnabled<T>(bool enabled) where T : MonoBehaviour
         {
-            if (s_step != Step.SurfaceChat) return; // 只对第一章主线对话生效一次
-            WorldStateDirector.Instance?.EnterReflectia();
-            s_step = Step.Reflectia;
-            SetFragmentEntryEnabled(true);
-            ToastUI.Show("你伏在柜台上睡着了，世界沉入映界……", 2.2f);
+            var target = FindAny<T>();
+            if (target != null && target.enabled != enabled) target.enabled = enabled;
         }
-
-        private void SetFragmentEntryEnabled(bool enabled)
-        {
-            var entry = FindFirstObjectByType<FragmentEntryInteractable>();
-            if (entry != null && entry.enabled != enabled) entry.enabled = enabled;
-        }
-
-        // ============ 碎片世界编排 ============
-
-        private void ConfigureFragmentScene()
-        {
-            // 进入碎片世界：先锁住退出之门，打赢共鸣对决才开。
-            var exit = FindFirstObjectByType<FragmentExitInteractable>();
-            if (exit != null) exit.enabled = false;
-
-            QuestTrackerUI.SetObjective(objectiveFragment);
-
-            _resonanceUI = FindFirstObjectByType<ResonanceUI>();
-            if (_resonanceUI != null) _resonanceUI.OnResolved += OnResonanceResolved;
-            else
-                Debug.LogWarning(
-                    "[Chapter1] 碎片世界里没有 ResonanceUI，共鸣对决胜利后无法自动开门。" +
-                    "请确认碎片场景已挂 ResonanceUI。");
-        }
-
-        /// <summary>共鸣对决结束事件：胜利 → 解开退出之门并推进章节。</summary>
-        private void OnResonanceResolved(bool resonated)
-        {
-            if (!resonated) return; // 梦境崩塌（失败）不解锁，玩家可重来
-            s_step = Step.FragmentCleared;
-            var exit = FindFirstObjectByType<FragmentExitInteractable>();
-            if (exit != null) exit.enabled = true;
-            ToastUI.Show("心结消解，归途之门在身后开启。", 2.2f);
-        }
-
-        // ============ 时间跳跃过场 ============
 
         /// <summary>
-        /// 全屏淡入淡出过场：屏幕渐黑 → 显示大字「三个月后」→ 渐亮，期间锁输入、播放可选环境音。
+        /// 找任意一个 T，<b>包含未激活的物体与被禁用的组件</b>。
+        ///
+        /// 【为什么不能用 FindFirstObjectByType 的默认参数】
+        /// 退出之门被锁住的方式是 <c>enabled = false</c>。若检索把它排除掉，
+        /// 解锁时就再也找不到它 —— 门永远打不开，玩家直接卡死在碎片世界里。
+        /// 场景类型判定同理：锁门的那一刻若判定不到"这是碎片世界"，整个流程线就断了。
+        /// 这里多花一次宽检索，买的是"绝不会因为一个组件被禁用而整章报废"。
         /// </summary>
-        private IEnumerator PlayTimeJump()
+        private static T FindAny<T>() where T : MonoBehaviour
+        {
+            var found = FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            return found != null && found.Length > 0 ? found[0] : null;
+        }
+
+        private static void ApplyLayer(WorldLayer target, bool immediate)
+        {
+            var world = WorldStateDirector.Instance;
+            if (world == null) return;
+
+            // 幂等：已在目标层就不再切。onEnter 在跨场景接管时会重复执行，
+            // 没有这道判断，玩家读档或重载场景就会白看一次切层演出。
+            if (world.CurrentLayer == target) return;
+
+            if (immediate) world.ApplyLayerImmediate(target);
+            else if (target == WorldLayer.Reflectia) world.EnterReflectia();
+            else world.EnterSurface();
+        }
+
+        /// <summary>
+        /// 把玩家送到锚点。
+        ///
+        /// 【为什么用锚点而不是写死坐标】
+        /// 猪圈的位置属于场景，不属于剧情。写成常量后，美术一挪猪圈，
+        /// 过场结束就会把人传到空气里 —— 而且这种 bug 只在整章通关那一刻才暴露。
+        /// </summary>
+        private static void TeleportToAnchor(string anchorId)
+        {
+            if (string.IsNullOrEmpty(anchorId)) return;
+
+            var position = SceneAnchor.FindPosition(anchorId);
+            if (position == null)
+            {
+                Debug.LogWarning(
+                    $"[Chapter] 场景里找不到锚点 \"{anchorId}\"，玩家留在原地。" +
+                    "请确认跑过最新版的「创建双层灰盒场景」。");
+                return;
+            }
+
+            var player = PlayerController.Instance;
+            if (player == null)
+            {
+                Debug.LogWarning("[Chapter] 场景里没有玩家控制器，无法传送。");
+                return;
+            }
+
+            player.Teleport(position.Value);
+        }
+
+        private void StartDialogue(string nodeId)
+        {
+            var runner = FindFirstObjectByType<DialogueRunner>();
+            if (runner == null)
+            {
+                // 找不到对话系统时选择"推进"而不是"卡住"：少播一段剧情，
+                // 玩家还能继续玩；流程死锁则是整章报废。
+                Debug.LogWarning($"[Chapter] 找不到 DialogueRunner，节点 \"{nodeId}\" 无法播放，直接推进。");
+                Advance(0);
+                return;
+            }
+
+            _runner = runner;
+            runner.StartDialogue(nodeId, () => Advance(0));
+        }
+
+        private void MarkChapterCleared()
+        {
+            var save = SaveSystem.Instance;
+            if (save?.Current == null) return;
+            save.Current.chapterId = Sequence.chapterId;
+            save.AutoSave();
+        }
+
+        // ============ 触发器 ============
+
+        private void SubscribeTrigger()
+        {
+            switch (_step.trigger)
+            {
+                case ChapterTriggerKind.DialogueEnded:
+                    _runner = FindFirstObjectByType<DialogueRunner>();
+                    if (_runner != null) _runner.OnDialogueEnded += OnDialogueEnded;
+                    break;
+
+                case ChapterTriggerKind.ResonanceWon:
+                    _resonanceUI = FindFirstObjectByType<ResonanceUI>();
+                    if (_resonanceUI != null) _resonanceUI.OnResolved += OnResonanceResolved;
+                    else
+                        Debug.LogWarning(
+                            "[Chapter] 本场景没有 ResonanceUI，共鸣胜利无法自动推进流程。" +
+                            "请确认碎片场景已挂 ResonanceUI。");
+                    break;
+            }
+        }
+
+        private void Unsubscribe()
+        {
+            if (_runner != null) { _runner.OnDialogueEnded -= OnDialogueEnded; _runner = null; }
+            if (_resonanceUI != null) { _resonanceUI.OnResolved -= OnResonanceResolved; _resonanceUI = null; }
+        }
+
+        private void OnDialogueEnded() => Advance(0);
+
+        /// <summary>共鸣对决结束：只有胜利推进。梦境崩塌（失败）原地重来，这是无惩罚红线的一部分。</summary>
+        private void OnResonanceResolved(bool resonated)
+        {
+            if (resonated) Advance(0);
+        }
+
+        private bool SceneMatches(ChapterSceneFilter filter)
+        {
+            if (filter == ChapterSceneFilter.Any) return true;
+
+            // 用"场景里是否存在碎片出口"区分，而不是场景名字符串——重命名场景不会让配置失效。
+            // 检索必须包含被禁用的组件：门被锁住时正是流程最需要这个判据的时刻。
+            bool isFragment = FindAny<FragmentExitInteractable>() != null;
+            return filter == ChapterSceneFilter.FragmentWorld ? isFragment : !isFragment;
+        }
+
+        // ============ 演出 ============
+
+        /// <summary>
+        /// 全屏淡入淡出过场：屏幕渐暗 → 显示大字 → 渐亮，期间锁输入、播放可选环境音。
+        /// </summary>
+        private IEnumerator PlayTimeJumpThen(Action onDone)
         {
             InputLock.Lock();
 
@@ -230,13 +384,13 @@ namespace MRS.Core.Chapter
             if (overlay == null)
             {
                 InputLock.Unlock();
+                onDone?.Invoke();
                 yield break;
             }
 
-            float fade = timeJumpTotal * fadeRatio;
-            float hold = Mathf.Max(0.1f, timeJumpTotal - fade * 2f);
+            float fade = Sequence.timeJumpTotal * Sequence.timeJumpFadeRatio;
+            float hold = Mathf.Max(0.1f, Sequence.timeJumpTotal - fade * 2f);
 
-            // 淡入
             float t = 0f;
             while (t < fade)
             {
@@ -246,12 +400,10 @@ namespace MRS.Core.Chapter
             }
             overlay.style.opacity = 1f;
 
-            // 停留（含可选环境音）
-            if (timeJumpAmbient != null && Camera.main != null)
-                AudioSource.PlayClipAtPoint(timeJumpAmbient, Camera.main.transform.position);
+            if (Sequence.timeJumpAmbient != null && Camera.main != null)
+                AudioSource.PlayClipAtPoint(Sequence.timeJumpAmbient, Camera.main.transform.position);
             yield return new WaitForSecondsRealtime(hold);
 
-            // 淡出
             t = 0f;
             while (t < fade)
             {
@@ -264,71 +416,7 @@ namespace MRS.Core.Chapter
             overlay.RemoveFromHierarchy();
             InputLock.Unlock();
 
-            // 过场落幕 = 新的一天开始：把玩家送到猪圈，接上"明天见"的收尾剧情。
-            // 顺序不能反：先解锁再开对话，否则对话自己上的锁会和这里的解锁打架。
-            TeleportToPigsty();
-            StartEndingDialogue();
-        }
-
-        /// <summary>
-        /// 把玩家送到猪圈。
-        ///
-        /// 【为什么用锚点而不是写死坐标】
-        /// 猪圈的位置属于场景，不属于剧情。写成常量后，美术一挪猪圈，
-        /// 过场结束就会把人传到空气里 —— 而且这种 bug 只在整章通关那一刻才暴露。
-        /// </summary>
-        private void TeleportToPigsty()
-        {
-            var position = SceneAnchor.FindPosition(pigstyAnchorId);
-            if (position == null)
-            {
-                Debug.LogWarning(
-                    $"[Chapter1] 场景里找不到锚点 \"{pigstyAnchorId}\"，玩家留在原地。" +
-                    "请确认跑过最新版的「创建双层灰盒场景」。");
-                return;
-            }
-
-            var player = PlayerController.Instance;
-            if (player == null)
-            {
-                Debug.LogWarning("[Chapter1] 场景里没有玩家控制器，无法传送到猪圈。");
-                return;
-            }
-
-            player.Teleport(position.Value);
-        }
-
-        /// <summary>播放收尾剧情（第二天猪圈 → 明天见）。</summary>
-        private void StartEndingDialogue()
-        {
-            if (string.IsNullOrEmpty(endingStartNodeId)) return;
-
-            var runner = FindFirstObjectByType<DialogueRunner>();
-            if (runner == null)
-            {
-                Debug.LogWarning("[Chapter1] 找不到 DialogueRunner，收尾剧情无法播放。");
-                return;
-            }
-
-            _runner = runner;
-            runner.StartDialogue(endingStartNodeId, OnEndingDialogueEnded);
-        }
-
-        /// <summary>收尾剧情播完：第一章真正结束，落一次自动存档。</summary>
-        private void OnEndingDialogueEnded()
-        {
-            ToastUI.Show("第 1 章《小猪的新房》· 完", 3f);
-            QuestTrackerUI.Clear();
-
-            // 标记第一章已通关到存档（自动槽），让"最小可交付作品"留下进度痕迹。
-            var save = SaveSystem.Instance;
-            if (save?.Current != null)
-            {
-                save.Current.chapterId = "ch1";
-                save.AutoSave();
-            }
-
-            if (showEndScreen) StartCoroutine(ShowEndScreenAfterToast());
+            onDone?.Invoke();
         }
 
         /// <summary>
@@ -336,12 +424,13 @@ namespace MRS.Core.Chapter
         ///
         /// 【为什么隔开而不是立刻弹】
         /// Toast「第 1 章·完」是这一章的最后一句话，它是情绪的句号。
-        /// 感谢屏盖在它上面，玩家会以为程序出错了；隔 2.6 秒，两句话各自说完。
+        /// 感谢屏盖在它上面，玩家会以为程序出错了。
         /// </summary>
-        private IEnumerator ShowEndScreenAfterToast()
+        private IEnumerator ShowEndScreenThen(Action onDone)
         {
-            yield return new WaitForSecondsRealtime(endScreenDelay);
+            yield return new WaitForSecondsRealtime(Sequence.endScreenDelay);
             DemoEndScreen.Show();
+            onDone?.Invoke();
         }
 
         private VisualElement BuildTimeJumpOverlay()
@@ -349,8 +438,7 @@ namespace MRS.Core.Chapter
             var doc = FindFirstObjectByType<UIDocument>();
             if (doc == null || doc.rootVisualElement == null)
             {
-                Debug.LogWarning(
-                    "[Chapter1] 时间跳跃过场找不到 UIDocument，无法显示文字。");
+                Debug.LogWarning("[Chapter] 时间跳跃过场找不到 UIDocument，无法显示文字。");
                 return null;
             }
 
@@ -366,7 +454,7 @@ namespace MRS.Core.Chapter
             overlay.style.opacity = 0f;
             overlay.pickingMode = PickingMode.Ignore;
 
-            var label = new Label(timeJumpTitle);
+            var label = new Label(Sequence.timeJumpTitle);
             label.style.fontSize = 84f;
             label.style.color = new Color(0.95f, 0.93f, 0.88f, 1f);
             label.style.unityFontStyleAndWeight = FontStyle.Bold;

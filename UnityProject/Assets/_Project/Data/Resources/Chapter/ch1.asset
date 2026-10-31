@@ -1,0 +1,305 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8bc14999fb21041bf5d1c2d0df482a, type: 3}
+  m_Name: ch1
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Chapter.ChapterSequenceConfig
+  chapterId: ch1
+  displayName: "\u7B2C 1 \u7AE0 \xB7 \u5C0F\u732A\u7684\u65B0\u623F"
+  timeJumpTotal: 4
+  timeJumpFadeRatio: 0.35
+  timeJumpTitle: "\u7B2C\u4E8C\u5929\u6E05\u6668"
+  timeJumpAmbient: {fileID: 0}
+  showEndScreen: 1
+  endScreenDelay: 2.6
+  steps:
+  - stepId: surface_chat
+    scene: 1
+    onEnter:
+      setObjective: 1
+      objectiveText: "\u53BB\u540E\u5C71\u770B\u770B\u5C0F\u6EE1"
+      clearObjective: 0
+      setFragmentEntry: 1
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 1
+      toastText: "\u4F60\u4F0F\u5728\u67DC\u53F0\u4E0A\u7761\u7740\u4E86\uFF0C\u4E16\u754C\u6C89\u5165\u6620\u754C\u2026\u2026"
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 1
+    triggerScene: 0
+    nextStepId: reflectia
+  - stepId: reflectia
+    scene: 1
+    onEnter:
+      setObjective: 1
+      objectiveText: "\u5BFB\u627E\u788E\u7247\u5165\u53E3"
+      clearObjective: 0
+      setFragmentEntry: 1
+      fragmentEntryEnabled: 1
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 1
+      layerValue: 1
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 3
+    triggerScene: 2
+    nextStepId: fragment
+  - stepId: fragment
+    scene: 2
+    onEnter:
+      setObjective: 1
+      objectiveText: "\u9762\u5BF9\u6267\u5FF5"
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 1
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 1
+      fragmentExitEnabled: 1
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 1
+      toastText: "\u5FC3\u7ED3\u6D88\u89E3\uFF0C\u5F52\u9014\u4E4B\u95E8\u5728\u8EAB\u540E\u5F00\u542F\u3002"
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 2
+    triggerScene: 0
+    nextStepId: fragment_cleared
+  - stepId: fragment_cleared
+    scene: 1
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 1
+      layerValue: 0
+      layerImmediate: 1
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 1
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: ending
+  - stepId: ending
+    scene: 1
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 1
+      anchorId: pigsty
+      startDialogue: 1
+      dialogueNodeId: f01
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: finale
+  - stepId: finale
+    scene: 1
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 1
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 1
+      toastText: "\u7B2C 1 \u7AE0\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300B\xB7 \u5B8C"
+      toastDuration: 3
+      autoSave: 1
+      showEndScreen: 1
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: 
