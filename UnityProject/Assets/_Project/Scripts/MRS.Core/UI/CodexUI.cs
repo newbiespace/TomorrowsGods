@@ -201,7 +201,7 @@ namespace MRS.Core.UI
 
         private void TrySubscribeRunner()
         {
-            var r = FindObjectOfType<DialogueRunner>();
+            var r = FindFirstObjectByType<DialogueRunner>();
             if (r == null) return;
             r.OnCodexUnlocked += OnCodexUnlocked;
             _runner = r;

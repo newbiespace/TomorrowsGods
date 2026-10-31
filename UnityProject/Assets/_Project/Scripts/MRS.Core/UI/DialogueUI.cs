@@ -235,6 +235,12 @@ namespace MRS.Core.UI
         {
             if (!_built || _current == null) return;
 
+            // 输入锁定时不处理推进输入：层间过渡 / 开发者控制台开启 / 过场期间，玩家不该还能推进对话。
+            // InputLock 是本工程"输入被锁"的单一事实源（PlayerController / DustSystem 都读它），
+            // 对话此前漏了这层，导致控制台（或过渡）期间敲空格会把背后那句对话推走。
+            // 补上后"锁输入"在对话进行中也真正生效。
+            if (InputLock.IsLocked) return;
+
             // 存档菜单允许在对话中打开（allowDuringDialogue）。
             // 菜单开着时对话不该再吃输入：手柄 B 会同时"关菜单 + 推进一句"，
             // 十字键会同时挪菜单光标和选项高亮 —— 一次按压必须只有一个去处。
