@@ -216,6 +216,9 @@ namespace MRS.EditorTools.Setup
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = VisualStyle.CameraBgSurface;
 
+            // 脚本造相机不带 AudioListener，必须显式补（否则整场静音）。
+            go.AddComponent<AudioListener>();
+
             var follow = go.AddComponent<CameraFollow2D>();
             var so = new SerializedObject(follow);
             SetupDialogueScene.SetRef(so, "target", target);

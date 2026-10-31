@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using MRS.Core.World;
 
 namespace MRS.Core.Audio
@@ -134,16 +135,95 @@ namespace MRS.Core.Audio
         private void OnEnable()
         {
             if (autoFollowLayer) WorldStateDirector.OnLayerChanged += OnLayerChanged;
+
+            // 场景切换后相机会换一个：常驻的本管理器和"本场景的耳朵"必须重新对齐。
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void OnDisable()
         {
             WorldStateDirector.OnLayerChanged -= OnLayerChanged;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
         private void Start()
         {
+            // 首场景的 sceneLoaded 早于本组件存在，这里补一次。
+            EnsureListener();
             if (!string.IsNullOrWhiteSpace(bootBgmId)) PlayBGM(bootBgmId);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => EnsureListener();
+
+        /// <summary>
+        /// 保证场景里恰好有一个可用的 AudioListener。
+        ///
+        /// 【为什么这段代码必须存在】
+        /// Unity 的「Create &gt; Camera」菜单建出的相机自带 AudioListener，而
+        /// <c>new GameObject + AddComponent&lt;Camera&gt;()</c> 不会。本项目所有灰盒场景的
+        /// 相机都是 Setup 脚本用后者造的，于是整条音频链路**没有收听的耳朵**。
+        ///
+        /// 症状具有极强的欺骗性：AudioSource 照常播放、不抛任何异常、
+        /// 快照切换的日志全部正常，只是引擎在 Console 里打一句
+        /// "There are no audio listeners in the scene."，而玩家什么都听不见。
+        ///
+        /// 【为什么优先保留主相机上的那个】
+        /// 将来若引入 3D 音效（衰减、声像），衰减中心必须落在玩家视野上，
+        /// 而不是常驻单例所在的场景原点。主相机是唯一正确的位置。
+        /// </summary>
+        private void EnsureListener()
+        {
+            var cam = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+            var listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+
+            AudioListener keep = null;
+
+            // 1) 优先保留主相机身上的
+            if (cam != null)
+            {
+                for (int i = 0; i < listeners.Length; i++)
+                {
+                    var l = listeners[i];
+                    if (l != null && l.isActiveAndEnabled && l.gameObject == cam.gameObject)
+                    {
+                        keep = l;
+                        break;
+                    }
+                }
+            }
+
+            // 2) 其次保留任意一个启用的
+            if (keep == null)
+            {
+                for (int i = 0; i < listeners.Length; i++)
+                {
+                    var l = listeners[i];
+                    if (l != null && l.isActiveAndEnabled) { keep = l; break; }
+                }
+            }
+
+            // 3) 多出来的全部关掉 —— 两个启用的 Listener 会让 Unity 每帧告警，
+            //    且音量会被重复计算（听感上像"莫名其妙变响了"）。
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                var l = listeners[i];
+                if (l == null || l == keep || !l.isActiveAndEnabled) continue;
+                l.enabled = false;
+                Debug.LogWarning(
+                    $"[Audio] 场景里存在多个 AudioListener，已关闭多余的一个（{l.gameObject.name}）。", l);
+            }
+
+            if (keep != null) return;
+
+            // 4) 一个都没有：补一个。挂在主相机上，没有相机就挂到自己身上。
+            var host = cam != null ? cam.gameObject : gameObject;
+            var existing = host.GetComponent<AudioListener>();
+            if (existing != null) existing.enabled = true;
+            else host.AddComponent<AudioListener>();
+
+            Debug.Log(
+                $"[Audio] 场景内没有 AudioListener，已自动挂到 {host.name}。" +
+                "（灰盒相机由脚本创建，不会自带这个组件——重跑场景 Setup 菜单可永久修正。）");
         }
 
         // ============================================================

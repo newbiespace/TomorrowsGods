@@ -77,6 +77,10 @@ namespace MRS.EditorTools.Setup
             cam.orthographic = true;
             camGo.transform.position = new Vector3(0f, 0f, -10f);
 
+            // 脚本造相机不带 AudioListener（「Create > Camera」菜单才带）。
+            // 对话测试场景也要能听，否则音效调参无从验证。
+            camGo.AddComponent<AudioListener>();
+
             // 系统层：SaveSystem 提供五维，WorldStateDirector 决定心尘条是否显示
             // 【常驻单例必须独占 GameObject —— 不可违反】
             // DontDestroyOnLoad 的作用域是整个 GameObject：它常驻时会把同一容器上的
