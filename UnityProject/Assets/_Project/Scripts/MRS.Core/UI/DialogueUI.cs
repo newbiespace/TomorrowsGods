@@ -323,6 +323,10 @@ namespace MRS.Core.UI
             _root.style.flexGrow = 1;
             _root.style.flexDirection = FlexDirection.Column;
 
+            // 移动端预留：把屏幕安全区（刘海 / 底部小白条）作为内边距推开，
+            // 顶部心尘条与对话框不会顶到 notch。PC 上 safeArea == 全屏，零副作用。
+            SafeAreaInset.Apply(_root);
+
             BuildDustBar();
             BuildDialogueArea();
             BuildTooltip();

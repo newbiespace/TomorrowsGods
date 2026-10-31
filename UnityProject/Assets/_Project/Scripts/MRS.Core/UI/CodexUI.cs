@@ -245,8 +245,10 @@ namespace MRS.Core.UI
             _overlay.style.display = DisplayStyle.None;
 
             var panel = new VisualElement();
-            panel.style.width = 980f;
-            panel.style.maxHeight = 900f;
+            // 宽度改为百分比 + 像素上限：PC 上行为不变（约 980 封顶），窄屏/长条屏自动收缩不溢出。
+            panel.style.width = Length.Percent(94f);
+            panel.style.maxWidth = 980f;
+            panel.style.maxHeight = Length.Percent(90f);
             panel.style.paddingLeft = 24f;
             panel.style.paddingRight = 24f;
             panel.style.paddingTop = 20f;

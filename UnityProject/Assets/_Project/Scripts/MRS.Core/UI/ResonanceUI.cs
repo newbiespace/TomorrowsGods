@@ -229,8 +229,10 @@ namespace MRS.Core.UI
             _overlay.style.display = DisplayStyle.None;
 
             _battlePanel = new VisualElement();
-            _battlePanel.style.width = 920f;
-            _battlePanel.style.maxHeight = 940f;
+            // 宽度改为百分比 + 像素上限：窄屏自动收缩，不溢出。
+            _battlePanel.style.width = Length.Percent(94f);
+            _battlePanel.style.maxWidth = 920f;
+            _battlePanel.style.maxHeight = Length.Percent(90f);
             _battlePanel.style.paddingLeft = 28f;
             _battlePanel.style.paddingRight = 28f;
             _battlePanel.style.paddingTop = 22f;

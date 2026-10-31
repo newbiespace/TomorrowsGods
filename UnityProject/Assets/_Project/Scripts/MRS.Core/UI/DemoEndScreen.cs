@@ -147,8 +147,9 @@ namespace MRS.Core.UI
             root.Add(_root);
 
             var card = new VisualElement();
-            card.style.width = 680f;
-            card.style.maxWidth = Length.Percent(92f);
+            // 宽度改为百分比 + 像素上限：窄屏自动收缩，不溢出。
+            card.style.width = Length.Percent(92f);
+            card.style.maxWidth = 680f;
             card.style.paddingLeft = 34f;
             card.style.paddingRight = 34f;
             card.style.paddingTop = 30f;
