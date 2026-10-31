@@ -54,6 +54,26 @@ namespace MRS.Core.UI
     [DisallowMultipleComponent]
     public class DialogueUI : MonoBehaviour
     {
+        // ============ 打字音（占位接口） ============
+
+        /// <summary>
+        /// 打字音挂载点（占位，未接入真实音效）。
+        ///
+        /// 打字机每打出一个字触发一次。将来有素材时，在外部订阅并在此播放即可，
+        /// DialogueUI 其余逻辑无需改动：
+        /// <code>
+        ///   DialogueUI.OnTypeBlip += () => AudioManager.Sfx("ui.type");
+        /// </code>
+        /// 订阅方务必自行节流 / 限频（例如每 N 个字响一次），避免每个字都打一声造成噪音。
+        /// 当前不订阅、不发声，仅作为替换素材时的唯一接入点。
+        /// </summary>
+        public static event Action OnTypeBlip;
+
+        /// <summary>打字音素材占位（当前未接入；将来接入时由 OnTypeBlip 订阅方消费，或直接在此播放）。</summary>
+        [Header("打字音（占位，未接入）")]
+        [Tooltip("预留：将来用真实打字音 clip 替换程序化占位音。当前不会发声。")]
+        [SerializeField] private AudioClip typeBlip;
+
         // ============ 常量 ============
 
         /// <summary>长按多少秒后开始「跳过已读」。0.4s 约等于一次不刻意的按压。</summary>
@@ -592,6 +612,11 @@ namespace MRS.Core.UI
                     _sb.Clear();
                     _sb.Append(_fullText, 0, shown);
                     _contentLabel.text = _sb.ToString();
+
+                    // 打字音挂载点（占位，未接入真实音效）：每打出一个字触发一次。
+                    // 订阅与节流由外部负责（见 OnTypeBlip 注释），此处只负责在正确的时刻发信号。
+                    // 用空引用判据避免无订阅时白白构造事件参数。
+                    if (OnTypeBlip != null) OnTypeBlip();
                 }
                 yield return null;
             }

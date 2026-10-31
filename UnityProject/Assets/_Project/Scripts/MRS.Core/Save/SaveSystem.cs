@@ -442,71 +442,19 @@ namespace MRS.Core.Save
         /// <summary>
         /// 内置迁移器注册表。在 Awake 中调用，保证迁移链从第一天起就是「活」的。
         ///
-        /// 【为什么这里要写一个空迁移器】
-        /// 判定一条链死活的依据不是「有没有 RegisterMigrator 方法」，
-        /// 而是「运行时 _migrators 里有没有东西」。空归空，注册动作本身必须存在。
+        /// 【为什么委托给 SaveMigrations】
+        /// 迁移逻辑已抽到 <see cref="SaveMigrations"/>（纯静态、可单测），这里只做"登记"；
+        /// 测试无需构造 MonoBehaviour 就能直接驱动迁移，验证 v1→v2 是否补全了 null 字段。
+        /// 行为与原私有实现逐字一致。
         /// </summary>
         private void RegisterBuiltinMigrators()
         {
-            // v1 → v2：六个新字段（isInsideFragment / fragmentId / fragmentEntryAnchor
-            // / playerName / playerPronoun / avatarId）+ dust 全部补默认值。
-            // 字段定义见 SaveData 的版本沿革注释；结构表见
-            // Docs/90-技术规范/01-数据字典与命名总表.md。
-            //
-            // 【迁移链是链式的】v2 → v3 将来只需再 RegisterMigrator(2, ...)。
-            // 所以"越晚迁移、老存档越多、成本越高"的直觉是错的 ——
-            // 迁移器每个版本只写一次，与存量存档数量无关。
-            RegisterMigrator(1, d =>
-            {
-                // v1 → v2：六个新字段全部补上 v1 老存档应有的默认值。
-                //
-                // 【为什么必须显式赋 string / List 的默认值】
-                // JsonUtility.FromJson 对"JSON 里不存在"的字段不是保留声明时的初值，
-                // 而是直接留类型默认值：string → null、List → null。
-                // 不补的话，老存档读进来后 playerName 是 null —— 读档本身会成功，
-                // 但随后任何字符串操作（哪怕只是拼接）都 NullReferenceException。
-                // 这种"读档成功之后才炸"的故障最难定位，必须在迁移层堵死。
-                d.isInsideFragment = false;
-                d.fragmentId = "";
-                d.fragmentEntryAnchor = "";
-                d.playerName = "";
-                d.playerPronoun = "";
-                d.avatarId = "";
-                d.dust = 0;
-
-                // 上面这些是新字段；下面这些 v1 就有，但同样可能是 null ——
-                // 老存档可能来自手改、半路写入或更早的残缺结构。
-                // 版本号是 1 不代表字段一定齐全，迁移器要按"数据不可信"来写。
-                d.unlockedCodex ??= new List<string>();
-                d.resolvedKnots ??= new List<string>();
-                d.diary ??= new List<SaveData.DiaryEntry>();
-                d.relations ??= new Dictionary<string, int>();
-                if (d.chapterId == null) d.chapterId = "";
-                if (d.areaId == null) d.areaId = "";
-            });
+            SaveMigrations.RegisterBuiltins(_migrators);
         }
 
         private void Migrate(SaveData data)
         {
-            if (data.schemaVersion >= SaveData.CURRENT_SCHEMA_VERSION) return;
-
-            int from = data.schemaVersion;
-            while (from < SaveData.CURRENT_SCHEMA_VERSION)
-            {
-                if (_migrators.TryGetValue(from, out var migrate))
-                {
-                    migrate(data);
-                    Debug.Log($"[Save] 迁移 {from} → {from + 1}");
-                }
-                else
-                {
-                    Debug.LogWarning(
-                        $"[Save] 缺少 {from} → {from + 1} 的迁移器，" +
-                        "该版本存档可能不完整。");
-                }
-                from++;
-            }
-            data.schemaVersion = SaveData.CURRENT_SCHEMA_VERSION;
+            SaveMigrations.Migrate(data, _migrators, SaveData.CURRENT_SCHEMA_VERSION);
         }
     }
 }

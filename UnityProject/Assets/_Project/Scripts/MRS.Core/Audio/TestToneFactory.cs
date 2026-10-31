@@ -94,18 +94,22 @@ namespace MRS.Core.Audio
         }
 
         /// <summary>
-        /// 柔和的低频噪声床（过滤后的随机噪声）。用于映界环境音占位。
+        /// 柔和的噪声床（过滤后的随机噪声）。用于环境底噪占位。
         /// 用一阶低通把噪声的高频磨掉 —— 未过滤的白噪声是刺耳的，
         /// 这既难听也违反"不出现高对比刺激"的体验基调。
         /// </summary>
-        public static AudioClip MakeSoftBed(string name, float seconds = 4f, float amplitude = 0.10f)
+        /// <param name="lowPassCoeff">
+        /// 一阶低通系数：越小越闷（映界用默认 0.045），
+        /// 越大越亮（现实风声可设 0.12~0.18 保留更多高频）。
+        /// </param>
+        public static AudioClip MakeSoftBed(string name, float seconds = 4f, float amplitude = 0.10f, float lowPassCoeff = 0.045f)
         {
             int len = Mathf.Max(1, Mathf.RoundToInt(seconds * SampleRate));
             var clip = AudioClip.Create($"Tone_Bed_{name}", len, 1, SampleRate, false);
             var data = new float[len];
 
             float prev = 0f;
-            const float a = 0.045f; // 一阶低通系数：越小越闷
+            float a = Mathf.Clamp(lowPassCoeff, 0.005f, 0.9f); // 一阶低通系数：越小越闷
 
             float fade = 0.5f;
             int fadeLen = Mathf.Max(1, Mathf.RoundToInt(fade * SampleRate));
