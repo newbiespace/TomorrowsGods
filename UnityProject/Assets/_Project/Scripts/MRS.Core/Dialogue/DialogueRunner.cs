@@ -5,6 +5,21 @@ using UnityEngine;
 
 namespace MRS.Core.Dialogue
 {
+    /// <summary>
+    /// 【方案 A 显式身份】节点在编辑器里的身份。
+    /// 取代「地址非空即跳转」的派生判定 —— 让一个还没填地址的跳转节点也能被识别成跳转节点
+    /// （并显示「未配置目标地址」警告），而不是退化成普通节点。
+    /// </summary>
+    public enum NodeKind
+    {
+        /// <summary>普通台词节点（默认）。可带正文 + 选项 + 图鉴，按本图内流程推进。</summary>
+        Talk,
+        /// <summary>跨文件跳转节点（T-03）。推进到这里切到另一张对话图。</summary>
+        Jump,
+        /// <summary>图鉴节点（T-02）。以「添加图鉴节点」明确创建，正文留空、只埋图鉴 id。</summary>
+        Collect
+    }
+
     /// <summary>对话节点基类。运行时由 DialogueRunner 解释执行。</summary>
     [Serializable]
     public class DialogueNode
@@ -38,8 +53,30 @@ namespace MRS.Core.Dialogue
         /// </summary>
         public string jumpToNodeId;
 
-        /// <summary>本节点是否是跨文件跳转节点。</summary>
+        /// <summary>本节点是否是跨文件跳转节点（运行时语义：有地址才真能跳）。</summary>
         public bool IsJumpNode => !string.IsNullOrWhiteSpace(jumpToGraphAddress);
+
+        /// <summary>
+        /// 【方案 A 显式身份】节点在编辑器里的身份。取代「地址非空即跳转」的派生判定，
+        /// 让一个还没填地址的跳转节点也能被识别成跳转节点（并显示「未配置目标地址」警告），
+        /// 而不是退化成普通节点。默认 <see cref="NodeKind.Talk"/>，旧资产反序列化后该字段为空即 Talk，零迁移。
+        /// </summary>
+        public NodeKind nodeKind = NodeKind.Talk;
+
+        /// <summary>
+        /// 视图选择用的有效身份：新版以 <see cref="nodeKind"/> 为准；
+        /// 旧资产（<see cref="nodeKind"/> 默认 Talk）若已填跨图地址，按遗留规则仍视为跳转节点，
+        /// 保证 ch1 等历史数据打开即正确显示，无需迁移。
+        /// </summary>
+        public NodeKind EffectiveKind
+        {
+            get
+            {
+                if (nodeKind != NodeKind.Talk) return nodeKind;
+                if (!string.IsNullOrWhiteSpace(jumpToGraphAddress)) return NodeKind.Jump;
+                return NodeKind.Talk;
+            }
+        }
 
         /// <summary>
         /// 【T-02 图鉴收集】本节点埋的图鉴条目 id，例：<c>codex_plant_dandelion</c>。

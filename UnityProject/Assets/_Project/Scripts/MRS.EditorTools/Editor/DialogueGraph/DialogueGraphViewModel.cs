@@ -198,6 +198,7 @@ namespace MRS.EditorTools.DialogueGraph
                 speaker = speaker ?? string.Empty,
                 text = text ?? string.Empty,
                 portraitId = string.Empty,
+                nodeKind = NodeKind.Talk,
                 choices = new List<DialogueChoice>()
             };
             _nodes.Add(node);
@@ -228,6 +229,7 @@ namespace MRS.EditorTools.DialogueGraph
                 text = string.Empty,
                 portraitId = string.Empty,
                 nextNodeId = string.Empty,
+                nodeKind = NodeKind.Jump,
                 jumpToGraphAddress = graphAddress ?? string.Empty,
                 jumpToNodeId = targetNodeId ?? string.Empty,
                 choices = new List<DialogueChoice>()
@@ -393,22 +395,30 @@ namespace MRS.EditorTools.DialogueGraph
 
         // ===== 跨文件跳转（T-03） =====
 
-        /// <summary>【T-03】写入节点级跳转目标。传空 address 即取消跳转，退回本图内推进。</summary>
+        /// <summary>
+        /// 【T-03】写入节点级跳转目标。
+        /// 以显式 <c>NodeKind</c> 为准：跳转节点（NodeKind=Jump）清空地址后仍是跳转节点
+        /// （显示「未配置目标地址」红色警告），不会再退化成普通节点。
+        /// 仅当「跳转身份」本身翻转时才换视图类型（JumpNodeView ⇄ DialogueNodeView），
+        /// 其余情况只刷新内容。
+        /// </summary>
         public void SetNodeJump(string nodeId, string graphAddress, string targetNodeId)
         {
             var node = GetNode(nodeId);
             if (node == null) return;
 
-            // 「是不是跳转节点」翻转时，视图类型也要换（JumpNodeView ⇄ DialogueNodeView），
-            // 所以这时必须发结构变更而不是内容变更，否则窗口只刷新内容、不换视图类型。
-            bool wasJump = node.IsJumpNode;
+            // 视图类型只在「跳转身份」翻转时换（JumpNodeView ⇄ DialogueNodeView），
+            // 否则只刷新内容（含「未配置目标地址」红色警告）。
+            // 用 EffectiveKind 而非地址：旧资产（kind 默认 Talk 但带地址）清空地址会退回普通节点，
+            // 新跳转节点（kind=Jump）清空地址则保持跳转身份并显示警告。
+            bool wasJump = node.EffectiveKind == NodeKind.Jump;
 
             RecordUndo("修改跨文件跳转");
             node.jumpToGraphAddress = graphAddress ?? string.Empty;
             node.jumpToNodeId = targetNodeId ?? string.Empty;
             MarkDirty(true);
 
-            if (wasJump != node.IsJumpNode) OnStructureChanged?.Invoke();
+            if (wasJump != (node.EffectiveKind == NodeKind.Jump)) OnStructureChanged?.Invoke();
             else OnNodeChanged?.Invoke(node);
         }
 
@@ -617,6 +627,7 @@ namespace MRS.EditorTools.DialogueGraph
                 text = string.Empty,
                 portraitId = string.Empty,
                 nextNodeId = string.Empty,
+                nodeKind = NodeKind.Collect,
                 collectCodexId = codexId ?? string.Empty,
                 choices = new List<DialogueChoice>()
             };

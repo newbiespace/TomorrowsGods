@@ -10,7 +10,7 @@ namespace MRS.EditorTools.DialogueGraph
     /// 节点视图的公共契约（T-03 引入）。
     ///
     /// 【为什么需要它】
-    /// 同一个 <c>DialogueNode</c> 数据会按 <c>IsJumpNode</c> 渲染成两种不同的视图
+    /// 同一个 <c>DialogueNode</c> 数据会按 <c>nodeKind</c>（<c>EffectiveKind</c>）渲染成两种不同的视图
     /// （<c>DialogueNodeView</c> / <c>JumpNodeView</c>），但窗口做连线、刷新、删除时
     /// 不该关心具体是哪一种。没有这层抽象，窗口里就得到处 <c>is X ? … : …</c> 分支，
     /// 以后每加一种节点类型都要改一遍。
@@ -44,12 +44,11 @@ namespace MRS.EditorTools.DialogueGraph
     /// <para>版本：v1.0｜状态：待评审（T-03 第 2 个交付文件）｜作者角色：AI 智能体｜最后更新：2026-10-30</para>
     ///
     /// 【它与 DialogueNodeView 的关系】
-    /// 数据层没有「跳转节点」这个类型 —— <c>DialogueNode</c> 上有一个
-    /// <c>jumpToGraphAddress</c> 字段，非空即为跳转节点。所以本视图不是另一种数据，
-    /// 而是同一个数据节点在「跳转态」下的另一种画法。窗口在重建时按
-    /// <c>DialogueNode.IsJumpNode</c> 决定用哪个视图。
-    /// 这样做的好处是老数据零迁移：CSV 导入的图里只要某节点带了这个字段，
-    /// 打开编辑器就自动画成跳转节点。
+    /// 数据层没有「跳转节点」这个类型 —— <c>DialogueNode</c> 上有一个显式的
+    /// <c>nodeKind</c> 字段（<c>NodeKind.Jump</c>），窗口在重建时按它决定用哪个视图
+    /// （方案 A：身份不再靠派生值判断）。历史资产（无 nodeKind 字段，默认 Talk）若带了
+    /// <c>jumpToGraphAddress</c>，<c>DialogueNode.EffectiveKind</c> 仍会按遗留规则识别为跳转节点，
+    /// 打开编辑器即正确显示为跳转节点，无需迁移。
     ///
     /// 【为什么只有输入端口、没有输出端口】
     /// 跳转是本图的**出口**：推进到这里就离开本图了，不存在「跳转之后再连回本图某节点」
@@ -97,6 +96,10 @@ namespace MRS.EditorTools.DialogueGraph
         private readonly TextField _addressField;
         private readonly PopupField<string> _targetPopup;
         private readonly Label _statusLabel;
+
+        /// <summary>红色「未配置目标地址」警告。跳转节点身份由 <c>NodeKind</c> 决定（显式），
+        /// 即便没填地址也保持跳转节点，这里只亮红提醒，而不是退化成普通节点。</summary>
+        private readonly Label _addressWarning;
 
         /// <summary>【T-02】图鉴徽标行。跳转节点也可能顺手给一条图鉴，必须同样可见。</summary>
         private readonly CollectRow _collectRow;
@@ -187,6 +190,15 @@ namespace MRS.EditorTools.DialogueGraph
             _statusLabel.style.marginTop = 2f;
             extensionContainer.Add(_statusLabel);
 
+            // 红色「未配置目标地址」警告：跳转节点身份来自 NodeKind（显式），
+            // 没填地址也保持跳转节点，这里只亮红提醒，而不是退化成普通节点。
+            _addressWarning = new Label("⚠ 未配置目标地址");
+            _addressWarning.style.fontSize = SmallFontSize;
+            _addressWarning.style.color = StatusErrorColor;
+            _addressWarning.style.marginTop = 2f;
+            _addressWarning.style.display = DisplayStyle.None;
+            extensionContainer.Add(_addressWarning);
+
             this.AddManipulator(new ContextualMenuManipulator(BuildContextMenu));
 
             focusable = true;
@@ -239,6 +251,7 @@ namespace MRS.EditorTools.DialogueGraph
             RebuildAddressChoices();
             RebuildTargetChoices();
             UpdateStatus();
+            UpdateAddressWarning();
             RefreshCollectRow();
         }
 
@@ -324,6 +337,18 @@ namespace MRS.EditorTools.DialogueGraph
             _targetPopup.SetValueWithoutNotify(display);
         }
 
+        /// <summary>
+        /// 跳转节点没填目标地址时，显示红色「未配置目标地址」警告。
+        /// 身份仍由 <c>NodeKind</c> 决定，所以空地址的跳转节点不会退化成普通节点，
+        /// 只是这里亮红提醒策划补地址（保存前的「检查断链」也会作为 Error 级拦截）。
+        /// </summary>
+        private void UpdateAddressWarning()
+        {
+            if (_addressWarning == null || _node == null) return;
+            bool missing = string.IsNullOrWhiteSpace(CurrentAddress());
+            _addressWarning.style.display = missing ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         /// <summary>把静态校验结论刷到状态栏。文字必带，颜色只是辅助。</summary>
         private void UpdateStatus()
         {
@@ -381,8 +406,8 @@ namespace MRS.EditorTools.DialogueGraph
 
             _viewModel?.SetNodeJump(_node.nodeId, address, _node.jumpToNodeId);
 
-            // SetNodeJump 为空地址时会让 IsJumpNode 翻转 → 窗口重建视图，
-            // 本视图可能被销毁，这里之后不要再用 _node 做别的事。
+            // 跳转节点身份来自 NodeKind（显式）：清空地址时仍以跳转节点存在（只是亮红「未配置目标地址」），
+            // 不会退化成普通节点，因此本视图不会被销毁，可继续联动刷新。
             RebuildAddressChoices();
             RebuildTargetChoices();
             UpdateStatus();

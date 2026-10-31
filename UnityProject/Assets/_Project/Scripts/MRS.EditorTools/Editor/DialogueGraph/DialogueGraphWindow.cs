@@ -86,6 +86,17 @@ namespace MRS.EditorTools.DialogueGraph
         /// <summary>重建视图期间抑制 graphViewChanged —— 否则「重建时删除旧元素」会被当成用户删节点处理。</summary>
         private bool _isRebuilding;
 
+        /// <summary>
+        /// 正在处理 GraphView 变更（OnGraphViewChanged 回调内）。
+        /// 此时由数据层同步抛出的 OnStructureChanged 必须延后到回调结束再重建 ——
+        /// 否则 RebuildGraphView 会再调一次 DeleteElements，与正在被遍历的
+        /// change.elementsToRemove 争用同一份列表，抛出「Collection was modified」。
+        /// </summary>
+        private bool _inGraphViewChange;
+
+        /// <summary>OnGraphViewChanged 期间累积的结构变更，回调结束后统一重建一次。</summary>
+        private bool _pendingRebuild;
+
         /// <summary>域重载（改代码触发编译）时抑制关闭弹窗 —— 否则每次编译都弹一次三选，无法忍受。</summary>
         private bool _suppressClosePrompt;
 
@@ -319,9 +330,11 @@ namespace MRS.EditorTools.DialogueGraph
             {
                 if (node == null) continue;
 
-                // 同一份数据按 IsJumpNode 渲染成两种视图（T-03）：跳转节点有独立的
+                // 按显式 NodeKind 渲染成两种视图（方案 A）：跳转节点有独立的
                 // 外观与校验 UI，且没有输出端口 —— 它是本图的出口，不存在后继。
-                IDialogueNodeView view = node.IsJumpNode
+                // EffectiveKind 在 NodeKind=Jump 时直接命中；旧资产（kind 默认 Talk 但带地址）
+                // 也能借此正确显示为跳转节点，无需迁移。
+                IDialogueNodeView view = node.EffectiveKind == NodeKind.Jump
                     ? new JumpNodeView(node, _viewModel)
                     : new DialogueNodeView(node, _viewModel);
 
@@ -363,6 +376,15 @@ namespace MRS.EditorTools.DialogueGraph
 
         private void OnStructureChanged()
         {
+            // 正在处理 GraphView 变更时，数据结构已经改好、但视图重建必须等到
+            // OnGraphViewChanged 回调结束之后（见 _inGraphViewChange / _pendingRebuild），
+            // 否则 RebuildGraphView 的 DeleteElements 会与正在被遍历的列表冲突。
+            if (_inGraphViewChange)
+            {
+                _pendingRebuild = true;
+                return;
+            }
+
             RebuildGraphView();
             UpdateToolbarState();
             UpdateStatusBar();
@@ -379,22 +401,43 @@ namespace MRS.EditorTools.DialogueGraph
         {
             if (_isRebuilding || _viewModel == null) return change;
 
-            if (change.edgesToCreate != null)
+            // 标记进入变更处理：期间数据层抛出的 OnStructureChanged 一律延后到回调结束再重建，
+            // 避免 RebuildGraphView 重入 DeleteElements 改动正在被遍历的 elementsToRemove 列表。
+            _inGraphViewChange = true;
+            try
             {
-                foreach (var edge in change.edgesToCreate)
-                    HandleEdgeCreated(edge);
-            }
-
-            if (change.elementsToRemove != null)
-            {
-                foreach (var element in change.elementsToRemove)
+                if (change.edgesToCreate != null)
                 {
-                    if (element is Edge edge) HandleEdgeRemoved(edge);
-                    else if (element is IDialogueNodeView nodeView) HandleNodeRemoved(nodeView);
+                    foreach (var edge in change.edgesToCreate)
+                        HandleEdgeCreated(edge);
+                }
+
+                if (change.elementsToRemove != null)
+                {
+                    // 快照：GraphView 在回调返回后仍会持有并操作这份列表，
+                    // 直接遍历原列表会在重入点后抛出「Collection was modified」。
+                    var toRemove = new List<GraphElement>(change.elementsToRemove);
+                    foreach (var element in toRemove)
+                    {
+                        if (element is Edge edge) HandleEdgeRemoved(edge);
+                        else if (element is IDialogueNodeView nodeView) HandleNodeRemoved(nodeView);
+                    }
                 }
             }
+            finally
+            {
+                _inGraphViewChange = false;
+            }
 
-            // 位置变化不在这里处理：DialogueNodeView.SetPosition 已经写回视图模型
+            // 位置变化不在这里处理：DialogueNodeView.SetPosition 已经写回视图模型。
+            // 若期间累积了结构变更，等本次 GraphView 变更彻底处理完（_inGraphViewChange=false）再重建，
+            // 这样 RebuildGraphView 内部的 DeleteElements 不会再与任何进行中的枚举争用。
+            if (_pendingRebuild)
+            {
+                _pendingRebuild = false;
+                RebuildGraphView();
+            }
+
             return change;
         }
 
@@ -592,7 +635,7 @@ namespace MRS.EditorTools.DialogueGraph
             }
 
             // 跳转节点显示跳转目标，说话人/选项数对它没有意义
-            if (node.IsJumpNode)
+            if (node.EffectiveKind == NodeKind.Jump)
             {
                 string entry = string.IsNullOrWhiteSpace(node.jumpToNodeId)
                     ? "默认入口"
