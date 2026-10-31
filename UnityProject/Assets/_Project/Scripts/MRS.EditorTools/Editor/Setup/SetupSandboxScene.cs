@@ -39,7 +39,7 @@ namespace MRS.EditorTools.Setup
         /// <summary>灰盒用的白色方块。所有灰盒几何都由它缩放+染色得到，全工程只要一张图。</summary>
         private const string SquareSpritePath = ArtFolder + "/GrayboxSquare.png";
 
-        private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
         private const string Ch1StartNodeId = "a01";
 
         /// <summary>贴图边长。同时设为 PPU，于是「1 个世界单位 = 32 像素」，缩放即尺寸。</summary>

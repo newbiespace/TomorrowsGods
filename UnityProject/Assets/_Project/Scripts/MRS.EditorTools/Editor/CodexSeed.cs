@@ -20,7 +20,7 @@ namespace MRS.EditorTools
     public static class CodexSeed
     {
         private const string CodexFolder = "Assets/_Project/Data/Resources/Codex";
-        private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
 
         [MenuItem("MRS/工程配置/生成图鉴种子条目", priority = 23)]
         public static void Generate()

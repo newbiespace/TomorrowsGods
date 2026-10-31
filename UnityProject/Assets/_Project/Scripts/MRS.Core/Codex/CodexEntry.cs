@@ -1,3 +1,4 @@
+using MRS.Core.Assets;
 using UnityEngine;
 
 namespace MRS.Core.Codex
@@ -44,11 +45,14 @@ namespace MRS.Core.Codex
     /// 去耦：图鉴库不依赖 NPC 数据层；作者填两条字符串即可，改名 NPC 也不会让老存档失效。
     /// </summary>
     [CreateAssetMenu(fileName = "CodexEntry", menuName = "MRS/Codex条目")]
-    public class CodexEntry : ScriptableObject
+    public class CodexEntry : ScriptableObject, IAddressableAsset
     {
         [Header("标识")]
         [Tooltip("稳定 id。对话节点的 collectCodexId 与本条对应。改名会让已解锁记录失效。")]
         public string id;
+
+        /// <summary><see cref="IAddressableAsset"/> 桥接：图鉴 address 即条目 id。</summary>
+        public string AssetAddress => id;
 
         [Tooltip("图鉴 / 科普手账")]
         public CodexCategory category;

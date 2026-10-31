@@ -83,9 +83,9 @@ namespace MRS.EditorTools
             }
 
             string[] headers = lines[0].Split(',');
-            string assetDir = Path.Combine(Application.dataPath, "_Project/Data/SO");
+            string assetDir = Path.Combine(Application.dataPath, "_Project/Data/Resources/Dialogue");
             Directory.CreateDirectory(assetDir);
-            string assetPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+            string assetPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
 
             // 按 nodeId 分组：首行承载气泡文本与节点级信息；choiceIndex 非空的行为选项。
             var nodeGroups = new Dictionary<string, DialogueNodeBuilder>();

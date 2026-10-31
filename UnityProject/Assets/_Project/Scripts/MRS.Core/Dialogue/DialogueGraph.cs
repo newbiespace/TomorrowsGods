@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using MRS.Core.Assets;
 using UnityEngine;
 
 namespace MRS.Core.Dialogue
@@ -16,7 +17,7 @@ namespace MRS.Core.Dialogue
     /// 存档里只存 nodeId 字符串，不存本资产引用 —— 改对话不会弄坏老存档。
     /// </summary>
     [CreateAssetMenu(fileName = "DialogueGraph", menuName = "MRS/Dialogue Graph")]
-    public class DialogueGraph : ScriptableObject
+    public class DialogueGraph : ScriptableObject, IAddressableAsset
     {
         [TextArea(2, 4)]
         [Tooltip("剧情备注。给自己看的，不进游戏。")]
@@ -64,6 +65,9 @@ namespace MRS.Core.Dialogue
             if (!string.IsNullOrWhiteSpace(graphAddress)) return graphAddress.Trim();
             return string.IsNullOrEmpty(name) ? null : name;
         }
+
+        /// <summary><see cref="IAddressableAsset"/> 桥接：供 <see cref="AssetProvider"/> 按地址索引本图。</summary>
+        public string AssetAddress => GetAddress();
 
         /// <summary>
         /// 跨文件跳转**未指定目标节点**时的入口 id。

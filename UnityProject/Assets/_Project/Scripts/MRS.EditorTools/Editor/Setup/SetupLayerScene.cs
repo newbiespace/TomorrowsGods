@@ -50,7 +50,7 @@ namespace MRS.EditorTools.Setup
         private const string SkinMaterialPath = ArtFolder + "/SkinAnchor.mat";
         private const string SkinShaderName = "MRS/SkinAnchor";
 
-        private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
         private const string Ch1StartNodeId = "a01";
 
         /// <summary>立面贴图边长。PPU 取同值，于是精灵正好是 1×1 世界单位，缩放即尺寸。</summary>

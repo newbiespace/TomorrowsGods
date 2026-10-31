@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using MRS.Core.Assets;
 using UnityEngine;
 using UnityEngine.UIElements;
 using MRS.Core.Dialogue;
@@ -28,13 +29,14 @@ namespace MRS.Core.Chapter
     /// </summary>
     public class Chapter1Director : MonoBehaviour
     {
-        /// <summary>Inspector 引用丢失时的自愈路径。流程不能因为一次引用丢失就停摆。</summary>
-        private const string FallbackResourcePath = "Chapter/ch1";
-
         /// <summary>单次推进链条上限。配置成环时保底，而不是把主线程卡死。</summary>
         private const int MaxChainDepth = 16;
 
-        [Tooltip("章节流程配置。留空时会尝试从 Resources/Chapter/ch1 加载。")]
+        [Tooltip("章节流程配置的 address（90-技术规范/04）。留空或解析失败才退回下方直接引用。")]
+        [SerializeField] private string sequenceAddress = "ch1";
+
+        [Tooltip("章节流程配置直接引用（可选，Inspector 兜底）。address 解析不到时的最后防线；" +
+                 "两者都空才会让流程导演停用。")]
         [SerializeField] private ChapterSequenceConfig sequence;
 
         // —— 跨场景进度（静态保留）——
@@ -56,16 +58,22 @@ namespace MRS.Core.Chapter
             {
                 if (_sequence != null) return _sequence;
 
-                _sequence = sequence;
-                if (_sequence == null)
+                // 规范优先：按 address 从 AssetProvider 取（Resources 扫描索引，不依赖 GUID / 路径）。
+                _sequence = AssetProvider.Instance.LoadAsset<ChapterSequenceConfig>(sequenceAddress);
+                if (_sequence != null) return _sequence;
+
+                // 最后防线：Inspector 直接引用（老场景序列化遗留）。
+                if (sequence != null)
                 {
-                    _sequence = Resources.Load<ChapterSequenceConfig>(FallbackResourcePath);
-                    if (_sequence != null)
-                        Debug.LogWarning(
-                            $"[Chapter] Inspector 上的流程配置引用丢失，已从 Resources/{FallbackResourcePath} 恢复。" +
-                            "请重跑场景 Setup 菜单把它重新挂上。");
+                    _sequence = sequence;
+                    return _sequence;
                 }
-                return _sequence;
+
+                Debug.LogWarning(
+                    $"[Chapter] address「{sequenceAddress}」与 Inspector 引用都没能解析到流程配置，" +
+                    "流程导演已停用（场景仍可自由探索，但主线不会推进）。" +
+                    "请跑「MRS/工具/生成第 1 章流程配置资产」并确认 ch1 配置在 Resources 下、address 为 ch1。");
+                return null;
             }
         }
 

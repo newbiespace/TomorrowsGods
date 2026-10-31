@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MRS.Core.Assets;
 using UnityEngine;
 
 namespace MRS.Core.Dialogue
@@ -148,7 +149,11 @@ namespace MRS.Core.Dialogue
         private const int MaxJumpChain = 32;
 
         [Header("数据")]
-        [Tooltip("入口对话图。留空则由 StartDialogueAt(address, …) 指定。")]
+        [Tooltip("入口对话图 address（90-技术规范/04，例：game/dialogue/ch1_intro）。" +
+                 "留空则退回下方 Inspector 直接引用 graph。")]
+        [SerializeField] private string graphAddress = "game/dialogue/ch1_intro";
+
+        [Tooltip("入口对话图。留空则由 graphAddress 指定，或由 StartDialogueAt(address, …) 指定。")]
         [SerializeField] private DialogueGraph graph;
 
         [Tooltip("跨文件跳转的图库：JumpNode 按 address 在这里寻址。" +
@@ -201,6 +206,14 @@ namespace MRS.Core.Dialogue
         {
             if (saveSystem == null) saveSystem = MRS.Core.Save.SaveSystem.Instance;
             if (worldDirector == null) worldDirector = MRS.Core.World.WorldStateDirector.Instance;
+
+            // 规范优先：按 address 从 AssetProvider 取默认图（Resources 扫描索引），
+            // 覆盖 Inspector 直接引用；graphAddress 为空才退回下方 graph 字段。
+            if (!string.IsNullOrWhiteSpace(graphAddress))
+            {
+                var g = AssetProvider.Instance.LoadAsset<DialogueGraph>(graphAddress);
+                if (g != null) graph = g;
+            }
         }
 
         /// <summary>
@@ -489,7 +502,7 @@ namespace MRS.Core.Dialogue
         }
 
         /// <summary>
-        /// 按 address 解析对话图。顺序：入口图 → 图库 → 外部注入的 Provider。
+        /// 按 address 解析对话图。顺序：入口图 → 图库 → 外部注入的 Provider → <see cref="AssetProvider"/>。
         /// 索引懒构建，缓存命中后不再重复扫描。
         /// </summary>
         public DialogueGraph ResolveGraph(string address)
@@ -506,6 +519,15 @@ namespace MRS.Core.Dialogue
             {
                 _graphIndex[key] = external;   // 缓存，避免同一 address 反复走 Provider
                 return external;
+            }
+
+            // 新：经 AssetProvider 按 address 解析（Resources 扫描索引，覆盖第 2 章等扩展图）。
+            // 这是 90-技术规范/04 要求的统一寻址入口，将来切 Addressables 时本行内部替换即可。
+            var viaProvider = AssetProvider.Instance?.LoadAsset<DialogueGraph>(key);
+            if (viaProvider != null)
+            {
+                _graphIndex[key] = viaProvider;
+                return viaProvider;
             }
             return null;
         }

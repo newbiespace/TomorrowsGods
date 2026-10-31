@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using MRS.Core.Assets;
 using UnityEngine;
 using MRS.Core.Save;
 
@@ -8,9 +9,10 @@ namespace MRS.Core.Codex
     /// <summary>
     /// 图鉴条目注册表（运行时查询入口）。
     ///
-    /// 【加载策略】从 <c>Resources/Codex</c> 一次性加载全部 <see cref="CodexEntry"/>。
-    /// 这是 Addressables 之前的过渡方案：将来把 <see cref="Reload"/> 换成异步加载即可，
-    /// UI 与查询接口都不用动（预留 Addressables 接口）。
+    /// 【加载策略】经 <see cref="MRS.Core.Assets.AssetProvider"/> 按 address 一次性加载全部
+    /// <see cref="CodexEntry"/>（任意 Resources 子目录、实现 <c>IAddressableAsset</c> 即被收录）。
+    /// 这是 Addressables 之前的过渡方案：底层仍为 Resources 扫描，但对外接口已 Addressables 化，
+    /// 将来把 <see cref="AssetProvider"/> 换成真 Addressables 时本类与 UI 零改动。
     ///
     /// 【防御】<see cref="GetUnlockedEntries"/> 遇到「存档里有 id、库里没定义」的情况，
     /// 返回占位条目而不是抛异常 —— 图鉴是内容层，绝不能因为一条脏数据把书页弄崩。
@@ -36,10 +38,10 @@ namespace MRS.Core.Codex
             Reload();
         }
 
-        /// <summary>重新扫描 Resources/Codex。作者在编辑器里加条目后，下次打开手账会刷新。</summary>
+        /// <summary>经 AssetProvider 重新扫描全部 CodexEntry（按 address 收录，覆盖任意 Resources 子目录）。</summary>
         public static void Reload()
         {
-            var loaded = Resources.LoadAll<CodexEntry>("Codex");
+            var loaded = AssetProvider.Instance.LoadAllAssets<CodexEntry>();
             _all = new List<CodexEntry>(loaded);
             _byId = new Dictionary<string, CodexEntry>();
             foreach (var e in _all)
@@ -93,7 +95,7 @@ namespace MRS.Core.Codex
             var e = ScriptableObject.CreateInstance<CodexEntry>();
             e.id = id ?? string.Empty;
             e.title = "未知条目";
-            e.body = $"（id: {id}）未在图鉴库中定义。请在 Resources/Codex 下补一条 CodexEntry。";
+            e.body = $"（id: {id}）未在图鉴库中定义。请补一条 CodexEntry 资产并填好 id。";
             e.category = CodexCategory.Ledger;
             e.isUnknown = true;
             return e;

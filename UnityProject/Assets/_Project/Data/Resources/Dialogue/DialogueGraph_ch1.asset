@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueGraph
   authorNote: "\u7B2C1\u7AE0\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300B\u5BF9\u8BDD\u56FE
     \xB7 \u7531 dialogue_ch1.csv \u751F\u6210"
-  graphAddress: 
+  graphAddress: game/dialogue/ch1_intro
   defaultStartNodeId: 
   nodes:
   - nodeId: a01

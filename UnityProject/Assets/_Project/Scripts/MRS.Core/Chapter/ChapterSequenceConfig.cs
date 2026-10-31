@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MRS.Core.Assets;
 using UnityEngine;
 
 namespace MRS.Core.Chapter
@@ -143,11 +144,14 @@ namespace MRS.Core.Chapter
     /// 第 2 章进来时若不够用，扩展是加字段的增量，不会推翻已有配置。
     /// </summary>
     [CreateAssetMenu(menuName = "MRS/章节流程配置", fileName = "chapter_sequence")]
-    public class ChapterSequenceConfig : ScriptableObject
+    public class ChapterSequenceConfig : ScriptableObject, IAddressableAsset
     {
         [Header("身份")]
         [Tooltip("写入存档的章节 id，也是本配置的索引键。")]
         public string chapterId = "ch1";
+
+        /// <summary><see cref="IAddressableAsset"/> 桥接：章节流程 address 即 chapterId。</summary>
+        public string AssetAddress => chapterId;
 
         public string displayName = "第 1 章 · 小猪的新房";
 

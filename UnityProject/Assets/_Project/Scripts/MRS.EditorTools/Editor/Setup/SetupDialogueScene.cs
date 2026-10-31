@@ -43,7 +43,7 @@ namespace MRS.EditorTools.Setup
         internal const string PanelSettingsPath = UiFolder + "/DialoguePanelSettings.asset";
         private const string ScenesFolder = "Assets/_Project/Scenes";
         private const string ScenePath = ScenesFolder + "/DialogueTest.unity";
-        private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
         private const string StartNodeId = "a01";
 
         [MenuItem("MRS/工程配置/创建对话测试场景 %#t", priority = 20)]

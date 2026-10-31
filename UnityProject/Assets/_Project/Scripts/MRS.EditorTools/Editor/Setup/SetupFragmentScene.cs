@@ -35,7 +35,7 @@ namespace MRS.EditorTools.Setup
         private const string ArtFolder = "Assets/_Project/Art/Graybox";
 
         private const string SquareSpritePath = ArtFolder + "/GrayboxSquare.png";
-        private const string GraphPath = "Assets/_Project/Data/SO/DialogueGraph_ch1.asset";
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
         private const string Ch1StartNodeId = "a01";
         private const int SpritePixels = 32;
 
