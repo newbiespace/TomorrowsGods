@@ -542,6 +542,12 @@ namespace MRS.EditorTools.Setup
 
             go.AddComponent<LayerSwitchInput>();
 
+            // 【心尘数值源】只在映界场景挂。
+            // 碎片世界（FragmentSandbox）刻意不挂 —— 那里暂停累积。
+            // 用"有没有这个组件"表达"这里积不累积"，比一个 isInsideFragment 开关可靠：
+            // 开关会忘设，组件不会。
+            go.AddComponent<DustSystem>();
+
             // 第一章流程导演：串起"对话 → 切映界 → 碎片 → 共鸣 → 退出 → 时间跳跃"。
             // 它在场景里自寻各原子能力并监听事件，无需额外接线。
             go.AddComponent<Chapter1Director>();

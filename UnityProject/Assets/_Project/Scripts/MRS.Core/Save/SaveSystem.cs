@@ -20,8 +20,14 @@ namespace MRS.Core.Save
         /// 并在 SaveSystem.RegisterMigrator 中补上对应迁移动作。
         ///
         /// 不加版本号的后果：老存档在加载时静默丢字段，玩家的进度凭空消失。
+        ///
+        /// 【版本沿革】
+        ///   v1：初版。五维、图鉴、关系、日记。
+        ///   v2：追加六个字段 —— isInsideFragment / fragmentId / fragmentEntryAnchor
+        ///       （碎片世界位置还原）、playerName / playerPronoun / avatarId（主角自定义）、
+        ///       dust（心尘）。迁移器见 RegisterBuiltinMigrators。
         /// </summary>
-        public const int CURRENT_SCHEMA_VERSION = 1;
+        public const int CURRENT_SCHEMA_VERSION = 2;
 
         /// <summary>Schema 版本号。每次结构变化必须 +1，并补一个迁移器。</summary>
         public int schemaVersion = CURRENT_SCHEMA_VERSION;
@@ -38,10 +44,30 @@ namespace MRS.Core.Save
         /// <summary>当前世界层：0=现实 1=映界。存 int 而非 enum，避免枚举值变动破坏存档。</summary>
         public int currentLayer;
 
+        /// <summary>
+        /// 玩家是否在碎片世界内部（L3）。
+        /// v1 无法表达"在碎片世界里存档"这件事，读档只能回到碎片入口。
+        /// </summary>
+        public bool isInsideFragment;
+
+        /// <summary>所在碎片世界的 id。空串 = 不在任何碎片内。</summary>
+        public string fragmentId = "";
+
+        /// <summary>进入该碎片时所经入口的锚点 id，用于退出时落到正确位置。</summary>
+        public string fragmentEntryAnchor = "";
+
         /// <summary>玩家位置（按区域 id + 局部坐标存，避免场景改动导致坐标失效）。</summary>
         public string areaId = "";
         public float playerX;
         public float playerY;
+
+        /// <summary>
+        /// 主角自定义（v2）。三个字段都给足默认值：
+        /// 现在还没有取名 UI，但存档结构必须先就位，否则第 2 章加 UI 时又要动 Schema。
+        /// </summary>
+        public string playerName = "";
+        public string playerPronoun = "";
+        public string avatarId = "";
 
         /// <summary>五维心灵属性（0-100）。</summary>
         public int courage;
@@ -49,6 +75,13 @@ namespace MRS.Core.Save
         public int knowledge;
         public int protection;
         public int childlike;
+
+        /// <summary>
+        /// 心尘（0..dustMax）。在映界停留时累积，满则自然醒来 —— 数值源见 DustSystem。
+        /// 存整数而非浮点：浮点存档在不同平台上反序列化会有微小差异，
+        /// 而这是个"到阈值就触发"的量，差一点会导致行为不一致。
+        /// </summary>
+        public int dust;
 
         /// <summary>已解锁的图鉴/手账条目 id 列表。</summary>
         public List<string> unlockedCodex = new List<string>();
@@ -413,25 +446,42 @@ namespace MRS.Core.Save
         /// </summary>
         private void RegisterBuiltinMigrators()
         {
-            // v1 → v2：占位空壳。
+            // v1 → v2：六个新字段（isInsideFragment / fragmentId / fragmentEntryAnchor
+            // / playerName / playerPronoun / avatarId）+ dust 全部补默认值。
+            // 字段定义见 SaveData 的版本沿革注释；结构表见
+            // Docs/90-技术规范/01-数据字典与命名总表.md。
             //
-            // v2 结构是追加六个字段（见 Docs/90-技术规范/01-数据字典与命名总表.md）：
-            //   isInsideFragment / fragmentId / fragmentEntryAnchor
-            //   playerName / playerPronoun / avatarId
-            //
-            // ⚠️ 在这些字段真正加进 SaveData、并把 CURRENT_SCHEMA_VERSION 提到 2
-            // 之前，这个迁移器不会被执行 —— Migrate 对
-            // schemaVersion >= CURRENT 的存档直接返回。
-            // 留空是安全的：JsonUtility.FromJson 遇到缺失字段时取类型默认值
-            //（int→0、string→null、List→null）。
-            //
-            // TODO(v2 落地时必须补)：字段加上后，在这里给它们赋「v1 老存档
-            // 应有的默认值」，尤其 string/List 要显式初始化，否则会是 null：
-            //   d.playerName = "小满";（玩家名应取 v1 时期的默认名）
-            //   d.fragmentId = "";
-            //   d.isInsideFragment = false;
-            //   d.unlockedCodex ??= new List<string>();  // 防御 null
-            RegisterMigrator(1, d => { /* v1→v2：暂无字段差异，空迁移 */ });
+            // 【迁移链是链式的】v2 → v3 将来只需再 RegisterMigrator(2, ...)。
+            // 所以"越晚迁移、老存档越多、成本越高"的直觉是错的 ——
+            // 迁移器每个版本只写一次，与存量存档数量无关。
+            RegisterMigrator(1, d =>
+            {
+                // v1 → v2：六个新字段全部补上 v1 老存档应有的默认值。
+                //
+                // 【为什么必须显式赋 string / List 的默认值】
+                // JsonUtility.FromJson 对"JSON 里不存在"的字段不是保留声明时的初值，
+                // 而是直接留类型默认值：string → null、List → null。
+                // 不补的话，老存档读进来后 playerName 是 null —— 读档本身会成功，
+                // 但随后任何字符串操作（哪怕只是拼接）都 NullReferenceException。
+                // 这种"读档成功之后才炸"的故障最难定位，必须在迁移层堵死。
+                d.isInsideFragment = false;
+                d.fragmentId = "";
+                d.fragmentEntryAnchor = "";
+                d.playerName = "";
+                d.playerPronoun = "";
+                d.avatarId = "";
+                d.dust = 0;
+
+                // 上面这些是新字段；下面这些 v1 就有，但同样可能是 null ——
+                // 老存档可能来自手改、半路写入或更早的残缺结构。
+                // 版本号是 1 不代表字段一定齐全，迁移器要按"数据不可信"来写。
+                d.unlockedCodex ??= new List<string>();
+                d.resolvedKnots ??= new List<string>();
+                d.diary ??= new List<SaveData.DiaryEntry>();
+                d.relations ??= new Dictionary<string, int>();
+                if (d.chapterId == null) d.chapterId = "";
+                if (d.areaId == null) d.areaId = "";
+            });
         }
 
         private void Migrate(SaveData data)

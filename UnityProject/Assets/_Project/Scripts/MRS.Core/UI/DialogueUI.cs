@@ -191,6 +191,12 @@ namespace MRS.Core.UI
                 runner.OnDialogueEnded += OnDialogueEnded;
             }
             WorldStateDirector.OnLayerChanged += OnWorldLayerChanged;
+
+            // 心尘数值源接入（v2 字段落地后补齐）：
+            // 本条与 HUD 的 DustMeterUI 显示同一份数值 —— 对话中也能看到映界状态。
+            DustSystem.OnDustChanged += OnDustChanged;
+            var dust = DustSystem.Instance;
+            if (dust != null) OnDustChanged(dust.Value, dust.Max);
         }
 
         private void OnDisable()
@@ -202,6 +208,7 @@ namespace MRS.Core.UI
                 runner.OnDialogueEnded -= OnDialogueEnded;
             }
             WorldStateDirector.OnLayerChanged -= OnWorldLayerChanged;
+            DustSystem.OnDustChanged -= OnDustChanged;
             StopTyping();
             StopAutoAdvance();
         }
@@ -1019,6 +1026,16 @@ namespace MRS.Core.UI
 
         // ============ 心尘（映界） ============
 
+        /// <summary>
+        /// 心尘数值源推送（<see cref="DustSystem"/>）。与 HUD 的 DustMeterUI 同源同值。
+        /// 上限以 DustSystem 为准，避免两处各配一个 20 而将来改一处漏一处。
+        /// </summary>
+        private void OnDustChanged(int value, int max)
+        {
+            dustMax = Mathf.Max(1, max);
+            SetHeartDust(value);
+        }
+
         private void OnWorldLayerChanged(WorldLayer layer)
         {
             RefreshDustVisibility();
@@ -1048,9 +1065,9 @@ namespace MRS.Core.UI
         /// 设置心尘值（0..dustMax）。
         ///
         /// 【为什么由外部驱动、而不是自己读存档】
-        /// SaveData 目前（schemaVersion 1）**没有**心尘字段 —— 它属于 v2 的追加字段，
-        /// 现在硬加就得动 Schema，属于计划内但不该由 UI 顺手改的事。
-        /// 所以 UI 只提供显示与接口，数值源由将来的映界 / 时间系统调用本方法推送。
+        /// UI 不拥有玩法状态：心尘怎么累积、什么时候清零、满值触发什么，
+        /// 全都是 DustSystem 的职责。UI 只负责把给定数值画出来，
+        /// 这样换一套 UI（或加一条 HUD 条）时不会把规则复制第二份。
         /// </summary>
         public void SetHeartDust(int value)
         {

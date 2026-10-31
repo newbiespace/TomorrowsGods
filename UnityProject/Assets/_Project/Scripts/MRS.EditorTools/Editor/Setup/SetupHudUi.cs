@@ -37,7 +37,30 @@ namespace MRS.EditorTools.Setup
         {
             BuildQuest(panelSettings);
             BuildPrompt(panelSettings);
+            BuildDustMeter(panelSettings);
             BuildEndScreen(panelSettings);
+        }
+
+        /// <summary>
+        /// 心尘条（HUD）。常驻装配，但组件自己会在"不在映界 / 没有 DustSystem"时隐藏。
+        ///
+        /// 【为什么碎片世界也装】
+        /// 装配器要的是"要么都装要么都不装"的一致性（见类注释）。
+        /// 该不该显示是运行时的判断，交给组件自己按世界层与 DustSystem 有无决定 ——
+        /// 把"这个场景要不要放"写进 Setup 的条件分支，迟早会漏一个场景。
+        /// </summary>
+        private static void BuildDustMeter(PanelSettings panelSettings)
+        {
+            var go = new GameObject("DustMeterUI");
+            var doc = go.AddComponent<UIDocument>();
+            Assign(doc, panelSettings, "心尘条");
+
+            var ui = go.AddComponent<DustMeterUI>();
+            var so = new SerializedObject(ui);
+            SetupDialogueScene.SetRef(so, "fallbackPanelSettings", panelSettings);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(go);
         }
 
         private static void BuildQuest(PanelSettings panelSettings)
