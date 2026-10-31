@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
+using MRS.Core.Audio;
+using MRS.Core.Controls;
 using MRS.Core.Save;
 using MRS.Core.World;
 
@@ -70,6 +72,18 @@ namespace MRS.Core.UI
         private float _prevTimeScale = 1f;
         private int _expandedSlot = -1;
 
+        // —— 手柄 / 键盘导航状态 ——
+        private int _selectedIndex;
+        private int _actionIndex;
+        private InputScheme _hintScheme;
+
+        /// <summary>
+        /// 菜单是否打开。对话 UI / 共鸣对决用它判断"输入该归我还是归菜单"——
+        /// 本菜单允许在对话中打开（allowDuringDialogue），若不互斥，
+        /// 手柄 B 会同时"关菜单 + 推进一句"（一次按压被两处消费）。
+        /// </summary>
+        public static bool IsOpen { get; private set; }
+
         // ============ 生命周期 ============
 
         private void Awake()
@@ -116,7 +130,15 @@ namespace MRS.Core.UI
                 Time.timeScale = _prevTimeScale;
                 if (_lockedByMenu) InputLock.Unlock();
                 _open = false;
+                IsOpen = false;
             }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            // 关闭 Domain Reload 时静态量跨局残留：菜单物体已随场景销毁，残留的 true 会把对话输入永久屏蔽
+            IsOpen = false;
         }
 
         private void Update()
@@ -125,14 +147,54 @@ namespace MRS.Core.UI
             // 表现为「删一次档刷新好几遍」。
             if (!_subscribed) TrySubscribeSave();
 
+            // 手账开着时，Esc / B / Y 都归手账。
+            // 两个暂停界面同时消费一个键是本任务要消灭的「一次按压两个去处」。
+            if (CodexUI.IsOpen) return;
+
             var kb = Keyboard.current;
-            if (kb == null) return;
 
-            KeyControl key = kb[toggleKey];
-            if (key == null || !key.wasPressedThisFrame) return;
+            bool togglePressed = false;
+            if (kb != null)
+            {
+                KeyControl key = kb[toggleKey];
+                togglePressed = key != null && key.wasPressedThisFrame;
+            }
+            if (!togglePressed) togglePressed = GameInput.MenuPressed; // Start = Esc 的等价物
 
-            if (_open) Close();
-            else Open();
+            if (togglePressed)
+            {
+                if (_open) Close();
+                else Open();
+                return;
+            }
+
+            if (!_open) return;
+
+            // —— 键盘方向键 + 手柄十字键/摇杆：统一导航（含边沿检测，见 GameInput） ——
+            int v = GameInput.VerticalNavDelta;
+            if (v != 0) MoveSelection(v);
+
+            int h = GameInput.HorizontalNavDelta;
+            if (h != 0) MoveActionFocus(h);
+
+            // 确认：手柄 A / 键盘 Enter
+            bool confirm = GameInput.ConfirmPressed;
+            if (!confirm && kb != null && kb.enterKey.wasPressedThisFrame) confirm = true;
+            if (confirm) HandleConfirm();
+
+            // B：先收起展开的槽位；没有展开的才关菜单（一层一层退，不会一按就全丢）
+            if (GameInput.BackPressed)
+            {
+                if (_expandedSlot >= 0) CollapseAll();
+                else Close();
+            }
+
+            // 提示文案随输入方案切换（键鼠「Esc 关闭」/ 手柄「A 展开」）
+            if (_hintScheme != GameInput.Current)
+            {
+                _hintScheme = GameInput.Current;
+                UpdateHintText();
+            }
         }
 
         private void TrySubscribeSave()
@@ -243,6 +305,7 @@ namespace MRS.Core.UI
             }
 
             _open = true;
+            IsOpen = true;
             _prevTimeScale = Time.timeScale;
             Time.timeScale = 0f;
 
@@ -259,6 +322,7 @@ namespace MRS.Core.UI
             if (!_open) return;
 
             _open = false;
+            IsOpen = false;
             _overlay.style.display = DisplayStyle.None;
             CollapseAll();
 
@@ -281,8 +345,8 @@ namespace MRS.Core.UI
                 return;
             }
 
-            _hintLabel.text = "Esc 关闭 · 点击槽位展开操作";
-            _hintLabel.style.color = InkMuted;
+            UpdateHintText();
+            _hintScheme = GameInput.Current;
 
             _slotContainer.Clear();
             _rows.Clear();
@@ -292,6 +356,20 @@ namespace MRS.Core.UI
 
             int auto = save.AutoSlotIndex;
             _slotContainer.Add(BuildRow(save, auto, true, "自动存档"));
+
+            _selectedIndex = Mathf.Clamp(_selectedIndex, 0, Mathf.Max(0, _rows.Count - 1));
+            _actionIndex = 0;
+            RefreshNavVisuals();
+        }
+
+        /// <summary>底部提示按当前输入方案换词：键鼠讲 Esc，手柄讲 A/B。</summary>
+        private void UpdateHintText()
+        {
+            if (_hintLabel == null) return;
+            _hintLabel.text = GameInput.Current == InputScheme.Gamepad
+                ? "十字键 / 摇杆 选择 · A 展开 / 确认 · B 收起 / 关闭"
+                : "Esc 关闭 · 点击槽位展开操作";
+            _hintLabel.style.color = InkMuted;
         }
 
         private VisualElement BuildRow(SaveSystem save, int slot, bool isAuto, string title)
@@ -309,6 +387,17 @@ namespace MRS.Core.UI
             box.style.borderBottomLeftRadius = 6f;
             box.style.borderBottomRightRadius = 6f;
             box.style.backgroundColor = RowBg;
+
+            // 描边常驻 2px（默认透明）：选中态只换颜色不换宽度，布局不会跳。
+            // 手柄玩家看不见鼠标光标，选中必须有视觉表达 —— 描边 + 略亮的双通道。
+            box.style.borderTopWidth = 2f;
+            box.style.borderBottomWidth = 2f;
+            box.style.borderLeftWidth = 2f;
+            box.style.borderRightWidth = 2f;
+            box.style.borderTopColor = Color.clear;
+            box.style.borderBottomColor = Color.clear;
+            box.style.borderLeftColor = Color.clear;
+            box.style.borderRightColor = Color.clear;
 
             var header = new VisualElement();
             header.style.flexDirection = FlexDirection.Row;
@@ -328,10 +417,19 @@ namespace MRS.Core.UI
 
             // 整行可点：只让标题区可点会让「点击槽位」的落点变得很窄
             header.RegisterCallback<MouseEnterEvent>(_ =>
-                box.style.backgroundColor = RowBgHover);
+            {
+                box.style.backgroundColor = RowBgHover;
+                // 鼠标与手柄导航共用一个选中态：玩家放下手柄拿鼠标（或反过来）不丢焦点
+                _selectedIndex = Mathf.Max(0, _rows.IndexOf(row));
+                RefreshNavVisuals();
+            });
             header.RegisterCallback<MouseLeaveEvent>(_ =>
-                box.style.backgroundColor = RowBg);
-            header.RegisterCallback<ClickEvent>(_ => ToggleRow(row));
+                box.style.backgroundColor = _selectedIndex == _rows.IndexOf(row) ? RowBgHover : RowBg);
+            header.RegisterCallback<ClickEvent>(_ =>
+            {
+                _selectedIndex = Mathf.Max(0, _rows.IndexOf(row));
+                ToggleRow(row);
+            });
 
             box.Add(header);
 
@@ -341,20 +439,26 @@ namespace MRS.Core.UI
             row.Actions.style.marginTop = 10f;
             row.Actions.style.display = DisplayStyle.None;
 
+            // 操作按钮同时记下 (按钮, 行为)：手柄 A 的「确认」要能程序化触发同一份逻辑，
+            // 而不是给每个按钮再写一条 if —— 两份逻辑迟早走岔。
             if (!isAuto)
             {
                 row.SaveBtn = MakeButton("保存", Accent, () => DoSave(slot));
                 row.Actions.Add(row.SaveBtn);
+                row.Ops.Add((row.SaveBtn, () => DoSave(slot)));
             }
 
             row.LoadBtn = MakeButton("读取", Accent, () => DoLoad(slot));
             row.Actions.Add(row.LoadBtn);
+            row.Ops.Add((row.LoadBtn, () => DoLoad(slot)));
 
             row.DeleteBtn = MakeButton("删除", Danger, () => DoDelete(row));
             row.Actions.Add(row.DeleteBtn);
+            row.Ops.Add((row.DeleteBtn, () => DoDelete(row)));
 
             row.CancelBtn = MakeButton("取消", InkMuted, () => CollapseAll());
             row.Actions.Add(row.CancelBtn);
+            row.Ops.Add((row.CancelBtn, () => CollapseAll()));
 
             box.Add(row.Actions);
 
@@ -364,6 +468,85 @@ namespace MRS.Core.UI
             row.Root = box;
             _rows.Add(row);
             return box;
+        }
+
+        // ============ 手柄 / 键盘导航 ============
+
+        private SlotRow SelectedRow =>
+            _rows.Count == 0
+                ? null
+                : _rows[Mathf.Clamp(_selectedIndex, 0, _rows.Count - 1)];
+
+        private void MoveSelection(int delta)
+        {
+            if (_rows.Count == 0) return;
+            int next = Mathf.Clamp(_selectedIndex + delta, 0, _rows.Count - 1);
+            if (next == _selectedIndex) return;
+
+            _selectedIndex = next;
+            _actionIndex = 0;
+            AudioManager.Sfx("ui.move", 0.6f);
+            RefreshNavVisuals();
+        }
+
+        private void MoveActionFocus(int delta)
+        {
+            var row = SelectedRow;
+            if (row == null || _expandedSlot != row.Slot || row.Ops.Count == 0) return;
+
+            int next = Mathf.Clamp(_actionIndex + delta, 0, row.Ops.Count - 1);
+            if (next == _actionIndex) return;
+
+            _actionIndex = next;
+            AudioManager.Sfx("ui.move", 0.6f);
+            RefreshNavVisuals();
+        }
+
+        private void HandleConfirm()
+        {
+            var row = SelectedRow;
+            if (row == null) return;
+
+            // 折叠 → 展开并聚焦第一个操作；展开 → 执行聚焦的操作
+            if (_expandedSlot != row.Slot)
+            {
+                _actionIndex = 0;
+                AudioManager.Sfx("ui.confirm", 0.7f);
+                ToggleRow(row);
+                return;
+            }
+
+            if (row.Ops.Count == 0) return;
+            int i = Mathf.Clamp(_actionIndex, 0, row.Ops.Count - 1);
+            AudioManager.Sfx("ui.confirm", 0.7f);
+            row.Ops[i].run();
+        }
+
+        /// <summary>刷新导航焦点视觉：选中行描边 + 展开行的聚焦按钮提亮。行与按钮都常驻，直接遍历即可。</summary>
+        private void RefreshNavVisuals()
+        {
+            var selected = SelectedRow;
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                var r = _rows[i];
+                bool isSel = ReferenceEquals(r, selected);
+                Color border = isSel ? Accent : Color.clear;
+                r.Root.style.borderTopColor = border;
+                r.Root.style.borderBottomColor = border;
+                r.Root.style.borderLeftColor = border;
+                r.Root.style.borderRightColor = border;
+                r.Root.style.backgroundColor = isSel ? RowBgHover : RowBg;
+
+                bool expanded = _expandedSlot == r.Slot && r.Ops.Count > 0;
+                for (int j = 0; j < r.Ops.Count; j++)
+                {
+                    bool focused = isSel && expanded && j == _actionIndex;
+                    r.Ops[j].btn.style.backgroundColor = focused
+                        ? new Color(0.30f, 0.34f, 0.42f, 0.98f)
+                        : new Color(0.20f, 0.22f, 0.27f, 0.9f);
+                }
+            }
         }
 
         private void ToggleRow(SlotRow row)
@@ -377,6 +560,8 @@ namespace MRS.Core.UI
             CollapseAll();
             row.Actions.style.display = DisplayStyle.Flex;
             _expandedSlot = row.Slot;
+            _actionIndex = 0;
+            RefreshNavVisuals();
         }
 
         private void CollapseAll()
@@ -392,6 +577,8 @@ namespace MRS.Core.UI
                 }
             }
             _expandedSlot = -1;
+            _actionIndex = 0;
+            RefreshNavVisuals();
         }
 
         // ============ 操作 ============
@@ -513,6 +700,10 @@ namespace MRS.Core.UI
             public Button DeleteBtn;
             public Button CancelBtn;
             public bool DeleteArmed;
+
+            /// <summary>(按钮, 程序化触发同一行为的委托)。手柄 A 确认与鼠标点击共用一份逻辑。</summary>
+            public readonly System.Collections.Generic.List<(Button btn, Action run)> Ops =
+                new System.Collections.Generic.List<(Button, Action)>();
         }
     }
 }

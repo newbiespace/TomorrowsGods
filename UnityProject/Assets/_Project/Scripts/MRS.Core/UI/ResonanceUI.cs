@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
 using MRS.Core.Audio;
+using MRS.Core.Controls;
 using MRS.Core.Resonance;
 using MRS.Core.World;
 
@@ -84,6 +85,15 @@ namespace MRS.Core.UI
 
         private readonly List<Button> _actionButtons = new List<Button>();
 
+        // —— 手柄 / 键盘导航：行动选择与结局面板焦点 ——
+        private int _selectedAction;
+        private bool _endShown;
+        private int _endFocus;                       // 0 = 再来一次，1 = 结束
+        private Button _endRetryBtn;
+        private Button _endQuitBtn;
+        private Action _endRetryRun;
+        private Action _endQuitRun;
+
         private ResonanceManager _mgr = new ResonanceManager();
         private MindDimensions _dims;
         private bool _active;
@@ -133,24 +143,70 @@ namespace MRS.Core.UI
 
         private void Update()
         {
-            if (!_active) return;
+            // 对决结束后结局面板还在屏上（_endShown），此时仍要吃导航输入；
+            // 两个都为假才是真正的"界面已收起"。
+            if (!_active && !_endShown) return;
+
+            // 存档菜单允许在对决中打开（allowDuringDialogue）：开着时这里不吃输入，
+            // 否则 B 会同时"关菜单 + 中止对决"、数字键会在菜单背后偷放行动。
+            if (SaveMenuUI.IsOpen || CodexUI.IsOpen) return;
 
             var kb = Keyboard.current;
-            if (kb == null) return;
 
-            // 数字键 1–7 触发行动
-            for (int i = 0; i < _actions.Count && i < 9; i++)
+            // 统一导航：键盘方向键 + 手柄十字键 / 摇杆（见 GameInput）
+            int h = GameInput.HorizontalNavDelta;
+            int v = GameInput.VerticalNavDelta;
+
+            // 确认：手柄 A / 键盘 Enter
+            bool confirm = GameInput.ConfirmPressed;
+            if (!confirm && kb != null && kb.enterKey.wasPressedThisFrame) confirm = true;
+
+            if (_endShown)
             {
-                var n = kb[(Key)((int)Key.Digit1 + i)];
-                if (n != null && n.wasPressedThisFrame)
+                // 结局面板：左右在「再来一次 / 结束」之间移动，A 确认
+                if (h != 0)
                 {
-                    TryAction(_actions[i].action);
-                    break;
+                    _endFocus = 1 - _endFocus;
+                    RefreshEndFocus();
+                }
+                if (confirm) ConfirmEndButton();
+                return;
+            }
+
+            if (!_active) return;
+
+            // 数字键 1–7 触发行动（快捷通道，与导航选择互不影响）
+            if (kb != null)
+            {
+                for (int i = 0; i < _actions.Count && i < 9; i++)
+                {
+                    var n = kb[(Key)((int)Key.Digit1 + i)];
+                    if (n != null && n.wasPressedThisFrame)
+                    {
+                        TryAction(_actions[i].action);
+                        return;
+                    }
+                }
+
+                var esc = kb[Key.Escape];
+                if (esc != null && esc.wasPressedThisFrame)
+                {
+                    EndBattle(false);
+                    return;
                 }
             }
 
-            var esc = kb[Key.Escape];
-            if (esc != null && esc.wasPressedThisFrame) EndBattle(false);
+            if (h != 0) SetActionSelection(_selectedAction + h);
+            else if (v != 0) SetActionSelection(_selectedAction + v);
+
+            if (confirm && _selectedAction >= 0 && _selectedAction < _actions.Count)
+            {
+                TryAction(_actions[_selectedAction].action);
+                return;
+            }
+
+            // B 中止对决（与 Esc 等价）。EndBattle 对未激活状态是幂等的
+            if (GameInput.BackPressed) EndBattle(false);
         }
 
         // ============ 构建 ============
@@ -257,7 +313,7 @@ namespace MRS.Core.UI
             _battlePanel.Add(_actionRow);
 
             // —— 悬停信息条 ——
-            _detailLabel = new Label("将鼠标移到行动上，查看消耗与维度门槛。");
+            _detailLabel = new Label("悬停或用十字键 / 摇杆选中行动，查看消耗与维度门槛。");
             _detailLabel.style.fontSize = 15f;
             _detailLabel.style.color = InkMuted;
             _detailLabel.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -349,6 +405,7 @@ namespace MRS.Core.UI
 
             BuildActionButtons();
             RefreshStats();
+            _endShown = false;
 
             _active = true;
             _lockedByMe = !InputLock.IsLocked;
@@ -366,9 +423,11 @@ namespace MRS.Core.UI
         {
             _actionRow.Clear();
             _actionButtons.Clear();
+            _selectedAction = -1;   // 让下面的开局定位不算"移动"，不响导航音
 
-            foreach (var a in _actions)
+            for (int i = 0; i < _actions.Count; i++)
             {
+                var a = _actions[i];
                 int cost = ResonanceManager.FocusCost(a.action);
                 var btn = new Button(() => TryAction(a.action))
                 {
@@ -390,19 +449,48 @@ namespace MRS.Core.UI
                 btn.style.whiteSpace = WhiteSpace.Normal;
                 btn.style.unityTextAlign = TextAnchor.MiddleCenter;
 
-                // 悬停：信息条更新 + 按钮高亮
+                // 悬停：信息条更新 + 选择态同步（鼠标与手柄导航共用一个焦点）
                 btn.RegisterCallback<MouseEnterEvent>(_ =>
                 {
-                    _detailLabel.text = DetailText(a);
-                    btn.style.backgroundColor = new Color(0.27f, 0.25f, 0.33f, 0.95f);
+                    SetActionSelection(i);
                 });
-                btn.RegisterCallback<MouseLeaveEvent>(_ =>
-                {
-                    btn.style.backgroundColor = CardBg;
-                });
+                btn.RegisterCallback<MouseLeaveEvent>(_ => RefreshActionHighlight());
 
                 _actionButtons.Add(btn);
                 _actionRow.Add(btn);
+            }
+
+            SetActionSelection(0);
+        }
+
+        // ============ 行动选择（手柄 / 键盘导航） ============
+
+        /// <summary>移动行动选择（循环），并同步信息条与高亮。</summary>
+        private void SetActionSelection(int index)
+        {
+            if (_actionButtons.Count == 0) return;
+
+            int next = index;
+            if (next < 0) next = _actionButtons.Count - 1;
+            if (next >= _actionButtons.Count) next = 0;
+
+            bool moved = next != _selectedAction;
+            _selectedAction = next;
+
+            RefreshActionHighlight();
+            _detailLabel.text = DetailText(_actions[_selectedAction]);
+
+            // 只有"移动"才响导航音；开局定位 / 鼠标同步不响，避免噪音
+            if (moved) AudioManager.Sfx("ui.move", 0.6f);
+        }
+
+        private void RefreshActionHighlight()
+        {
+            for (int i = 0; i < _actionButtons.Count; i++)
+            {
+                _actionButtons[i].style.backgroundColor = i == _selectedAction
+                    ? new Color(0.27f, 0.25f, 0.33f, 0.95f)
+                    : CardBg;
             }
         }
 
@@ -610,21 +698,32 @@ namespace MRS.Core.UI
             // 复用按钮行：先移除旧行，避免「再来一次」后堆叠出两份按钮
             if (_endButtonRow != null) _endButtonRow.RemoveFromHierarchy();
 
-            var retry = MakeButton(resonated ? "再来一次" : "再试一次", Warm, () =>
+            Action retryRun = () =>
             {
                 _endPanel.style.display = DisplayStyle.None;
                 BeginBattle(_mgr.Context.Knot, _dims);
-            });
+            };
+            Action quitRun = () =>
+            {
+                _overlay.style.display = DisplayStyle.None;
+                _endShown = false;   // 界面彻底收起，Update 恢复短路
+            };
+
+            var retry = MakeButton(resonated ? "再来一次" : "再试一次", Warm, retryRun);
             retry.style.height = 40f;
             retry.style.marginTop = 18f;
 
-            var quit = MakeButton("结束", InkMuted, () =>
-            {
-                _overlay.style.display = DisplayStyle.None;
-            });
+            var quit = MakeButton("结束", InkMuted, quitRun);
             quit.style.height = 40f;
             quit.style.marginLeft = 12f;
             quit.style.marginTop = 18f;
+
+            // 手柄导航：结局面板两个按钮可被 A 确认（引用与行为都存下来，A 走同一份逻辑）
+            _endRetryBtn = retry;
+            _endQuitBtn = quit;
+            _endRetryRun = retryRun;
+            _endQuitRun = quitRun;
+            _endFocus = 0;
 
             _endButtonRow = new VisualElement();
             _endButtonRow.style.flexDirection = FlexDirection.Row;
@@ -635,8 +734,31 @@ namespace MRS.Core.UI
 
             _endLabel.Add(_endButtonRow);
             _endPanel.style.display = DisplayStyle.Flex;
+            _endShown = true;
+            RefreshEndFocus();
 
             OnResolved?.Invoke(resonated);
+        }
+
+        /// <summary>结局面板焦点高亮：左右移动在「再来一次 / 结束」之间切换。</summary>
+        private void RefreshEndFocus()
+        {
+            if (_endRetryBtn != null)
+                _endRetryBtn.style.backgroundColor = _endFocus == 0
+                    ? new Color(0.30f, 0.26f, 0.22f, 0.98f)
+                    : new Color(0.20f, 0.18f, 0.26f, 0.9f);
+            if (_endQuitBtn != null)
+                _endQuitBtn.style.backgroundColor = _endFocus == 1
+                    ? new Color(0.28f, 0.30f, 0.34f, 0.98f)
+                    : new Color(0.20f, 0.18f, 0.26f, 0.9f);
+        }
+
+        /// <summary>A 确认结局面板当前焦点按钮（与鼠标点击共用同一份委托）。</summary>
+        private void ConfirmEndButton()
+        {
+            AudioManager.Sfx("ui.confirm", 0.7f);
+            if (_endFocus == 0) _endRetryRun?.Invoke();
+            else _endQuitRun?.Invoke();
         }
 
         // ============ 小工具 ============

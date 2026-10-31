@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using MRS.Core.Controls;
 
 namespace MRS.Core.World
 {
@@ -42,10 +43,20 @@ namespace MRS.Core.World
             if (InputLock.IsLocked) return;
 
             var kb = Keyboard.current;
-            if (kb == null) return;
+            bool pressed = false;
 
-            var control = kb[toggleKey];
-            if (control == null || !control.wasPressedThisFrame) return;
+            if (kb != null)
+            {
+                var control = kb[toggleKey];
+                pressed = control != null && control.wasPressedThisFrame;
+            }
+
+            // 手柄 X（西键）= T 的等价物。这条链路必须有手柄出路：
+            // 心尘醒来的提示文案承诺了「按 T 可以再沉进去」，
+            // Steam Deck 玩家没有键盘，承诺就落空了。
+            // X 而不是 Y：Y 已被手账占用（UI-01 §1）。
+            if (!pressed) pressed = GameInput.LayerSwitchPressed;
+            if (!pressed) return;
 
             var director = WorldStateDirector.Instance;
             if (director == null)

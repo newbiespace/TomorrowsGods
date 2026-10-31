@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using MRS.Core.Controls;
 
 namespace MRS.Core.World
 {
@@ -193,10 +194,16 @@ namespace MRS.Core.World
         private bool WasInteractPressed()
         {
             var kb = Keyboard.current;
-            if (kb == null) return false;
+            if (kb != null)
+            {
+                if (WasPressed(kb, primaryKey)) return true;
+                if (enableAlternateKey && WasPressed(kb, alternateKey)) return true;
+            }
 
-            if (WasPressed(kb, primaryKey)) return true;
-            return enableAlternateKey && WasPressed(kb, alternateKey);
+            // 手柄 A（南键）= 交互（映射表见 GameInput 类注释）。
+            // 刻意只映射 A、不映射 B：B 是「推进对话/返回」，
+            // 若 B 也能开对话，玩家用 B 连点跳过时走到 NPC 旁会误开对话。
+            return GameInput.ConfirmPressed;
         }
 
         private static bool WasPressed(Keyboard kb, Key key)

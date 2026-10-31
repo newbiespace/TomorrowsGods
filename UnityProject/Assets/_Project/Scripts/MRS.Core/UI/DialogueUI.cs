@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
+using MRS.Core.Controls;
 using MRS.Core.Dialogue;
 using MRS.Core.Save;
 using MRS.Core.World;
@@ -233,6 +234,11 @@ namespace MRS.Core.UI
         private void Update()
         {
             if (!_built || _current == null) return;
+
+            // 存档菜单允许在对话中打开（allowDuringDialogue）。
+            // 菜单开着时对话不该再吃输入：手柄 B 会同时"关菜单 + 推进一句"，
+            // 十字键会同时挪菜单光标和选项高亮 —— 一次按压必须只有一个去处。
+            if (SaveMenuUI.IsOpen || CodexUI.IsOpen) return;
 
             // 长按：读完的节点连续快进（UI-01 §2.1「长按跳过已读」）
             if (IsAdvanceHeld())
@@ -911,6 +917,9 @@ namespace MRS.Core.UI
 
         // 输入层：本工程 activeInputHandler = 1（只启用新输入系统），
         // 此时 UnityEngine.Input 会在运行时抛异常，因此一律走 Input System。
+        //
+        // 手柄推进用 B（东键）而不是 A，原因见 GameInput 映射表注释：
+        // A 是开对话的键，同帧会被两处读到，A 再兼推进就会"开场白被瞬间跳过"。
         private static bool IsAdvancePressed()
         {
 #if ENABLE_INPUT_SYSTEM
@@ -919,8 +928,7 @@ namespace MRS.Core.UI
                                || kb.enterKey.wasPressedThisFrame
                                || kb.numpadEnterKey.wasPressedThisFrame))
                 return true;
-            var gp = Gamepad.current;
-            return gp != null && (gp.buttonSouth.wasPressedThisFrame || gp.buttonEast.wasPressedThisFrame);
+            return GameInput.BackPressed;
 #else
             return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
 #endif
@@ -931,8 +939,7 @@ namespace MRS.Core.UI
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             if (kb != null && (kb.spaceKey.isPressed || kb.enterKey.isPressed)) return true;
-            var gp = Gamepad.current;
-            return gp != null && (gp.buttonSouth.isPressed || gp.buttonEast.isPressed);
+            return GameInput.BackHeld;
 #else
             return Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.Return);
 #endif
@@ -941,19 +948,8 @@ namespace MRS.Core.UI
         private static int ReadNavigationDelta()
         {
 #if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current;
-            if (kb != null)
-            {
-                if (kb.downArrowKey.wasPressedThisFrame) return 1;
-                if (kb.upArrowKey.wasPressedThisFrame) return -1;
-            }
-            var gp = Gamepad.current;
-            if (gp != null)
-            {
-                if (gp.dpad.down.wasPressedThisFrame) return 1;
-                if (gp.dpad.up.wasPressedThisFrame) return -1;
-            }
-            return 0;
+            // 统一导航：键盘方向键 + 手柄十字键 + 左摇杆（带滞回边沿检测），语义见 GameInput。
+            return GameInput.VerticalNavDelta;
 #else
             if (Input.GetKeyDown(KeyCode.DownArrow)) return 1;
             if (Input.GetKeyDown(KeyCode.UpArrow)) return -1;

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UIElements;
+using MRS.Core.Controls;
 using MRS.Core.World;
 
 namespace MRS.Core.UI
@@ -111,7 +112,9 @@ namespace MRS.Core.UI
                 _visible = true;
             }
 
-            _label.text = focus.HintText;
+            // 按键名按当前输入方案替换（键鼠「按 E」/ 手柄「按 A」）。
+            // 每帧赋值：方案切换的下一帧气泡就跟着变，不需要事件订阅。
+            _label.text = GameInput.LocalizeKeyHint(focus.HintText);
             return true;
         }
 

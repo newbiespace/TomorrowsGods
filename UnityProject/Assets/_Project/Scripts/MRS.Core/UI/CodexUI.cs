@@ -5,7 +5,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
+using MRS.Core.Audio;
 using MRS.Core.Codex;
+using MRS.Core.Controls;
 using MRS.Core.Dialogue;
 using MRS.Core.Save;
 using MRS.Core.World;
@@ -61,8 +63,10 @@ namespace MRS.Core.UI
         private Button _noteTab;
         private Button _prevBtn;
         private Button _nextBtn;
+        private Button _closeBtn;
 
         private readonly List<CodexSection> _sections = new List<CodexSection>();
+        private readonly List<VisualElement> _dirRows = new List<VisualElement>();
         private Tab _tab = Tab.Ledger;
         private int _page;
         private bool _built;
@@ -70,6 +74,13 @@ namespace MRS.Core.UI
         private bool _lockedByMenu;
         private float _prevTimeScale = 1f;
         private bool _dirty = true;
+
+        // —— 手柄 / 键盘导航：目录栏的选中项（≠当前页；A 才跳转） ——
+        private int _dirSelection;
+        private InputScheme _hintScheme;
+
+        /// <summary>手账是否打开。存档菜单与对话 UI 用它做输入互斥（一次按压只允许一个去处）。</summary>
+        public static bool IsOpen { get; private set; }
 
         private DialogueRunner _runner;
         private bool _subscribedRunner;
@@ -110,33 +121,82 @@ namespace MRS.Core.UI
                 Time.timeScale = _prevTimeScale;
                 if (_lockedByMenu) InputLock.Unlock();
                 _open = false;
+                IsOpen = false;
             }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            // 同 SaveMenuUI.ResetStatics：防 Domain Reload 关闭时静态残留
+            IsOpen = false;
         }
 
         private void Update()
         {
             if (!_subscribedRunner) TrySubscribeRunner();
 
-            var kb = Keyboard.current;
-            if (kb == null) return;
+            // 存档菜单开着时，Esc / B / Start 都归它（菜单互斥）
+            if (SaveMenuUI.IsOpen) return;
 
-            var toggle = kb[toggleKey];
-            if (toggle != null && toggle.wasPressedThisFrame)
+            var kb = Keyboard.current;
+
+            // 呼出：Tab（键盘）/ Y（手柄，UI-01 §1）
+            bool toggle = false;
+            if (kb != null)
+            {
+                var t = kb[toggleKey];
+                toggle = t != null && t.wasPressedThisFrame;
+            }
+            if (!toggle) toggle = GameInput.CodexPressed;
+
+            if (toggle)
             {
                 if (_open) Close();
                 else Open();
             }
 
-            if (_open)
-            {
-                var left = kb[Key.LeftArrow];
-                var right = kb[Key.RightArrow];
-                if (left != null && left.wasPressedThisFrame) PrevPage();
-                else if (right != null && right.wasPressedThisFrame) NextPage();
+            if (!_open) return;
 
+            // —— 键盘方向键 + 手柄十字键/摇杆（统一导航，见 GameInput） ——
+            int h = GameInput.HorizontalNavDelta;
+            if (h < 0) PrevPage();
+            else if (h > 0) NextPage();
+
+            int v = GameInput.VerticalNavDelta;
+            if (v != 0) MoveDirSelection(v);
+
+            // 肩键切 Tab（图鉴 ↔ 科普）
+            int tab = GameInput.ShoulderNavDelta;
+            if (tab != 0)
+                SetTab(tab > 0 ? Tab.Note : Tab.Ledger);
+
+            // 关闭：Esc（键盘）/ B（手柄）
+            bool close = false;
+            if (kb != null)
+            {
                 var esc = kb[Key.Escape];
-                if (esc != null && esc.wasPressedThisFrame) Close();
+                close = esc != null && esc.wasPressedThisFrame;
             }
+            if (!close) close = GameInput.BackPressed;
+            if (close) { Close(); return; }
+
+            // A：跳转到目录选中项
+            if (GameInput.ConfirmPressed) SetPage(_dirSelection);
+
+            // 关闭按钮文案随输入方案切换
+            if (_hintScheme != GameInput.Current)
+            {
+                _hintScheme = GameInput.Current;
+                UpdateSchemeTexts();
+            }
+        }
+
+        /// <summary>含按键名的文案按方案换词。只在方案变化时刷新，避免每帧写字符串。</summary>
+        private void UpdateSchemeTexts()
+        {
+            if (_closeBtn != null)
+                _closeBtn.text = GameInput.Current == InputScheme.Gamepad ? "关闭 (B)" : "关闭 (Esc)";
         }
 
         private void TrySubscribeRunner()
@@ -217,6 +277,7 @@ namespace MRS.Core.UI
 
             var closeBtn = MakeButton("关闭 (Esc)", Accent, Close);
             closeBtn.style.height = 36f;
+            _closeBtn = closeBtn;
             header.Add(closeBtn);
             panel.Add(header);
 
@@ -299,12 +360,15 @@ namespace MRS.Core.UI
             }
 
             _open = true;
+            IsOpen = true;
             _prevTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             _lockedByMenu = !InputLock.IsLocked;
             if (_lockedByMenu) InputLock.Lock();
 
             if (_dirty) Refresh();
+            _hintScheme = GameInput.Current;
+            UpdateSchemeTexts();
             _overlay.style.display = DisplayStyle.Flex;
         }
 
@@ -312,6 +376,7 @@ namespace MRS.Core.UI
         {
             if (!_open) return;
             _open = false;
+            IsOpen = false;
             _overlay.style.display = DisplayStyle.None;
             Time.timeScale = _prevTimeScale;
             if (_lockedByMenu) InputLock.Unlock();
@@ -328,6 +393,7 @@ namespace MRS.Core.UI
             var save = SaveSystem.Instance?.Current;
             BuildSections(save);
             _page = 0;
+            _dirSelection = 0;
             RenderDirectory(save);
             RenderPage(save);
             UpdateProgress(save);
@@ -387,6 +453,7 @@ namespace MRS.Core.UI
         private void RenderDirectory(SaveData save)
         {
             _dirRail.Clear();
+            _dirRows.Clear();
             if (_sections.Count == 0)
             {
                 var empty = new Label("（暂无条目）");
@@ -416,6 +483,12 @@ namespace MRS.Core.UI
                 row.style.borderBottomRightRadius = 5f;
                 row.style.backgroundColor = index == _page ? CardBgHover : CardBg;
 
+                // 选中描边常驻 2px（默认透明）：手柄导航的焦点表达，换色不换宽
+                row.style.borderTopWidth = 2f;
+                row.style.borderBottomWidth = 2f;
+                row.style.borderLeftWidth = 2f;
+                row.style.borderRightWidth = 2f;
+
                 var name = new Label(sec.title);
                 name.style.fontSize = 16f;
                 name.style.color = Ink;
@@ -429,8 +502,45 @@ namespace MRS.Core.UI
 
                 row.RegisterCallback<MouseEnterEvent>(_ => { if (index != _page) row.style.backgroundColor = CardBgHover; });
                 row.RegisterCallback<MouseLeaveEvent>(_ => { if (index != _page) row.style.backgroundColor = CardBg; });
-                row.RegisterCallback<ClickEvent>(_ => SetPage(index));
+                row.RegisterCallback<ClickEvent>(_ =>
+                {
+                    // 鼠标与手柄导航共用选中态
+                    _dirSelection = index;
+                    SetPage(index);
+                });
                 _dirRail.Add(row);
+                _dirRows.Add(row);
+            }
+
+            RefreshDirSelection();
+        }
+
+        // ============ 目录导航（手柄 / 键盘） ============
+
+        /// <summary>上下移动目录选中项。只移动焦点，不翻页 —— 按 A 才跳转，避免摇杆一拨页面乱跳。</summary>
+        private void MoveDirSelection(int delta)
+        {
+            if (_sections.Count == 0) return;
+            int next = Mathf.Clamp(_dirSelection + delta, 0, _sections.Count - 1);
+            if (next == _dirSelection) return;
+
+            _dirSelection = next;
+            AudioManager.Sfx("ui.move", 0.6f);
+            RefreshDirSelection();
+        }
+
+        /// <summary>目录选中项的描边。与「当前页」的底色高亮是两个通道：页 = 底色，焦点 = 描边。</summary>
+        private void RefreshDirSelection()
+        {
+            _dirSelection = Mathf.Clamp(_dirSelection, 0, Mathf.Max(0, _sections.Count - 1));
+            for (int i = 0; i < _dirRows.Count; i++)
+            {
+                Color border = i == _dirSelection ? Accent : Color.clear;
+                var row = _dirRows[i];
+                row.style.borderTopColor = border;
+                row.style.borderBottomColor = border;
+                row.style.borderLeftColor = border;
+                row.style.borderRightColor = border;
             }
         }
 
@@ -541,6 +651,7 @@ namespace MRS.Core.UI
             if (_tab == tab && !_dirty) return;
             _tab = tab;
             _page = 0;
+            _dirSelection = 0;
             var save = SaveSystem.Instance?.Current;
             BuildSections(save);
             RenderDirectory(save);
@@ -554,6 +665,7 @@ namespace MRS.Core.UI
         {
             if (_sections.Count == 0) return;
             _page = Mathf.Clamp(index, 0, _sections.Count - 1);
+            _dirSelection = _page;   // 跳转后焦点跟着页走，再往上拨不会从旧位置开始
             var save = SaveSystem.Instance?.Current;
             RenderDirectory(save);
             RenderPage(save);

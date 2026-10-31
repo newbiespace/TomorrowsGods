@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using MRS.Core.Controls;
 using MRS.Core.Save;
 using MRS.Core.UI;
 
@@ -187,7 +188,7 @@ namespace MRS.Core.World
             else Clear(); // 没有世界层系统时至少别卡在满值
 
             if (!string.IsNullOrWhiteSpace(awakeMessage))
-                ToastUI.Show(awakeMessage, awakeToastSeconds);
+                ToastUI.Show(GameInput.LocalizeKeyHint(awakeMessage), awakeToastSeconds);
 
             OnForcedAwake?.Invoke();
 
