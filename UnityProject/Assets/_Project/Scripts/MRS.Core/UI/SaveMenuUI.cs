@@ -226,6 +226,10 @@ namespace MRS.Core.UI
             var root = _doc.rootVisualElement;
             root.style.flexGrow = 1f;
 
+            // 移动端预留：把屏幕安全区（刘海 / 底部小白条）作为根内边距推开，
+            // 全屏幕布与居中面板不会顶到 notch / home 指示条。PC 上 safeArea == 全屏，零副作用。
+            SafeAreaInset.Apply(root);
+
             _overlay = new VisualElement();
             _overlay.style.position = Position.Absolute;
             _overlay.style.left = 0f;

@@ -363,7 +363,12 @@ namespace MRS.Core.Chapter
         /// <summary>共鸣对决结束：只有胜利推进。梦境崩塌（失败）原地重来，这是无惩罚红线的一部分。</summary>
         private void OnResonanceResolved(bool resonated)
         {
-            if (resonated) Advance(0);
+            if (resonated)
+            {
+                // 预留：打赢第一章共鸣对决 → 解锁 Steam 成就（未接入 Steamworks 时仅 Log）。
+                SteamManager.UnlockAchievement("CH1_RESONATED");
+                Advance(0);
+            }
         }
 
         private bool SceneMatches(ChapterSceneFilter filter)

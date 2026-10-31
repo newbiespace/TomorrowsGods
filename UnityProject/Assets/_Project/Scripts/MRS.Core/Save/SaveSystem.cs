@@ -280,6 +280,8 @@ namespace MRS.Core.Save
                 File.WriteAllText(GetSlotPath(slot), json);
                 Debug.Log($"[Save] 已存档到槽位 {slot}（第 {Current.gameDay} 天）");
                 OnSaved?.Invoke(slot, true);
+                // 预留：每次存盘成功后同步 Steam 云存档（未接入 Steamworks 时仅 Log，零开销）。
+                SteamManager.SyncCloudSave();
                 return true;
             }
             catch (System.Exception e)
