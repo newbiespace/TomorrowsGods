@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b20726532e770ec498f1323fe7f86a7e, type: 3}
+  m_Name: DialogueGraph_ch2_test
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueGraph
+  authorNote: "\u7B2C2\u7AE0\u300A\u60F3\u98DE\u7684\u72D0\u72F8\u300BA\u6BB5\u65E5\u5E38
+    \xB7 \u538B\u529B\u6D4B\u8BD5 \xB7 \u7531 dialogue_ch2_test.csv \u751F\u6210"
+  graphAddress: game/dialogue/ch2_test
+  defaultStartNodeId: ch2_a01
+  nodes:
+  - nodeId: ch2_a01
+    speaker: "\u65C1\u767D"
+    text: "\u6E05\u6668\uFF0C\u6CB3\u5824\u3002\u5851\u6599\u7F51\u7F20\u7740\u4E00\u53EA\u72D0\u72F8\uFF0C\u8116\u5B50\u52D2\u8FDB\u6BDB\u91CC\u3002"
+    portraitId: 
+    nextNodeId: ch2_a02
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a02
+    speaker: "\u65C1\u767D"
+    text: "\u6CA1\u6709\u8840\uFF0C\u6CA1\u6709\u5C38\u4F53\u7279\u5199\uFF0C\u53EA\u6709\u4E00\u7247\u6E7F\u4E86\u7684\u6BDB\u3002"
+    portraitId: 
+    nextNodeId: ch2_a03
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a03
+    speaker: "\u4E3B\u89D2"
+    text: "\u6211\u8E72\u4E0B\u6765\uFF0C\u628A\u7F51\u89E3\u5F00\u3002\u5B83\u5DF2\u7ECF\u51C9\u4E86\u3002"
+    portraitId: 
+    nextNodeId: ch2_a04
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a04
+    speaker: "\u65C1\u767D"
+    text: "\u8FD9\u65F6\uFF0C\u591C\u73ED\u62A4\u58EB\u963F\u8424\u987A\u7740\u6CB3\u5824\u8D70\u8FC7\u6765\u3002"
+    portraitId: 
+    nextNodeId: ch2_a05
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a05
+    speaker: "\u963F\u8424"
+    text: "\u5957\u5B50\u4E0D\u7BA1\u662F\u4EC0\u4E48\u5957\u5B50\uFF0C\u957F\u5728\u8EAB\u4E0A\u7684\u4F24\u53E3\u90FD\u4E00\u6837\u3002\u8FD9\u4E2A\u9053\u7406\u540E\u6765\u88AB\u4EBA\u5199\u6210\u5F88\u591A\u904D\uFF0C\u4F46\u5F53\u65F6\u6CA1\u4EBA\u5199\u3002"
+    portraitId: 
+    nextNodeId: ch2_a06
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a06
+    speaker: "\u4E3B\u89D2"
+    text: "\u2026\u2026\u4F60\u89C1\u8FC7\u8FD9\u79CD\u4E8B\uFF1F"
+    portraitId: 
+    nextNodeId: ch2_a07
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a07
+    speaker: "\u963F\u8424"
+    text: "\u89C1\u5F97\u591A\u4E86\u3002\u9547\u4E0A\u7684\u4EBA\uFF0C\u603B\u628A\u4E0D\u8BE5\u7F20\u4F4F\u7684\u4E1C\u897F\u7F20\u4F4F\u3002"
+    portraitId: 
+    nextNodeId: ch2_a08
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a08
+    speaker: "\u65C1\u767D"
+    text: "\u5979\u6307\u4E86\u6307\u6CB3\u9762\u3002\u5012\u5F71\u91CC\uFF0C\u5929\u7A7A\u5728\u811A\u4E0B\u7684\u65B9\u5411\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices:
+    - text: "\u4F60\u4FE1\u6620\u754C\u90A3\u4E9B\u8BF4\u6CD5\u5417\uFF1F"
+      nextNodeId: ch2_a09a
+      jumpToGraphAddress: 
+      jumpToNodeId: 
+      condition: 
+      diaryNote: "\uFF08\u4F60\u8BD5\u7740\u628A\u73B0\u5B9E\u548C\u6620\u754C\u8FDE\u8D77\u6765\u3002\uFF09"
+      rewardDimension: knowledge
+      rewardAmount: 1
+      collectCodexId: 
+    - text: "\u6211\u8BE5\u8D70\u4E86\u3002"
+      nextNodeId: ch2_a09b
+      jumpToGraphAddress: 
+      jumpToNodeId: 
+      condition: 
+      diaryNote: 
+      rewardDimension: 
+      rewardAmount: 0
+      collectCodexId: 
+  - nodeId: ch2_a09a
+    speaker: "\u963F\u8424"
+    text: "\u6620\u754C\u4E0D\u662F\u8BF4\u6CD5\uFF0C\u662F\u53E6\u4E00\u79CD\u6D3B\u6CD5\u3002\u4F60\u8FDF\u65E9\u4F1A\u61C2\u3002"
+    portraitId: 
+    nextNodeId: ch2_a10
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a09b
+    speaker: "\u963F\u8424"
+    text: "\u55EF\u3002\u6211\u4E5F\u8BE5\u56DE\u53BB\u4E86\uFF0C\u591C\u73ED\u8FD8\u6CA1\u7ED3\u675F\u3002"
+    portraitId: 
+    nextNodeId: ch2_a10
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a10
+    speaker: "\u65C1\u767D"
+    text: "\u963F\u8424\u8D70\u540E\uFF0C\u6CB3\u5824\u53EA\u5269\u98CE\u58F0\u3002"
+    portraitId: 
+    nextNodeId: ch2_a11
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a11
+    speaker: "\u5C0F\u706F"
+    text: "\u4F60\u521A\u624D\uFF0C\u5DEE\u70B9\u770B\u89C1\u5B83\u60F3\u98DE\u7684\u6837\u5B50\u3002"
+    portraitId: 
+    nextNodeId: ch2_a12
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a12
+    speaker: "\u4E3B\u89D2"
+    text: "\u60F3\u98DE\uFF1F\u4E00\u53EA\u72D0\u72F8\uFF1F"
+    portraitId: 
+    nextNodeId: ch2_a13
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a13
+    speaker: "\u65C1\u767D"
+    text: "\u4E09\u4E2A\u6708\u540E\uFF0C\u8FD9\u5730\u65B9\u4F1A\u7ACB\u8D77\u4E00\u5757\u724C\u5B50\u3002\u4F46\u73B0\u5728\uFF0C\u53EA\u6709\u98CE\u3002"
+    portraitId: 
+    nextNodeId: ch2_a14
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []
+  - nodeId: ch2_a14
+    speaker: "\u65C1\u767D"
+    text: "\u2014\u2014 \u7B2C 2 \u7AE0\u300A\u60F3\u98DE\u7684\u72D0\u72F8\u300B\xB7
+      A \u6BB5 \u65E5\u5E38 \xB7 \u5B8C \u2014\u2014"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    choices: []

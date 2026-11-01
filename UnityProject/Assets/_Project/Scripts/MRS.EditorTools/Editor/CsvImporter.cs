@@ -53,42 +53,173 @@ namespace MRS.EditorTools
         /// <summary>
         /// CSV → DialogueGraph 一键导入（第 1 章）。
         ///
-        /// 读取 <c>Assets/_Project/Data/CSV/dialogue_ch1.csv</c>，按 nodeId 分组，
-        /// 重建一个 DialogueGraph 资产（保留 guid，覆盖式刷新）。
+        /// 读取 <c>Assets/_Project/Data/CSV/dialogue_ch1.csv</c>（主图，必存在），
+        /// 并可选合并 <c>dialogue_ch1_branch.csv</c>（支线）与 <c>dialogue_ch1_jump.csv</c>（跳转节点）。
+        /// 三者合并进同一个 DialogueGraph 资产 —— 支线 / 跳转节点与主图共享同一节点命名空间，
+        /// 因此「主图 ↔ 支线 ↔ 跳转」的跨文件跳转也必须各自解析成功，否则一并算断链。
         ///
         /// CSV 为「长格式」：每个节点至少一行（气泡）；有选项的节点再追加选项行。
         /// 列：beat,nodeId,speaker,text,portraitId,nextNodeId,
-        ///     choiceIndex,choiceText,choiceNext,condition,reward,diaryNote
+        ///     choiceIndex,choiceText,choiceNext,condition,reward,diaryNote,
+        ///     jumpToAddress,jumpToNodeId,nodeKind
         ///
         /// - 节点级 <c>nextNodeId</c>：无选项节点的线性续接（长段旁白/记忆回放靠它流动）。
         /// - <c>condition</c>：选项的可见门槛，格式 维度:符号:值（如 childlike:ge:2）。
         /// - <c>reward</c>：选项奖励，格式 维度:+值 / 维度:-值（如 childlike:+2），由 DialogueRunner 写入存档。
+        /// - <c>jumpToAddress</c>：跨文件跳转的目标图 address（例：game/dialogue/ch2_test）。
+        ///   非空即把该节点标记为跳转节点（nodeKind 强制 Jump），推进到它时切到另一张对话图。
+        /// - <c>jumpToNodeId</c>：目标图内的入口节点 id，留空用目标图默认入口。
+        /// - <c>nodeKind</c>：talk / jump / collect。跳过了 jumpToAddress 时以 nodeKind 为准；
+        ///   填了 jumpToAddress 则强制 Jump（二者不一致以地址为准，保证运行期语义正确）。
+        ///
+        /// 导入完成后会显式校验文件间链接完整性（见 <see cref="ReportCrossFileLinks"/>），
+        /// 并调用 <see cref="DialogueGraph.Validate"/> 兜底。
         /// </summary>
         [MenuItem("MRS/工具/从 CSV 导入对话图（ch1） %#D")]
         public static void ImportDialogueCh1()
         {
-            const string fileName = "dialogue_ch1";
-            string csvPath = Path.Combine(Application.dataPath, "_Project/Data/CSV", fileName + ".csv");
-            if (!File.Exists(csvPath))
+            const string mainFileName = "dialogue_ch1";
+            const string assetName = "DialogueGraph_ch1";
+            const string authorNote =
+                "第1章《小猪的新房》对话图 · 由 dialogue_ch1.csv (+ dialogue_ch1_branch.csv + dialogue_ch1_jump.csv) 生成";
+            // graphAddress 留空：不覆盖 ch1 资产既有地址（与现有运行期解析保持一致）。
+            ImportDialogue(mainFileName, assetName, authorNote, "",
+                "dialogue_ch1_branch", "dialogue_ch1_jump");
+        }
+
+        /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 2 章 · 压力测试用）。
+        ///
+        /// 读取 <c>Assets/_Project/Data/CSV/dialogue_ch2_test.csv</c>，生成
+        /// <c>DialogueGraph_ch2_test.asset</c>，并显式写入 address=<c>game/dialogue/ch2_test</c>。
+        /// 这样控制台的 <c>jump game/dialogue/ch2_test</c>（或简写 <c>jump ch2_test</c>）即可跨章命中。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch2 测试）")]
+        public static void ImportDialogueCh2Test()
+        {
+            const string mainFileName = "dialogue_ch2_test";
+            const string assetName = "DialogueGraph_ch2_test";
+            const string graphAddress = "game/dialogue/ch2_test";
+            const string authorNote =
+                "第2章《想飞的狐狸》A段日常 · 压力测试 · 由 dialogue_ch2_test.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+        }
+
+        /// <summary>
+        /// 通用对话图导入：主文件 + 任意数量的额外文件（支线 / 跳转节点等），
+        /// 全部合并进同一张图资产（覆盖式刷新，保留 guid）。列格式同 <see cref="ImportDialogueCh1"/> 注释。
+        ///
+        /// 【为什么支线/跳转单独成文件、却进同一张图】
+        /// 用户要求支线 CSV 不并入主 CSV（内容独立、便于审阅与迭代），
+        /// 但运行期需要主图与支线/跳转共享一个节点命名空间 —— 跨文件跳转才能互相寻址。
+        /// 故导入期合并，而非运行期各自加载。
+        /// </summary>
+        private static void ImportDialogue(string mainFileName, string assetName,
+            string authorNote, string graphAddress, params string[] extraFileNames)
+        {
+            string mainCsv = Path.Combine(Application.dataPath, "_Project/Data/CSV", mainFileName + ".csv");
+            if (!File.Exists(mainCsv))
             {
-                Debug.LogError($"[CSV] 找不到文件：{csvPath}");
+                Debug.LogError($"[CSV] 找不到主文件：{mainCsv}");
                 return;
             }
 
+            // 节点分组（按 nodeId），并记录每个 nodeId 来自哪个文件，供跨文件校验使用。
+            var nodeGroups = new Dictionary<string, DialogueNodeBuilder>();
+            var nodeSource = new Dictionary<string, string>();
+            var collisions = new List<string>();
+
+            int mainSkipped = ReadNodes(mainCsv, nodeGroups, nodeSource, mainFileName, collisions);
+
+            // 额外文件（支线 / 跳转节点）：不存在则跳过（保证"只改主图"也能跑）。
+            int extraSkipped = 0;
+            foreach (var extra in extraFileNames)
+            {
+                string p = Path.Combine(Application.dataPath, "_Project/Data/CSV", extra + ".csv");
+                if (File.Exists(p)) extraSkipped += ReadNodes(p, nodeGroups, nodeSource, extra, collisions);
+            }
+
+            string assetDir = Path.Combine(Application.dataPath, "_Project/Data/Resources/Dialogue");
+            Directory.CreateDirectory(assetDir);
+            string assetPath = $"Assets/_Project/Data/Resources/Dialogue/{assetName}.asset";
+
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
+            if (graph == null)
+            {
+                graph = ScriptableObject.CreateInstance<DialogueGraphAsset>();
+                AssetDatabase.CreateAsset(graph, assetPath);
+            }
+
+            graph.nodes = new List<DialogueNode>();
+            foreach (var kv in nodeGroups)
+            {
+                var b = kv.Value;
+                graph.nodes.Add(new DialogueNode
+                {
+                    nodeId = b.nodeId,
+                    speaker = b.speaker,
+                    text = b.text,
+                    portraitId = b.portraitId,
+                    nextNodeId = b.nextNodeId,
+                    jumpToGraphAddress = string.IsNullOrWhiteSpace(b.jumpToAddress)
+                        ? "" : b.jumpToAddress.Trim(),
+                    jumpToNodeId = string.IsNullOrWhiteSpace(b.jumpToNodeId)
+                        ? "" : b.jumpToNodeId.Trim(),
+                    nodeKind = ParseNodeKind(b.nodeKind, b.jumpToAddress),
+                    choices = b.choices,
+                });
+            }
+            graph.authorNote = authorNote;
+
+            // 显式写入 address：让跨文件跳转 / 控制台 jump 能按规范地址命中本图。
+            if (!string.IsNullOrWhiteSpace(graphAddress))
+                graph.graphAddress = graphAddress.Trim();
+            // 默认入口：没配就取第一个节点（ch2 测试图的 a01 即首个，符合预期）。
+            if (graph.nodes.Count > 0 && string.IsNullOrWhiteSpace(graph.defaultStartNodeId))
+                graph.defaultStartNodeId = graph.nodes[0].nodeId;
+
+            EditorUtility.SetDirty(graph);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            // —— 文件间链接校验（用户明确要求）——
+            ReportCrossFileLinks(nodeGroups, nodeSource, collisions);
+
+            // —— 既有兜底校验（节点 id 重复 / 任意断链 / 跨文件跳转地址规范）——
+            var errs = graph.Validate();
+
+            int skipped = mainSkipped + extraSkipped;
+            Debug.Log($"[CSV] 对话图导入完成：{graph.nodes.Count} 个节点" +
+                      (skipped > 0 ? $"，跳过 {skipped} 行（缺 id）" : "") +
+                      (errs.Count > 0 ? $"，存在 {errs.Count} 处断链/异常请检查" : "，无断链"));
+        }
+
+        /// <summary>解析节点身份：填了跨图地址强制 Jump；否则按 nodeKind 字符串解析，未知/空→Talk。</summary>
+        private static NodeKind ParseNodeKind(string kind, string jumpAddress)
+        {
+            if (!string.IsNullOrWhiteSpace(jumpAddress)) return NodeKind.Jump;
+            if (string.IsNullOrWhiteSpace(kind)) return NodeKind.Talk;
+            return System.Enum.TryParse<NodeKind>(kind.Trim(), true, out var k) ? k : NodeKind.Talk;
+        }
+
+        /// <summary>
+        /// 从单个 CSV 文件把节点读入 <paramref name="groups"/>（按 nodeId 分组），
+        /// 并把每个 nodeId 来源写入 <paramref name="source"/>。
+        /// 同一 nodeId 同时出现于两个文件记为「文件碰撞」，写入 <paramref name="collisions"/>。
+        /// 返回跳过的行数（缺 nodeId 的行）。
+        /// </summary>
+        private static int ReadNodes(string csvPath, Dictionary<string, DialogueNodeBuilder> groups,
+            Dictionary<string, string> source, string fileTag, List<string> collisions)
+        {
             string[] lines = File.ReadAllLines(csvPath);
+            if (lines.Length > 0) lines[0] = lines[0].TrimStart('\uFEFF'); // 去 UTF-8 BOM，保表头干净
             if (lines.Length < 2)
             {
-                Debug.LogError($"[CSV] 文件为空或只有表头：{csvPath}");
-                return;
+                Debug.LogWarning($"[CSV] 文件行数不足（仅表头或无数据）：{csvPath}");
+                return 0;
             }
 
             string[] headers = lines[0].Split(',');
-            string assetDir = Path.Combine(Application.dataPath, "_Project/Data/Resources/Dialogue");
-            Directory.CreateDirectory(assetDir);
-            string assetPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
-
-            // 按 nodeId 分组：首行承载气泡文本与节点级信息；choiceIndex 非空的行为选项。
-            var nodeGroups = new Dictionary<string, DialogueNodeBuilder>();
             int skipped = 0;
             for (int i = 1; i < lines.Length; i++)
             {
@@ -97,7 +228,16 @@ namespace MRS.EditorTools
                 string nodeId = Get(f, "nodeId");
                 if (string.IsNullOrWhiteSpace(nodeId)) { skipped++; continue; }
 
-                if (!nodeGroups.TryGetValue(nodeId, out var b))
+                if (groups.TryGetValue(nodeId, out var b))
+                {
+                    // 已有同 id 的节点：可能是同文件的多行（选项行），也可能是跨文件碰撞。
+                    if (source.TryGetValue(nodeId, out var prevTag) && prevTag != fileTag)
+                    {
+                        if (!collisions.Contains(nodeId))
+                            collisions.Add($"{nodeId}（同时定义于「{prevTag}」与「{fileTag}」）");
+                    }
+                }
+                else
                 {
                     b = new DialogueNodeBuilder
                     {
@@ -106,8 +246,12 @@ namespace MRS.EditorTools
                         text = Get(f, "text"),
                         portraitId = Get(f, "portraitId"),
                         nextNodeId = Get(f, "nextNodeId"),
+                        jumpToAddress = Get(f, "jumpToAddress"),
+                        jumpToNodeId = Get(f, "jumpToNodeId"),
+                        nodeKind = Get(f, "nodeKind"),
                     };
-                    nodeGroups[nodeId] = b;
+                    groups[nodeId] = b;
+                    source[nodeId] = fileTag;
                 }
 
                 string choiceIndex = Get(f, "choiceIndex");
@@ -129,43 +273,107 @@ namespace MRS.EditorTools
                             ch.rewardDimension = rp[0].Trim();
                             ch.rewardAmount = amount;
                         }
-                        else Debug.LogWarning($"[CSV] 第 {i + 1} 行 reward 格式错误：{reward}");
+                        else Debug.LogWarning(
+                            $"[CSV] {Path.GetFileName(csvPath)} 第 {i + 1} 行 reward 格式错误：{reward}");
                     }
                     b.choices.Add(ch);
                 }
             }
+            return skipped;
+        }
 
-            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
-            if (graph == null)
-            {
-                graph = ScriptableObject.CreateInstance<DialogueGraphAsset>();
-                AssetDatabase.CreateAsset(graph, assetPath);
-            }
+        /// <summary>
+        /// 显式校验「文件间」链接完整性（主图 ↔ 支线 ↔ 跳转节点）：
+        ///  · 文件碰撞（同一 nodeId 在两个文件都定义）→ 必须修，否则谁覆盖谁不可控；
+        ///  · 任意 nextNodeId / choiceNext 指向【另一文件】的节点，必须存在（断链即报错）；
+        ///  · 汇总各文件节点计数与跨文件引用数量，给出一眼可判的总结。
+        /// 纯日志，不改变导入结果；真正的「断链拦截」仍由 <see cref="DialogueGraph.Validate"/> 兜底。
+        /// </summary>
+        private static void ReportCrossFileLinks(
+            Dictionary<string, DialogueNodeBuilder> groups,
+            Dictionary<string, string> source,
+            List<string> collisions)
+        {
+            var mergedIds = new HashSet<string>(groups.Keys);
+            int crossRefs = 0;
+            var broken = new List<string>();
 
-            graph.nodes = new List<DialogueNode>();
-            foreach (var kv in nodeGroups)
+            foreach (var kv in groups)
             {
+                string srcId = kv.Key;
                 var b = kv.Value;
-                graph.nodes.Add(new DialogueNode
-                {
-                    nodeId = b.nodeId,
-                    speaker = b.speaker,
-                    text = b.text,
-                    portraitId = b.portraitId,
-                    nextNodeId = b.nextNodeId,
-                    choices = b.choices,
-                });
+                string srcTag = source.TryGetValue(srcId, out var t) ? t : "?";
+
+                CheckRef(srcId, srcTag, b.nextNodeId, source, mergedIds, ref crossRefs, broken);
+                if (b.choices == null) continue;
+                foreach (var c in b.choices)
+                    CheckRef(srcId, srcTag, c.nextNodeId, source, mergedIds, ref crossRefs, broken);
             }
-            graph.authorNote = "第1章《小猪的新房》对话图 · 由 dialogue_ch1.csv 生成";
 
-            EditorUtility.SetDirty(graph);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
+            if (collisions.Count > 0)
+            {
+                Debug.LogError($"[CSV] 文件间存在 {collisions.Count} 处 nodeId 碰撞（同 id 多文件都定义）：");
+                foreach (var c in collisions) Debug.LogError($"  · {c}");
+            }
 
-            var errs = graph.Validate();
-            Debug.Log($"[CSV] 对话图导入完成：{graph.nodes.Count} 个节点" +
-                      (skipped > 0 ? $"，跳过 {skipped} 行（缺 id）" : "") +
-                      (errs.Count > 0 ? $"，存在 {errs.Count} 处断链请检查" : "，无断链"));
+            if (broken.Count > 0)
+            {
+                Debug.LogError($"[CSV] 文件间存在 {broken.Count} 处断链（引用了另一文件不存在的节点）：");
+                foreach (var b in broken) Debug.LogError($"  · {b}");
+            }
+
+            // 各文件节点计数
+            var counts = new Dictionary<string, int>();
+            foreach (var tag in source.Values)
+                if (!counts.ContainsKey(tag)) counts[tag] = 0; else counts[tag]++;
+
+            string summary = "[CSV] 跨文件链接校验：";
+            bool first = true;
+            foreach (var kv in counts)
+            {
+                summary += (first ? "" : " / ") + $"{TagLabel(kv.Key)} {kv.Value} 节点";
+                first = false;
+            }
+            summary += $"，跨文件引用 {crossRefs} 处";
+            summary += (collisions.Count == 0 && broken.Count == 0)
+                ? "，无断链、无碰撞 ✅"
+                : $"，碰撞 {collisions.Count} 处 / 断链 {broken.Count} 处 ❌";
+            Debug.Log(summary);
+
+            // 多文件但彼此零引用时，提示它们靠场景交互 / 跳转节点启动。
+            if (counts.Count > 1 && crossRefs == 0 && broken.Count == 0)
+                Debug.Log("[CSV] 提示：各文件为自包含子对话，未直接互相引用，" +
+                          "需由场景中对应「调查」交互（Interactable）或跳转节点启动，导入后请确认入口已接线。");
+        }
+
+        /// <summary>文件名后缀 → 中文标签，仅用于日志可读性。</summary>
+        private static string TagLabel(string tag)
+        {
+            switch (tag)
+            {
+                case "main": return "主图";
+                case "branch": return "支线";
+                case "jump": return "跳转";
+                default: return tag;
+            }
+        }
+
+        /// <summary>
+        /// 判定单个跳转引用是否跨文件且解析成功。跨文件（来源文件 ≠ 目标文件）计数 <paramref name="crossRefs"/>；
+        /// 目标不存在则计入 <paramref name="broken"/>。
+        /// </summary>
+        private static void CheckRef(string srcId, string srcTag, string targetId,
+            Dictionary<string, string> source, HashSet<string> mergedIds,
+            ref int crossRefs, List<string> broken)
+        {
+            if (string.IsNullOrWhiteSpace(targetId)) return;
+            if (!mergedIds.Contains(targetId))
+            {
+                broken.Add($"节点「{srcId}」（{srcTag}）指向不存在的「{targetId}」");
+                return;
+            }
+            if (source.TryGetValue(targetId, out var tgtTag) && tgtTag != srcTag)
+                crossRefs++;
         }
 
         private class DialogueNodeBuilder
@@ -175,6 +383,9 @@ namespace MRS.EditorTools
             public string text;
             public string portraitId;
             public string nextNodeId;
+            public string jumpToAddress;
+            public string jumpToNodeId;
+            public string nodeKind;
             public List<DialogueChoice> choices = new List<DialogueChoice>();
         }
 

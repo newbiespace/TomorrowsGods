@@ -302,7 +302,13 @@ namespace MRS.Core.Dialogue
             }
 
             _onComplete = onComplete;
-            GoTo(startNodeId);
+            // 跨章跳转 / 控制台 jump 常只给 address、不给具体节点：
+            // 此时回落到目标图的默认入口（defaultStartNodeId，再不行取首个节点），
+            // 否则 GoTo(null) 会直接「找不到节点」结束对话。
+            string entryId = string.IsNullOrWhiteSpace(startNodeId)
+                ? target.GetDefaultStartNodeId()
+                : startNodeId;
+            GoTo(entryId);
         }
 
         private System.Action _onComplete;
