@@ -4,6 +4,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using MRS.Core.Chapter;
 using MRS.Core.World;
+using MRS.Core.Save;
+using MRS.Core.Diary;
 
 namespace MRS.Core.UI
 {
@@ -193,6 +195,8 @@ namespace MRS.Core.UI
             card.Add(body);
 
             card.Add(BuildDivider());
+            card.Add(BuildLifeSummaryBlock());
+            card.Add(BuildDivider());
             card.Add(BuildFeedbackBlock());
             card.Add(BuildDivider());
             card.Add(BuildFooter());
@@ -285,6 +289,88 @@ namespace MRS.Core.UI
                 block.Add(mailRow);
             }
 
+            return block;
+        }
+
+        /// <summary>
+        /// 「你的一生」情感中心块（P3.5）。
+        ///
+        /// 【为什么通关那一刻最该看日记】
+        /// 玩家在第一章里断断续续写下的句子，单独看是碎片；通关瞬间把它们
+        /// 拼成一篇长文，就是「这是我走过的一生」的顿悟时刻。情绪价值最高，
+        /// 也最值得被留下来——所以提供「复制全文 / 导出你的一生」两个出口。
+        ///
+        /// 【空日记的兜底】
+        /// 若玩家一句没写，LifeSummaryGenerator 会返回一段温柔的留白文案，
+        /// 而不是报错或空面板，保证这个区块永远可展示、可导出。
+        /// </summary>
+        private VisualElement BuildLifeSummaryBlock()
+        {
+            var block = new VisualElement();
+            block.style.alignItems = Align.Center;
+
+            var lead = new Label("这是你写下的——你的一生：");
+            lead.style.fontSize = 17f;
+            lead.style.color = BodyColor;
+            lead.style.unityTextAlign = TextAnchor.MiddleCenter;
+            lead.style.marginBottom = 10f;
+            block.Add(lead);
+
+            // 拼接全文（含空日记的兜底文案）。
+            var text = LifeSummaryGenerator.Build(SaveSystem.Instance?.Current);
+
+            // 长文可滚动预览：窄屏不溢出，且保留低饱和暖色边框规范。
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.maxHeight = 200f;
+            scroll.style.width = Length.Percent(100f);
+            scroll.style.backgroundColor = new Color(0.06f, 0.06f, 0.08f, 0.90f);
+            scroll.style.borderLeftWidth = 1f;
+            scroll.style.borderRightWidth = 1f;
+            scroll.style.borderTopWidth = 1f;
+            scroll.style.borderBottomWidth = 1f;
+            scroll.style.borderLeftColor = Border;
+            scroll.style.borderRightColor = Border;
+            scroll.style.borderTopColor = Border;
+            scroll.style.borderBottomColor = Border;
+            scroll.style.borderTopLeftRadius = 10f;
+            scroll.style.borderTopRightRadius = 10f;
+            scroll.style.borderBottomLeftRadius = 10f;
+            scroll.style.borderBottomRightRadius = 10f;
+            scroll.style.paddingLeft = 16f;
+            scroll.style.paddingRight = 16f;
+            scroll.style.paddingTop = 14f;
+            scroll.style.paddingBottom = 14f;
+            scroll.style.marginBottom = 12f;
+
+            var body = new Label(text);
+            body.style.fontSize = 15f;
+            body.style.color = BodyColor;
+            body.style.whiteSpace = WhiteSpace.Normal;
+            body.style.unityTextAlign = TextAnchor.UpperLeft;
+            scroll.Add(body);
+            block.Add(scroll);
+
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.justifyContent = Justify.Center;
+
+            row.Add(MakeButton("复制全文", () => Copy(text, "「你的一生」已复制")));
+            row.Add(MakeButton("导出你的一生", () =>
+            {
+                var path = LifeSummaryGenerator.ExportToFile(SaveSystem.Instance?.Current);
+                if (string.IsNullOrEmpty(path))
+                {
+                    ToastUI.Show("导出失败，请查看日志", 2f);
+                    return;
+                }
+
+                // 导出同时把全文塞进剪贴板：玩家不必去翻 persistentDataPath 也能粘贴分享。
+                Copy(text, "「你的一生」已复制到剪贴板");
+                ToastUI.Show("已导出：你的一生.txt", 2.2f);
+                Debug.Log("[Life] 已导出「你的一生」到：" + path);
+            }));
+
+            block.Add(row);
             return block;
         }
 

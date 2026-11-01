@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MRS.Core.Assets;
+using MRS.Core.Clock;
 using UnityEngine;
 
 namespace MRS.Core.Dialogue
@@ -363,9 +364,9 @@ namespace MRS.Core.Dialogue
             {
                 var entry = new MRS.Core.Save.SaveData.DiaryEntry
                 {
-                    day = save.Current.gameDay,
+                    day = DayClock.CurrentDay,
                     text = choice.diaryNote,
-                    mood = _current.speaker
+                    mood = ResolveDiaryMood(choice),
                 };
                 save.Current.diary.Add(entry);
             }
@@ -471,6 +472,25 @@ namespace MRS.Core.Dialogue
             if (dimIndex < 0) return;
 
             save.Current.AddHeartDimension(dimIndex, choice.rewardAmount);
+        }
+
+        /// <summary>
+        /// 由选项推导当日心境（P3.5）。奖励维度即这次选择带来的情绪位移：
+        /// 选「蹲下来看野花」→ 童心 +2 → 童心；无奖励则平静。
+        /// 这样日记的「心情图标」始终有语义，且无需为每条对话额外配心情字段。
+        /// </summary>
+        private static string ResolveDiaryMood(DialogueChoice choice)
+        {
+            if (choice == null || string.IsNullOrWhiteSpace(choice.rewardDimension)) return "calm";
+            return choice.rewardDimension switch
+            {
+                "courage" => "brave",
+                "tenderness" => "tender",
+                "knowledge" => "curious",
+                "protection" => "safe",
+                "childlike" => "playful",
+                _ => "calm"
+            };
         }
 
         private void End()

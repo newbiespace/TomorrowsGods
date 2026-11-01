@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using MRS.Core.Assets;
 using UnityEngine;
 using UnityEngine.UIElements;
+using MRS.Core.Clock;
 using MRS.Core.Dialogue;
 using MRS.Core.Save;
 using MRS.Core.UI;
@@ -52,6 +54,9 @@ namespace MRS.Core.Chapter
         /// <summary>当前生效的导演实例。用于顶掉被常驻容器捎带过来的陈旧副本。</summary>
         private static Chapter1Director s_instance;
 
+        /// <summary>本次游玩已推进过「新的一天」的阶段 id，防止跨场景重入时重复 +1 天（P3.5）。</summary>
+        private static readonly HashSet<string> s_advancedDays = new HashSet<string>();
+
         private ChapterSequenceConfig Sequence
         {
             get
@@ -82,6 +87,7 @@ namespace MRS.Core.Chapter
         {
             s_stepId = null;
             s_instance = null;
+            s_advancedDays.Clear();
         }
 
         /// <summary>
@@ -94,6 +100,8 @@ namespace MRS.Core.Chapter
         public static void ResetProgress()
         {
             s_stepId = null;
+            s_advancedDays.Clear();
+            DayClock.Reset();
             QuestTrackerUI.Clear();
         }
 
@@ -166,6 +174,14 @@ namespace MRS.Core.Chapter
             if (!SceneMatches(_step.scene)) return; // 不在本场景执行：等回到正确的场景
 
             bool hasAsync = RunActions(_step.onEnter);
+
+            // P3.5 日记系统：进入标记为「新的一天」的阶段，推进游戏天数（每阶段只计一次）
+            if (_step.onEnter != null && _step.onEnter.advanceDay && !s_advancedDays.Contains(_step.stepId))
+            {
+                s_advancedDays.Add(_step.stepId);
+                DayClock.AdvanceDay();
+            }
+
             SubscribeTrigger();
 
             // 没有任何等待理由就立刻推进：纯过渡阶段不必停在原地。

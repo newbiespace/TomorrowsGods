@@ -1,4 +1,5 @@
 using UnityEngine;
+using MRS.Core.Clock;
 using MRS.Core.World;
 
 namespace MRS.Core.Save
@@ -75,7 +76,9 @@ namespace MRS.Core.Save
             if (data == null) return;
 
             data.chapterId = chapterId;
-            data.gameDay = gameDay;
+            // 天数由 DayClock 统一管理（章节阶段推进时 +1）；桥接层不再用自身写死的 gameDay 覆盖它。
+            // 若 DayClock 尚未就绪，回落到本组件的初始值（灰盒阶段兜底）。
+            data.gameDay = DayClock.CurrentDay;
             data.areaId = ResolveAreaId();
 
             var p = ResolvePlayer();

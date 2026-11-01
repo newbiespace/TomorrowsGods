@@ -103,6 +103,9 @@ namespace MRS.Core.Chapter
 
         public bool showEndScreen;
 
+        [Tooltip("勾选表示「进入本阶段即新的一天」：Chapter1Director 据此把游戏天数 +1。日记按天分页依赖它（P3.5）。")]
+        public bool advanceDay;
+
         /// <summary>是否存在"结束时间不确定"的动作。有异步动作时不能立刻推进下一步。</summary>
         public bool HasAsync => playTimeJump || startDialogue || showEndScreen;
     }

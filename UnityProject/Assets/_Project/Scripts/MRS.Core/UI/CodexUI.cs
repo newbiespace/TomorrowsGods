@@ -61,6 +61,10 @@ namespace MRS.Core.UI
         private Label _pageLabel;
         private Button _ledgerTab;
         private Button _noteTab;
+        private Button _diaryTab;
+
+        /// <summary>日记按天分组：每天一页。</summary>
+        private readonly List<DiaryDay> _diaryDays = new List<DiaryDay>();
         private Button _prevBtn;
         private Button _nextBtn;
         private Button _closeBtn;
@@ -85,7 +89,7 @@ namespace MRS.Core.UI
         private DialogueRunner _runner;
         private bool _subscribedRunner;
 
-        private enum Tab { Ledger, Note }
+        private enum Tab { Ledger, Note, Diary }
 
         // ============ 生命周期 ============
 
@@ -166,10 +170,10 @@ namespace MRS.Core.UI
             int v = GameInput.VerticalNavDelta;
             if (v != 0) MoveDirSelection(v);
 
-            // 肩键切 Tab（图鉴 ↔ 科普）
+            // 肩键循环切 Tab（图鉴 ↔ 科普 ↔ 日记）
             int tab = GameInput.ShoulderNavDelta;
             if (tab != 0)
-                SetTab(tab > 0 ? Tab.Note : Tab.Ledger);
+                CycleTab(tab > 0 ? 1 : -1);
 
             // 关闭：Esc（键盘）/ B（手柄）
             bool close = false;
@@ -294,8 +298,10 @@ namespace MRS.Core.UI
             tabRow.style.marginBottom = 12f;
             _ledgerTab = MakeTab("图鉴（人物）", () => SetTab(Tab.Ledger));
             _noteTab = MakeTab("科普手账", () => SetTab(Tab.Note));
+            _diaryTab = MakeTab("日记", () => SetTab(Tab.Diary));
             tabRow.Add(_ledgerTab);
             tabRow.Add(_noteTab);
+            tabRow.Add(_diaryTab);
             panel.Add(tabRow);
 
             // —— 主体：左目录 + 右书页 ——
@@ -405,8 +411,33 @@ namespace MRS.Core.UI
             UpdateProgress(save);
         }
 
+        private void BuildDiaryDays(SaveData save)
+        {
+            _diaryDays.Clear();
+            if (save?.diary == null || save.diary.Count == 0) return;
+
+            // 按天分组，天序升序
+            var byDay = new SortedDictionary<int, DiaryDay>();
+            foreach (var e in save.diary)
+            {
+                if (!byDay.TryGetValue(e.day, out var d))
+                {
+                    d = new DiaryDay { day = e.day };
+                    byDay[e.day] = d;
+                }
+                d.entries.Add(e);
+            }
+            foreach (var kv in byDay) _diaryDays.Add(kv.Value);
+        }
+
         private void BuildSections(SaveData save)
         {
+            if (_tab == Tab.Diary)
+            {
+                BuildDiaryDays(save);
+                return;
+            }
+
             _sections.Clear();
             var all = CodexLibrary.All;
 
@@ -460,6 +491,13 @@ namespace MRS.Core.UI
         {
             _dirRail.Clear();
             _dirRows.Clear();
+
+            if (_tab == Tab.Diary)
+            {
+                RenderDiaryDirectory();
+                return;
+            }
+
             if (_sections.Count == 0)
             {
                 var empty = new Label("（暂无条目）");
@@ -521,6 +559,65 @@ namespace MRS.Core.UI
             RefreshDirSelection();
         }
 
+        private void RenderDiaryDirectory()
+        {
+            if (_diaryDays.Count == 0)
+            {
+                var empty = new Label("（还没有写下任何日记）");
+                empty.style.color = InkMuted;
+                empty.style.fontSize = 14f;
+                empty.style.paddingTop = 8f;
+                empty.style.paddingLeft = 12f;
+                _dirRail.Add(empty);
+                return;
+            }
+
+            for (int i = 0; i < _diaryDays.Count; i++)
+            {
+                int index = i;
+                var d = _diaryDays[i];
+
+                var row = new VisualElement();
+                row.style.paddingLeft = 12f;
+                row.style.paddingRight = 12f;
+                row.style.paddingTop = 9f;
+                row.style.paddingBottom = 9f;
+                row.style.marginBottom = 4f;
+                row.style.borderTopLeftRadius = 5f;
+                row.style.borderTopRightRadius = 5f;
+                row.style.borderBottomLeftRadius = 5f;
+                row.style.borderBottomRightRadius = 5f;
+                row.style.backgroundColor = index == _page ? CardBgHover : CardBg;
+                row.style.borderTopWidth = 2f;
+                row.style.borderBottomWidth = 2f;
+                row.style.borderLeftWidth = 2f;
+                row.style.borderRightWidth = 2f;
+
+                var name = new Label("第 " + d.day + " 天");
+                name.style.fontSize = 16f;
+                name.style.color = Ink;
+                row.Add(name);
+
+                var sub = new Label(d.entries.Count + " 条");
+                sub.style.fontSize = 12f;
+                sub.style.color = InkMuted;
+                sub.style.marginTop = 2f;
+                row.Add(sub);
+
+                row.RegisterCallback<MouseEnterEvent>(_ => { if (index != _page) row.style.backgroundColor = CardBgHover; });
+                row.RegisterCallback<MouseLeaveEvent>(_ => { if (index != _page) row.style.backgroundColor = CardBg; });
+                row.RegisterCallback<ClickEvent>(_ =>
+                {
+                    _dirSelection = index;
+                    SetPage(index);
+                });
+                _dirRail.Add(row);
+                _dirRows.Add(row);
+            }
+
+            RefreshDirSelection();
+        }
+
         // ============ 目录导航（手柄 / 键盘） ============
 
         /// <summary>上下移动目录选中项。只移动焦点，不翻页 —— 按 A 才跳转，避免摇杆一拨页面乱跳。</summary>
@@ -553,6 +650,13 @@ namespace MRS.Core.UI
         private void RenderPage(SaveData save)
         {
             _pageView.Clear();
+
+            if (_tab == Tab.Diary)
+            {
+                RenderDiaryPage();
+                return;
+            }
+
             if (_sections.Count == 0)
             {
                 var empty = new Label("这一页还什么都没有。\n去和镇上的人聊聊，或翻开科普手账。");
@@ -567,6 +671,97 @@ namespace MRS.Core.UI
             foreach (var e in sec.entries)
                 _pageView.Add(BuildEntryCard(e, save));
         }
+
+        private void RenderDiaryPage()
+        {
+            if (_diaryDays.Count == 0)
+            {
+                var empty = new Label("这一页还什么都没有。\n去和镇上的人聊聊，做出你的选择，日记会自己长出来。");
+                empty.style.color = InkMuted;
+                empty.style.fontSize = 18f;
+                empty.style.whiteSpace = WhiteSpace.Normal;
+                _pageView.Add(empty);
+                return;
+            }
+
+            var d = _diaryDays[Mathf.Clamp(_page, 0, _diaryDays.Count - 1)];
+
+            var dayHeader = new Label("第 " + d.day + " 天");
+            dayHeader.style.fontSize = 24f;
+            dayHeader.style.color = Ink;
+            dayHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
+            dayHeader.style.marginBottom = 10f;
+            _pageView.Add(dayHeader);
+
+            if (d.entries.Count == 0)
+            {
+                var none = new Label("（这一天没有留下只字片语。）");
+                none.style.color = InkMuted;
+                none.style.fontSize = 15f;
+                _pageView.Add(none);
+                return;
+            }
+
+            foreach (var e in d.entries)
+                _pageView.Add(BuildDiaryEntryCard(e));
+        }
+
+        private VisualElement BuildDiaryEntryCard(SaveData.DiaryEntry e)
+        {
+            var card = new VisualElement();
+            card.style.marginBottom = 12f;
+            card.style.paddingLeft = 14f;
+            card.style.paddingRight = 14f;
+            card.style.paddingTop = 10f;
+            card.style.paddingBottom = 10f;
+            card.style.borderTopLeftRadius = 6f;
+            card.style.borderTopRightRadius = 6f;
+            card.style.borderBottomLeftRadius = 6f;
+            card.style.borderBottomRightRadius = 6f;
+            card.style.backgroundColor = CardBg;
+
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+
+            // 心情图标：彩色圆点 + 文字。字体安全，不依赖 emoji 字体可用性。
+            (Color dot, string label) = MoodOf(e.mood);
+            var dotEl = new VisualElement();
+            dotEl.style.width = 12f;
+            dotEl.style.height = 12f;
+            dotEl.style.marginRight = 8f;
+            dotEl.style.backgroundColor = dot;
+            dotEl.style.borderTopLeftRadius = 6f;
+            dotEl.style.borderTopRightRadius = 6f;
+            dotEl.style.borderBottomLeftRadius = 6f;
+            dotEl.style.borderBottomRightRadius = 6f;
+            row.Add(dotEl);
+
+            var moodLabel = new Label(label);
+            moodLabel.style.fontSize = 13f;
+            moodLabel.style.color = InkMuted;
+            row.Add(moodLabel);
+            card.Add(row);
+
+            var body = new Label(string.IsNullOrWhiteSpace(e.text) ? "（空）" : e.text);
+            body.style.fontSize = 16f;
+            body.style.color = Ink;
+            body.style.whiteSpace = WhiteSpace.Normal;
+            body.style.marginTop = 6f;
+            card.Add(body);
+
+            return card;
+        }
+
+        private static (Color, string) MoodOf(string mood) => mood switch
+        {
+            "brave" => (new Color(0.85f, 0.42f, 0.40f, 1f), "勇敢"),
+            "tender" => (new Color(0.90f, 0.62f, 0.72f, 1f), "温柔"),
+            "curious" => (new Color(0.45f, 0.78f, 0.82f, 1f), "好奇"),
+            "safe" => (new Color(0.55f, 0.78f, 0.55f, 1f), "安心"),
+            "playful" => (new Color(0.92f, 0.78f, 0.42f, 1f), "童心"),
+            _ => (new Color(0.62f, 0.66f, 0.72f, 1f), "平静"),
+        };
 
         private VisualElement BuildEntryCard(CodexEntry e, SaveData save)
         {
@@ -667,10 +862,22 @@ namespace MRS.Core.UI
             UpdateFooter();
         }
 
+        /// <summary>循环切换 Tab（图鉴 → 科普 → 日记 → 图鉴…）。dir 为 +1/-1。</summary>
+        private void CycleTab(int dir)
+        {
+            int n = System.Enum.GetValues(typeof(Tab)).Length;
+            int next = ((int)_tab + dir) % n;
+            if (next < 0) next += n;
+            SetTab((Tab)next);
+        }
+
+        private int CurrentCount() => _tab == Tab.Diary ? _diaryDays.Count : _sections.Count;
+
         private void SetPage(int index)
         {
-            if (_sections.Count == 0) return;
-            _page = Mathf.Clamp(index, 0, _sections.Count - 1);
+            int count = CurrentCount();
+            if (count == 0) return;
+            _page = Mathf.Clamp(index, 0, count - 1);
             _dirSelection = _page;   // 跳转后焦点跟着页走，再往上拨不会从旧位置开始
             var save = SaveSystem.Instance?.Current;
             RenderDirectory(save);
@@ -687,11 +894,12 @@ namespace MRS.Core.UI
         {
             StyleTab(_ledgerTab, _tab == Tab.Ledger);
             StyleTab(_noteTab, _tab == Tab.Note);
+            StyleTab(_diaryTab, _tab == Tab.Diary);
         }
 
         private void UpdateFooter()
         {
-            int total = _sections.Count;
+            int total = _tab == Tab.Diary ? _diaryDays.Count : _sections.Count;
             _pageLabel.text = total == 0 ? "第 0 / 0 页" : $"第 {_page + 1} / {total} 页";
             _prevBtn.SetEnabled(_page > 0);
             _nextBtn.SetEnabled(_page < total - 1);
@@ -699,6 +907,15 @@ namespace MRS.Core.UI
 
         private void UpdateProgress(SaveData save)
         {
+            if (_tab == Tab.Diary)
+            {
+                int diaryTotal = _diaryDays.Sum(d => d.entries.Count);
+                _progressLabel.text = $"日记 {diaryTotal} 句 · 共 {_diaryDays.Count} 天";
+                UpdateTabStyles();
+                UpdateFooter();
+                return;
+            }
+
             int unlocked = CodexLibrary.CountUnlocked(save);
             int total = CodexLibrary.TotalCount;
             _progressLabel.text = $"已解锁 {unlocked} / {total}";
@@ -759,6 +976,13 @@ namespace MRS.Core.UI
         {
             public string title;
             public readonly List<CodexEntry> entries = new List<CodexEntry>();
+        }
+
+        /// <summary>日记按天归组后的一个「页」：某一天的全部日记条目。</summary>
+        private sealed class DiaryDay
+        {
+            public int day;
+            public readonly List<SaveData.DiaryEntry> entries = new List<SaveData.DiaryEntry>();
         }
     }
 }

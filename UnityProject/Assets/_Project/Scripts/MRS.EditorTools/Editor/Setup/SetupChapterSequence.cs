@@ -165,6 +165,7 @@ namespace MRS.EditorTools.Setup
                         setLayer = true,
                         layerValue = (int)WorldLayer.Reflectia,
                         layerImmediate = false,
+                        advanceDay = true,
                     },
                     // 本阶段没有"在这里完成"的条件：它的完成条件是玩家进了碎片世界。
                     // 这就是 EnteredScene 的用途——跨场景交接。
@@ -227,6 +228,7 @@ namespace MRS.EditorTools.Setup
                         anchorId = "pigsty",
                         startDialogue = true,
                         dialogueNodeId = "f01",
+                        advanceDay = true,
                     },
                     trigger = ChapterTriggerKind.None, // 由对话结束回调推进
                     nextStepId = "finale",
