@@ -1,2 +1,2 @@
-﻿beat,nodeId,speaker,text,portraitId,nextNodeId,choiceIndex,choiceText,choiceNext,condition,reward,diaryNote,jumpToAddress,jumpToNodeId,nodeKind
-Z,ch1_to_ch2,旁白,【三个月后，河堤。第 2 章《想飞的狐狸》即将开始……】,,,,,,,,,game/dialogue/ch2_test,,Jump
+beat,nodeId,speaker,text,portraitId,nextNodeId,choiceIndex,choiceText,choiceNext,condition,reward,diaryNote,jumpToAddress,jumpToNodeId,nodeKind
+Z,ch1_to_ch2,旁白,【三个月后，河堤。第 2 章《想飞的狐狸》即将开始……】,,,,,,,,今天，【三个月后，河堤。第 …,game/dialogue/ch2_test,,Jump

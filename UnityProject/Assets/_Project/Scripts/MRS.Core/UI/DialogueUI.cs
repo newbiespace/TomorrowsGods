@@ -69,6 +69,19 @@ namespace MRS.Core.UI
         /// </summary>
         public static event Action OnTypeBlip;
 
+        /// <summary>
+        /// 立绘解析接口（占位，未接入真实立绘）。
+        ///
+        /// 将来有角色立绘时，外部订阅此委托即可让对话框自动显示对应立绘：
+        /// <code>
+        ///   DialogueUI.PortraitResolver = speaker => PortraitBook.Get(speaker);
+        /// </code>
+        /// 返回 null / 不订阅 → 立绘槽位隐藏，对话框保持纯文本布局（零排挤）。
+        /// 解析方务必自带容错（找不到角色返回 null 即可），异常会被本类捕获并告警，
+        /// 不会把对话卡死。这是「先留位置、出图即插」的预留接口，UI 其余逻辑无需改动。
+        /// </summary>
+        public static Func<string, Sprite> PortraitResolver { get; set; }
+
         /// <summary>打字音素材占位（当前未接入；将来接入时由 OnTypeBlip 订阅方消费，或直接在此播放）。</summary>
         [Header("打字音（占位，未接入）")]
         [Tooltip("预留：将来用真实打字音 clip 替换程序化占位音。当前不会发声。")]
@@ -154,6 +167,9 @@ namespace MRS.Core.UI
         private Label _contentLabel;
         private Label _continueHint;
         private Label _tooltip;
+
+        private VisualElement _portraitSlot;   // 立绘槽位（左），无图时隐藏
+        private VisualElement _panelText;       // 文本列（名 + 正文 + 继续提示）
 
         private VisualElement _dustPanel;
         private VisualElement _dustFill;
@@ -449,6 +465,7 @@ namespace MRS.Core.UI
             _container.Add(_choices);
 
             _panel = new VisualElement();
+            _panel.style.flexDirection = FlexDirection.Row;   // 左立绘 + 右文本，两栏布局
             _panel.style.backgroundColor = new StyleColor(ColPanelBg);
             _panel.style.paddingTop = 16;
             _panel.style.paddingBottom = 14;
@@ -467,6 +484,36 @@ namespace MRS.Core.UI
             _panel.style.borderLeftColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
             _panel.style.borderRightColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
 
+            // 立绘槽位：固定宽、不伸缩；默认隐藏，文本列占满整宽（无图时排版与改前完全一致）
+            _portraitSlot = new VisualElement();
+            _portraitSlot.style.width = 110;
+            _portraitSlot.style.height = 150;
+            _portraitSlot.style.marginRight = 16;
+            _portraitSlot.style.flexShrink = 0;
+            _portraitSlot.style.alignItems = Align.Center;
+            _portraitSlot.style.justifyContent = Justify.Center;
+            _portraitSlot.style.borderTopLeftRadius = 8;
+            _portraitSlot.style.borderTopRightRadius = 8;
+            _portraitSlot.style.borderBottomLeftRadius = 8;
+            _portraitSlot.style.borderBottomRightRadius = 8;
+            _portraitSlot.style.borderTopWidth = 1;
+            _portraitSlot.style.borderBottomWidth = 1;
+            _portraitSlot.style.borderLeftWidth = 1;
+            _portraitSlot.style.borderRightWidth = 1;
+            _portraitSlot.style.borderTopColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
+            _portraitSlot.style.borderBottomColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
+            _portraitSlot.style.borderLeftColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
+            _portraitSlot.style.borderRightColor = new StyleColor(new Color(0.32f, 0.29f, 0.38f));
+            _portraitSlot.style.display = DisplayStyle.None;   // 默认隐藏，出图即显示
+            _panel.Add(_portraitSlot);
+
+            // 文本列：占据除立绘外的全部宽度；立绘隐藏时它自然占满整宽
+            _panelText = new VisualElement();
+            _panelText.style.flexDirection = FlexDirection.Column;
+            _panelText.style.flexGrow = 1;
+            _panelText.style.flexShrink = 1;
+            _panel.Add(_panelText);
+
             // 说话人（名在左、正文在下）
             _nameLabel = new Label();
             _nameLabel.style.fontSize = 19;
@@ -474,7 +521,7 @@ namespace MRS.Core.UI
             _nameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
             _nameLabel.style.marginBottom = 6;
             _nameLabel.style.unityTextAlign = TextAnchor.UpperLeft;
-            _panel.Add(_nameLabel);
+            _panelText.Add(_nameLabel);
 
             // 正文：自动换行、不用省略号截断（防腐层红线：叙事文本禁止截断）
             _contentLabel = new Label();
@@ -482,7 +529,7 @@ namespace MRS.Core.UI
             _contentLabel.style.color = new StyleColor(ColText);
             _contentLabel.style.whiteSpace = WhiteSpace.Normal;
             _contentLabel.style.flexWrap = Wrap.Wrap;
-            _panel.Add(_contentLabel);
+            _panelText.Add(_contentLabel);
 
             // 「继续」提示：只在无选项且打字完成时出现
             _continueHint = new Label("▽");
@@ -491,9 +538,9 @@ namespace MRS.Core.UI
             _continueHint.style.unityTextAlign = TextAnchor.LowerRight;
             _continueHint.style.marginTop = 4;
             _continueHint.style.display = DisplayStyle.None;
-            _panel.Add(_continueHint);
+            _panelText.Add(_continueHint);
 
-            // 点击对话框 = 跳过打字 / 线性推进
+            // 点击对话框 = 跳过打字 / 线性推进（挂在最外层 _panel 上，含立绘区也可点）
             _panel.RegisterCallback<ClickEvent>(_ => OnAdvancePressed());
 
             _container.Add(_panel);
@@ -548,6 +595,9 @@ namespace MRS.Core.UI
                 ? DisplayStyle.None
                 : DisplayStyle.Flex;
 
+            // 立绘槽位：按说话人解析；无图自动隐藏（排版回退到纯文本）
+            RefreshPortrait(node.speaker);
+
             _continueHint.style.display = DisplayStyle.None;
             BuildChoices(node);
 
@@ -565,6 +615,32 @@ namespace MRS.Core.UI
             {
                 _typeCoroutine = StartCoroutine(Typewriter(text));
             }
+        }
+
+        /// <summary>
+        /// 按当前说话人刷新立绘槽位。
+        /// 解析返回 null（或无订阅 / 旁白无角色）→ 隐藏槽位，对话框回到纯文本布局，
+        /// 打字机区与宽高完全不受影响；有图则显示，宽度固定 110 不挤压文本列。
+        /// </summary>
+        private void RefreshPortrait(string speaker)
+        {
+            Sprite sprite = null;
+            if (PortraitResolver != null)
+            {
+                try { sprite = PortraitResolver(speaker); }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"[DialogueUI] PortraitResolver 抛异常（speaker={speaker}）：{e.Message}");
+                }
+            }
+
+            if (sprite == null)
+            {
+                _portraitSlot.style.display = DisplayStyle.None;
+                return;
+            }
+            _portraitSlot.style.backgroundImage = new StyleBackground(sprite);
+            _portraitSlot.style.display = DisplayStyle.Flex;
         }
 
         /// <summary>
