@@ -166,6 +166,7 @@ namespace MRS.EditorTools
                     jumpToNodeId = string.IsNullOrWhiteSpace(b.jumpToNodeId)
                         ? "" : b.jumpToNodeId.Trim(),
                     nodeKind = ParseNodeKind(b.nodeKind, b.jumpToAddress),
+                    diaryNote = b.diaryNote,
                     choices = b.choices,
                 });
             }
@@ -249,6 +250,9 @@ namespace MRS.EditorTools
                         jumpToAddress = Get(f, "jumpToAddress"),
                         jumpToNodeId = Get(f, "jumpToNodeId"),
                         nodeKind = Get(f, "nodeKind"),
+                        // 节点级日记：仅「非选项行」（即本节点的首行/叙事行）才写入节点，
+                        // 避免与选项行的 diaryNote（属于 DialogueChoice）冲突导致重复写入。
+                        diaryNote = Get(f, "diaryNote"),
                     };
                     groups[nodeId] = b;
                     source[nodeId] = fileTag;
@@ -386,6 +390,7 @@ namespace MRS.EditorTools
             public string jumpToAddress;
             public string jumpToNodeId;
             public string nodeKind;
+            public string diaryNote;
             public List<DialogueChoice> choices = new List<DialogueChoice>();
         }
 

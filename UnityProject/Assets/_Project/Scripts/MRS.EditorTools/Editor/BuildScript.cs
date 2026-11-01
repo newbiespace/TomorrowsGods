@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 
 namespace MRS.EditorTools
@@ -85,7 +87,19 @@ namespace MRS.EditorTools
                       "\n未启用：" + string.Join("、", ExcludedSceneNames));
         }
 
-        [MenuItem("MRS/构建/Demo/② 构建 Demo（Windows64） %#D")]
+        [MenuItem("MRS/构建/Demo/② 构建 Demo（先跑 EditMode 单测，全绿才出包 + 附试玩指南 ZIP） %#D")]
+        public static void BuildDemoAfterTests()
+        {
+            Debug.Log("[构建] 开始：先跑全部 EditMode 单测，全绿才出包并附试玩指南 ZIP。");
+            var api = new TestRunnerApi();
+            api.RegisterCallbacks(new BuildAfterTestsCallback());
+            api.Execute(new ExecutionSettings
+            {
+                filters = new[] { new Filter { testMode = TestMode.EditMode } }
+            });
+        }
+
+        [MenuItem("MRS/构建/Demo/④ 仅构建 Demo（跳过单测，快速出包）")]
         public static void BuildDemo()
         {
             string path = $"{DemoOutputDir}/{DemoExeName}";
@@ -368,6 +382,89 @@ namespace MRS.EditorTools
 
             list.Sort(StringComparer.Ordinal);
             return list;
+        }
+
+        // ============ 出包后：附试玩指南 + 打包 ZIP ============
+
+        /// <summary>
+        /// 单测全绿后的收尾：把试玩指南复制进包目录，再把整个包（含 .exe 与指南）压成 ZIP。
+        ///
+        /// 【为什么指南要随包走】
+        /// Demo 发出去，玩家/同事大概率只解压一次就双击 .exe。指南若不进包，
+        /// 它就会孤零零躺在仓库里，没人看。随包附上，等于把「怎么玩、怎么反馈」塞到玩家手边。
+        ///
+        /// 【ZIP 路径】放在 Builds/ 根（包目录的上级），避免「zip 里又套一个同名 zip」的尴尬。
+        /// </summary>
+        private static void PackageDemoWithGuide(string buildDir)
+        {
+            if (string.IsNullOrEmpty(buildDir) || !Directory.Exists(buildDir)) return;
+
+            // 1) 复制试玩指南
+            string guideSrc = Path.Combine(Application.dataPath, "..", "..", "Docs",
+                "70-发行与运营", "02-Demo试玩指南.md");
+            if (File.Exists(guideSrc))
+            {
+                string guideDst = Path.Combine(buildDir, "02-Demo试玩指南.md");
+                File.Copy(guideSrc, guideDst, true);
+                Debug.Log($"[构建] 已复制试玩指南 → {Path.GetFullPath(guideDst)}");
+            }
+            else
+            {
+                Debug.LogWarning($"[构建] 找不到试玩指南（{guideSrc}），跳过复制。");
+            }
+
+            // 2) 整个包目录压成 ZIP
+            try
+            {
+                string zipPath = Path.Combine(buildDir, "..", "TomorrowsGods_Demo.zip");
+                if (File.Exists(zipPath)) File.Delete(zipPath);
+                ZipFile.CreateFromDirectory(buildDir, zipPath);
+                Debug.Log($"[构建] 已生成 ZIP → {Path.GetFullPath(zipPath)}");
+            }
+            catch (Exception e)
+            {
+                // 压缩失败不该让整次出包判定为失败——包本身已经好了，只是没打成 zip。
+                Debug.LogWarning($"[构建] 生成 ZIP 失败（不影响包本身）：{e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 单测跑完的回调：全绿才继续出包 + 附指南 ZIP；否则中止并告警。
+        ///
+        /// 【为什么用回调而不是同步等】
+        /// TestRunnerApi 是异步的（单测在独立 AppDomain 中跑），没有「阻塞等到结束」的同步 API。
+        /// 实现 Unity 测试框架的公开 <see cref="ICallbacks"/> 接口，在 RunFinished 里接棒是最标准做法。
+        /// </summary>
+        private class BuildAfterTestsCallback : ICallbacks
+        {
+            public void RunStarted(ITestAdaptor testsToRun) { }
+            public void TestStarted(ITestAdaptor test) { }
+            public void TestFinished(ITestResultAdaptor result) { }
+
+            public void RunFinished(ITestResultAdaptor result)
+            {
+                int failed = result.FailCount;
+                int inconclusive = result.InconclusiveCount;
+                int skipped = result.SkipCount;
+
+                if (failed == 0 && inconclusive == 0 && skipped == 0)
+                {
+                    Debug.Log($"[构建] 单测全绿（通过 {result.PassCount} 项）。继续出包……");
+                    string path = $"{DemoOutputDir}/{DemoExeName}";
+                    if (BuildDemoInternal(path, false))
+                    {
+                        PackageDemoWithGuide(Path.GetDirectoryName(Path.GetFullPath(path)));
+                        Debug.Log($"[构建] ✅ Demo 已出包并附试玩指南 ZIP：{Path.GetFullPath(path)}");
+                        EditorUtility.RevealInFinder(Path.GetDirectoryName(Path.GetFullPath(path)));
+                    }
+                }
+                else
+                {
+                    Debug.LogError(
+                        $"[构建] ❌ 单测未全绿：失败 {failed} / 未定论 {inconclusive} / 跳过 {skipped}，" +
+                        "已中止出包。请先修复单测再打包。");
+                }
+            }
         }
     }
 }

@@ -98,6 +98,15 @@ namespace MRS.Core.Dialogue
         /// <summary>本节点是否埋了图鉴条目。</summary>
         public bool IsCollectNode => !string.IsNullOrWhiteSpace(collectCodexId);
 
+        /// <summary>
+        /// 【P3.5 日记系统】节点级日记文本。非空时，玩家推进到本节点即写入「你的一生」。
+        /// 用于没有玩家选项的叙事高光（小满给猪改名、老周的话、明天见 等）——
+        /// 这些时刻无法靠 DialogueChoice.diaryNote 记录，只能靠节点级写入。
+        /// 与 choices[].diaryNote 互补，二者最终都走 <see cref="DialogueRunner"/> 的同一种日记写入。
+        /// CSV 中由「非选项行」的 diaryNote 列填充（见 CsvImporter）。
+        /// </summary>
+        public string diaryNote;
+
         /// <summary>选择项。为空则为普通台词节点（靠 nextNodeId 续接）。</summary>
         public List<DialogueChoice> choices;
     }
@@ -205,6 +214,13 @@ namespace MRS.Core.Dialogue
 
         private DialogueNode _current;
 
+        /// <summary>
+        /// 本对话实例内已写入日记的节点 id 集合。防同一节点因跳转 / 回溯被重复写入日记
+        /// （例如主线自然推进与章节步骤 startDialogue 都指向 f01 时，只记一次）。
+        /// 重开对话由场景重载重建实例，集合自然清空，无需手动 Reset。
+        /// </summary>
+        private readonly HashSet<string> _diaryNodeWritten = new HashSet<string>();
+
         /// <summary>当前节点，无数据时为 null。</summary>
         public DialogueNode CurrentNode => _current;
 
@@ -265,6 +281,41 @@ namespace MRS.Core.Dialogue
         /// </summary>
         private MRS.Core.Save.SaveSystem Save =>
             saveSystem != null ? saveSystem : (saveSystem = MRS.Core.Save.SaveSystem.Instance);
+
+        /// <summary>
+        /// 统一的日记写入入口（节点级与选择级共用）。
+        /// day 取自 DayClock（当前游戏天数），text 取传入文案，mood 缺省回落 calm。
+        /// </summary>
+        private void AppendDiary(string text, string mood)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            var save = Save;
+            if (save == null || save.Current == null) return;
+
+            save.Current.diary.Add(new MRS.Core.Save.SaveData.DiaryEntry
+            {
+                day = DayClock.CurrentDay,
+                text = text.Trim(),
+                mood = string.IsNullOrWhiteSpace(mood) ? "calm" : mood,
+            });
+        }
+
+        /// <summary>
+        /// 由节点说话人推导日记心情（节点级日记无 rewardDimension 可用）。
+        /// 小满=温柔、老周/执念藤=安心、小灯/阿萤=好奇，其余回落平静。
+        /// </summary>
+        private static string ResolveNodeMood(string speaker)
+        {
+            switch (speaker)
+            {
+                case "小满": return "tender";
+                case "老周": return "safe";
+                case "小灯": return "curious";
+                case "阿萤": return "curious";
+                case "执念藤": return "safe";
+                default: return "calm";
+            }
+        }
 
         /// <summary>从默认图（Inspector 上的 graph）的某个节点开始。</summary>
         public void StartDialogue(string startNodeId, Action onComplete = null)
@@ -339,6 +390,15 @@ namespace MRS.Core.Dialogue
 
             _current = node;
             OnNodeChanged?.Invoke(node);
+
+            // 【P3.5】节点级日记：旁白/角色台词也能写进「你的一生」
+            // （小满命名、老周的话、明天见 等没有玩家选项的高光时刻）。
+            // 用 nodeId 去重，避免同一节点因跳转/回溯被重复写入。
+            if (!string.IsNullOrWhiteSpace(node.diaryNote) && !_diaryNodeWritten.Contains(node.nodeId))
+            {
+                _diaryNodeWritten.Add(node.nodeId);
+                AppendDiary(node.diaryNote, ResolveNodeMood(node.speaker));
+            }
         }
 
         /// <summary>选择某个选项。</summary>
@@ -359,16 +419,9 @@ namespace MRS.Core.Dialogue
             ApplyReward(choice);
 
             // 关键：把选择写入日记。这是「你的日记就是玩家的一生」的机械表达。
-            var save = Save;
-            if (!string.IsNullOrWhiteSpace(choice.diaryNote) && save != null)
+            if (!string.IsNullOrWhiteSpace(choice.diaryNote))
             {
-                var entry = new MRS.Core.Save.SaveData.DiaryEntry
-                {
-                    day = DayClock.CurrentDay,
-                    text = choice.diaryNote,
-                    mood = ResolveDiaryMood(choice),
-                };
-                save.Current.diary.Add(entry);
+                AppendDiary(choice.diaryNote, ResolveDiaryMood(choice));
             }
 
             // 【T-02】选了就解锁：与节点级共用 UnlockCodex（幂等，重复选不叠加）。

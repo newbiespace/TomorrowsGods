@@ -148,10 +148,22 @@ namespace MRS.Core.UI
             _root.style.display = DisplayStyle.None;
             root.Add(_root);
 
+            // 整卡包进一个垂直滚动容器：1080p 一屏装得下（不出现滚动条），
+            // 720p（Steam Deck）装不下时整体可滚动，避免「导出你的一生」长文 / 底部按钮被裁切。
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.style.width = Length.Percent(92f);
+            scroll.style.maxWidth = 680f;
+            scroll.style.maxHeight = Length.Percent(94f);
+            scroll.style.paddingLeft = 0f;
+            scroll.style.paddingRight = 0f;
+            scroll.style.paddingTop = 0f;
+            scroll.style.paddingBottom = 0f;
+            scroll.style.backgroundColor = new Color(0f, 0f, 0f, 0f); // 透明，卡片自带底色与边框
+            _root.Add(scroll);
+
             var card = new VisualElement();
-            // 宽度改为百分比 + 像素上限：窄屏自动收缩，不溢出。
-            card.style.width = Length.Percent(92f);
-            card.style.maxWidth = 680f;
+            // 宽度撑满滚动容器（容器已限制 92% / 680px），不再自身二次收窄。
+            card.style.width = Length.Percent(100f);
             card.style.paddingLeft = 34f;
             card.style.paddingRight = 34f;
             card.style.paddingTop = 30f;
@@ -169,7 +181,7 @@ namespace MRS.Core.UI
             card.style.borderRightColor = Border;
             card.style.borderTopColor = Border;
             card.style.borderBottomColor = Border;
-            _root.Add(card);
+            scroll.Add(card);
 
             var title = new Label(titleText);
             title.style.fontSize = 44f;
