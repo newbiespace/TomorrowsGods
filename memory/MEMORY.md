@@ -43,7 +43,8 @@
 - ⚠️ **沙箱仍无法启动 Unity Editor**（`Unity.dll failed to load`，PowerShell `Process.Start` 被拦）→ 任何需要开编辑器验证的步骤都必须由用户在本机执行。
 - ✅ **unity-mcp 已连通（2026-10-31 WorkBuddy 验证；2026-11-02 Qoder 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
   - **Qoder 端（2026-11-02 已打通）**：用户级 `~/.qoder-cn/settings.json` 新增 `mcpServers.unity-mcp`（`url: http://127.0.0.1:8080/mcp`, `timeout: 60000`），App 识别为 streamableHttp、status ready、**49/49 工具**加载；`manage_scene(get_active)` 实时返回 LayerSandbox（28 根节点），与 WorkBuddy 结果一致。同日确认工具已注入 Qoder **活动会话**（会话内直调 `manage_scene` 成功），后续任务可直接使用 `read_console` / `run_tests` 等全量工具。
-- ❌ **T-01 无产出**，`DialogueGraph/Editor` 目录不存在；第 2 章详稿未写。
+- ✅ **T-01 已交付并验收**（2026-10-29 完成，提交 `d4a2044`；`DialogueGraph/Editor` 工具链在 `MRS.EditorTools/Editor/DialogueGraph/`，A1 0 error 已回填）。第 2 章及以后仍只有大纲（`docs/50-剧本/02-第2至5章剧情大纲-个人版.md`），**详稿未写** —— P0 待办。
+
 
 ## 建议下一步顺序
 
@@ -91,7 +92,7 @@
 
 - T-01 GraphView 编辑器：**完成**（提交 `d4a2044`，A1 已由用户验证 0 error）。
 - 第 1 章《小猪的新房》骨架：**完成**（`dialogue_ch1.csv` 116 节点 / 21 选项，CSV 导入管线 `%#D`）。
-- T-04 运行时对话 UI：**代码完成，A1 待回填**（`DialogueUI.cs` 1084 行 + `SetupDialogueScene.cs` 菜单 `%#t` + 报告 `docs/60-执行/06`）。
+- T-04 运行时对话 UI：**已验收（2026-11-03 A1 通过）**（`DialogueUI.cs` 1084 行 + `SetupDialogueScene.cs` 菜单 `%#t` + 报告 `docs/60-执行/06`）。A1 由 unity-mcp 直连编辑器实测：Console 0 error/warning、三程序集全 LOADED、EditMode **31/31 通过**、`DialogueTest.unity` 场景已生成并接线（DialogueRunner + DialogueUI + UIDocument）且在 Build Settings。**仍待用户目视**：§7.2 Play 模式观感清单（打字机节奏、首项高亮、灰显抖动、ch1 `f08` 分支闭环）。
 - **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。
 - **asmdef 事实**：`MRS.Core.asmdef` 已加 `Unity.InputSystem` 引用（自定义 asmdef 不会自动获得 autoReferenced 包程序集；证据：`MRS.Core.rsp` 265 条引用里没有它）。
 - **待办 P1**：心尘（Dust，上限 20）无存档字段、数据字典也无键 → 接心尘系统前必须先补 `90-技术规范/01` + SaveData v2 + 迁移器。UI 侧已留 `DialogueUI.SetHeartDust(int)`。

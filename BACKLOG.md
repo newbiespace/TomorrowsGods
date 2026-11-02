@@ -4,7 +4,7 @@
 > 未来配置远程并启用 GitHub Issues 后，真源切换为 GitHub Issues，本文件转为索引快照，每次合并 PR 时同步。
 
 ## 进行中
-- [ ] **T01 — GraphView 对话编辑器**：分支 `task/T01-dialogue-graphview`；规格见 `docs/60-执行/04-任务规格-T01-GraphView对话编辑器.md`，交付报告见 `docs/60-执行/05-T01交付报告-GraphView对话编辑器.md`。
+- [ ] **T04 — 运行时对话 UI（观感实测）**：代码与 A1 均已通过（2026-11-03，unity-mcp 实测：Console 0 error、EditMode 31/31、`DialogueTest.unity` 已生成接线）；分支 `task/T04-runtime-dialogue-ui-verification` 仅回填验收文档。**剩余动作在人类一侧**：按 `docs/60-执行/06` §7.2 点 Play 目视确认打字机节奏、首项 `▸` 高亮、灰显抖动、ch1 `f08` 分支闭环。
 
 ## 待办（按优先级分组）
 
@@ -17,6 +17,8 @@
 - [ ] `concept-art/` 概念图量产与风格校验（参考 `docs/20-美术/05-第一批量产提示词清单.md`）。
 - [ ] 五维心灵系统（courage / tenderness / knowledge / protection / childlike）数值与演出打磨。
 - [ ] 运行时对话 UI 多分辨率适配回归（720p / Steam Deck）。
+- [ ] **心尘（heartDust）系统接入**：`DialogueUI.SetHeartDust` 已就位但数据缺位 —— 需先补 `docs/90-技术规范/01-数据字典与命名总表.md` 的 `heartDust` 键 → `SaveData` schemaVersion 2 + 迁移器 → 再回接 UI（上限 20，当前恒为 0）。
+- [ ] **对话内容校验规则**：全灰选项节点会让玩家卡死，需并入 `DialogueGraph.Validate()`（当前第 1 章数据无此情况，属前置防线）。
 
 ### P2（中优先级 / 规划中）
 - [ ] Steam Deck 真机验证。
@@ -24,6 +26,7 @@
 - [ ] 音效 / 音乐素材整合与触发逻辑。
 
 ## 近期已完成（近 10 条，带 commit hash）
+- `d4a2044` — **T01 GraphView 对话编辑器**（2026-10-29 交付，A1 0 error；规格 `docs/60-执行/04`、报告 `docs/60-执行/05`；2026-11-03 关闭）
 - `1651cbe` — record known protected residue in MEMORY.md
 - `7227553` — fix BACKLOG source-of-truth wording
 - `a173038` — clarify BACKLOG fallback switch-to-index condition
@@ -33,7 +36,6 @@
 - `ee2d0dc` — strengthen AGENTS.md hard rules
 - `3550802` — add .editorconfig (CRLF, C#/Markdown conventions)
 - `b02f6fc` — add shared memory scaffold (AGENTS.md, memory/, .workbuddy redirect pointer)
-- `cb10803` — sync doc paths (lowercase) + generalize AI-tool references to multi-AI-tool collaboration
 
 ## 任务领取流程
 1. **认领**：从 GitHub Issues 认领任务（无远程时从本文件「待办」认领），记录编号。
