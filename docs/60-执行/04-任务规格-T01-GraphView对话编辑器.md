@@ -7,7 +7,7 @@
 | 状态 | **待下发** |
 | 目标执行者 | AI 智能体（unity-mcp 已接入） |
 | 预估工期 | 3–5 天（智能体执行，含自检） |
-| 前置依赖 | Unity 6.3 LTS 工程 + `UnityProject/` 已复制进工程 + unity-mcp 已连通 |
+| 前置依赖 | Unity 6.3 LTS 工程 + `unity-project/` 已复制进工程 + unity-mcp 已连通 |
 | 关联文档 | `30-技术/03` 第 6 章 / `40-开发/03` 6.2 节 / `50-剧本/02` 第 2 章大纲 |
 | 交付物 | 4 个 .cs 文件 + 1 个 .md 说明，全部落在 `Assets/_Project/Scripts/MRS.EditorTools/Editor/DialogueGraph/` |
 

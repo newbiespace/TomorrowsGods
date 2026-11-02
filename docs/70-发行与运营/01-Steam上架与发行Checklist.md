@@ -32,7 +32,7 @@
 ## 1. Steamworks 配置 Checklist
 
 ### 1.1 基础配置
-- [ ] 完成 Steam Direct 注册，缴纳 $100，创建应用获得 **AppID**（记录到 `Docs/...` 发行台账）。
+- [ ] 完成 Steam Direct 注册，缴纳 $100，创建应用获得 **AppID**（记录到 `docs/...` 发行台账）。
 - [ ] 配置 **Store Presence**：类型 = 游戏；发行商 / 开发者名称；支持语言勾选 zh-CN / English / Japanese。
 - [ ] 填写 **成人内容调查（SDK）**：本作为治愈无暴力，**评级倾向 ESRB E / PEGI 3**（最终以评级机构为准）。
 - [ ] 填写 **AI 生成内容披露**（见 §2.3）。

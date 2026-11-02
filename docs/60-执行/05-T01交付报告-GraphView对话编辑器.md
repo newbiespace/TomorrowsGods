@@ -4,7 +4,7 @@
 |---|---|
 | 版本 | **v1.0** |
 | 状态 | **待你回填 Unity Console 结果**（详见 §2） |
-| 执行者角色 | AI 智能体 |
+| 执行者角色 | AI 工具 |
 | 最后更新 | 2026-10-29 |
 | 对应规格 | `60-执行/04-任务规格-T01-GraphView对话编辑器.md` |
 | 分支 / 基线 | `task/T01-dialogue-graphview` ／ tag `task-T01-before`（`e0fc30e`） |
@@ -20,7 +20,7 @@
 | `DialogueGraphViewModel.cs` | 758 | 数据⇄视图双向转换；45 字校验、AutoLayout、坐标持久化、Dispose |
 | `README.md` | 111 | 快捷键、增删改操作、condition 速查表、已知限制、重写提醒 |
 
-**路径**：`UnityProject/Assets/_Project/Scripts/MRS.EditorTools/Editor/DialogueGraph/`（与规格 3.1 一致，未新建 asmdef）
+**路径**：`unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/DialogueGraph/`（与规格 3.1 一致，未新建 asmdef）
 
 ---
 
@@ -192,8 +192,8 @@ Unity 只认先注册的那条，另一个静默失效。
 
 ### 5-5 `unity-mcp` 仍未安装
 
-`~/.workbuddy/mcp.json` 不存在。后果：执行纪律第 4 条要求的
-"智能体必须自己用 unity-mcp 读 Console 并把原文贴进报告"**无法满足**，
+各 AI 工具的 MCP 配置文件（如 WorkBuddy 的 `~/.workbuddy/mcp.json`、Cursor 的 `.cursor/mcp.json`）不存在。后果：执行纪律第 4 条要求的
+"AI 工具必须自己用 unity-mcp 读 Console 并把原文贴进报告"**无法满足**，
 A1 只能由你代跑。这是流程上真实存在的缺口。
 
 ---
@@ -347,7 +347,7 @@ A1 只能由你代跑。这是流程上真实存在的缺口。
 | 选项奖励 `rewardDimension` / `rewardAmount` | `DialogueRunner.cs`（`DialogueChoice`）+ `SaveSystem.cs`（`AddHeartDimension`）+ `ApplyReward()` | 选项选中后写五维属性，落实"获得童心"等叙事后果 | 删三处字段/方法 |
 | 对话图 CSV 导入 | `MRS.EditorTools/Editor/CsvImporter.cs`（`ImportDialogueCh1`，菜单 `MRS/工具/从 CSV 导入对话图（ch1） %#D`） | 读 `dialogue_ch1.csv`，按 `nodeId` 分组重建 `DialogueGraph_ch1.asset`（保留 guid，覆盖式刷新）+ `Validate()` 报断链 | 删方法 |
 
-**第 1 章数据已落盘**：`UnityProject/Assets/_Project/Data/CSV/dialogue_ch1.csv`
+**第 1 章数据已落盘**：`unity-project/Assets/_Project/Data/CSV/dialogue_ch1.csv`
 — **116 节点 / 21 选项**，A–F 六节拍齐全（A 42 行 · B 17 · C 9 · D 14 · E 19 · F 36），
 气泡全部 ≤45 字、选项全部 ≤20 字（生成器脚本逐条校验通过），**零断链**。
 
