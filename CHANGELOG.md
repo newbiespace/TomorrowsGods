@@ -8,8 +8,11 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- T-04 交付报告新增 §7.1.1「A1 实测记录」与 §10「红线自检」：验收证据改由 unity-mcp 直连 Unity 编辑器实测取得（Console 0 error/warning、三程序集全加载、EditMode 31/31、`DialogueTest.unity` 场景已生成接线并进 Build Settings）。
 
 ### Changed
+- `BACKLOG.md`：T01 关闭并移入「近期已完成」，「进行中」换为 T04 的观感实测项（Play 模式目视确认，人类侧动作）。
+- `memory/MEMORY.md`：T-04 状态由「A1 待回填」改为「已验收」；清除阻塞链中与事实矛盾的旧条目「T-01 无产出」。
 
 ### Fixed
 
