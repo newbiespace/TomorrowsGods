@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files and enforce CRLF on checkout
+* text=auto eol=crlf
+
+# Explicit CRLF enforcement for source and documentation text
+*.md text eol=crlf
+*.cs text eol=crlf
+*.txt text eol=crlf
