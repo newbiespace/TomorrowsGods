@@ -104,3 +104,8 @@
 - 中文沟通，技术细节详尽、善用表格。
 - 排期一律按「个人 + 多 AI 工具协作」，不按团队规模假设。
 - 技术栈默认 Unity，不因成本/特性差异建议换引擎（含 unity-mcp 生态价值）。
+
+## 已知受保护残留（Known Protected Residue）
+
+- `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/Setup/SetupURP2D.cs` 第 11、16 行仍含旧 `Docs/` 路径注释（第 11 行指向 `Docs/30-技术/03-Unity技术栈方案（个人AI开发版）`，第 16 行指向 `Docs/90-技术规范/02`）。因 `AGENTS.md` §7 硬约束「不改 MRS.EditorTools/」，本批次（P3，2026-11-02）未予修正，登记为已知受保护残留；待未来解除该约束或统一处理路径引用时一并修正。
+- 本批次扫描（含 `git grep` 全仓 `.cs`/`.md`）未发现其他同类受保护残留（其余旧 `Docs/` 注释已于 P2 在 `MRS.Core` 内修正，不在 `MRS.EditorTools/` 下）。
