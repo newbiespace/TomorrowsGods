@@ -42,7 +42,7 @@
 - ✅ **(已解决 2026-10-29) Unity 工程初始化**：用户已在 Unity Hub 用 6000.3.13f1 打开过 `unity-project/`，全部配置目录已生成。剩余动作：补齐 `Packages/manifest.json`（已完成，9 个包）+ 跑一次 `MRS/工程配置/一键配置 URP 2D 管线`（脚本已就位）+ 补 commit 把 `ProjectSettings/`、`Packages/` 纳入版本控制（目前仍 untracked）。
 - ⚠️ **沙箱仍无法启动 Unity Editor**（`Unity.dll failed to load`，PowerShell `Process.Start` 被拦）→ 任何需要开编辑器验证的步骤都必须由用户在本机执行。
 - ✅ **unity-mcp 已连通（2026-10-31 WorkBuddy 验证；2026-11-02 Qoder 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
-  - **Qoder 端（2026-11-02 已打通）**：用户级 `~/.qoder-cn/settings.json` 新增 `mcpServers.unity-mcp`（`url: http://127.0.0.1:8080/mcp`, `timeout: 60000`），App 识别为 streamableHttp、status ready、**49/49 工具**加载；`manage_scene(get_active)` 实时返回 LayerSandbox（28 根节点），与 WorkBuddy 结果一致。注：连接器添加后需**新会话**才会把 unity-mcp 工具注入对话工具列表。
+  - **Qoder 端（2026-11-02 已打通）**：用户级 `~/.qoder-cn/settings.json` 新增 `mcpServers.unity-mcp`（`url: http://127.0.0.1:8080/mcp`, `timeout: 60000`），App 识别为 streamableHttp、status ready、**49/49 工具**加载；`manage_scene(get_active)` 实时返回 LayerSandbox（28 根节点），与 WorkBuddy 结果一致。同日确认工具已注入 Qoder **活动会话**（会话内直调 `manage_scene` 成功），后续任务可直接使用 `read_console` / `run_tests` 等全量工具。
 - ❌ **T-01 无产出**，`DialogueGraph/Editor` 目录不存在；第 2 章详稿未写。
 
 ## 建议下一步顺序
