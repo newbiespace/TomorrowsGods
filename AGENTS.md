@@ -40,3 +40,13 @@
 
 ## 6. 红线自检（每次交付后必做）
 > 一句话自检：**本次输出是否违反了上述任何一条红线？** 若违反，立即说明并修正。
+
+## 7. 硬约束（Hard Rules）
+- **禁止直接 push main**：所有改动必须走「分支 + PR」流程，经人类 review 合并；AI 工具不得直接推送 `main` / `master`。
+- **敏感内容需人工审批**：涉及 `README.md`、冻结基线（freeze baseline）、五条设计红线及其相关表述的修改，**必须人工审批后方可提交**，AI 工具不得擅自落地。
+- **提交纪律（commit discipline）**：
+  - 一个 commit 一个意图（one intent per commit）；
+  - 重命名（rename）与内容修改（content change）必须分开提交；
+  - **禁止 `git add -A`**：只 `add` 明确的文件，避免误带未跟踪 / 设备名文件入库。
+- **设备名文件禁止入库**：`nul` / `con` / `aux` / `prn` / `com1`–`com9` / `lpt1`–`lpt9` 等 Windows 设备名文件**绝不入库**（即便未跟踪也不要 `git add`）。
+  - Windows 下删除设备名文件用长路径前缀：`` `del \?\D://Work//GitHub//Tomorrow-s-Gods//nul` ``（通用形式 `` `del \?\<绝对路径>` ``）。
