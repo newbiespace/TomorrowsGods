@@ -24,16 +24,16 @@
 - [ ] 音效 / 音乐素材整合与触发逻辑。
 
 ## 近期已完成（近 10 条，带 commit hash）
+- `1651cbe` — record known protected residue in MEMORY.md
+- `7227553` — fix BACKLOG source-of-truth wording
+- `a173038` — clarify BACKLOG fallback switch-to-index condition
+- `b74320d` — fix stale Docs/ path references in MRS.Core code comments
+- `89fa315` — log P1 governance batch in shared memory
 - `08d83dd` — enforce CRLF via .gitattributes + normalize legacy LF docs
 - `ee2d0dc` — strengthen AGENTS.md hard rules
 - `3550802` — add .editorconfig (CRLF, C#/Markdown conventions)
 - `b02f6fc` — add shared memory scaffold (AGENTS.md, memory/, .workbuddy redirect pointer)
 - `cb10803` — sync doc paths (lowercase) + generalize AI-tool references to multi-AI-tool collaboration
-- `7dac2f7` — rename dirs to lowercase
-- `3b80224` — feat: 自动补全154篇日记节点，DialogueUI新增立绘插槽，预填皮肤配置模板
-- `c0e8700` — feat: 完成节点级日记数据填充、自动化测试门禁构建与720p适配，准备封版
-- `9c6f7ec` — feat: 完成日记系统，修复天数覆盖暗雷与心情语义Bug，打通导出你的一生流程
-- `ba7d43c` — feat: 支线CSV合并与跨文件断链校验，修复选项错位Bug，新增环境音一键Setup
 
 ## 任务领取流程
 1. **认领**：从 GitHub Issues 认领任务（无远程时从本文件「待办」认领），记录编号。
