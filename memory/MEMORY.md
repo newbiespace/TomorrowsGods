@@ -28,7 +28,7 @@
 - **开发模式**：1 人独立开发 + 多 AI 工具协作（WorkBuddy / Qoder / Cursor / Claude Code 等），无全职团队。权威见 `docs/40-开发/03-个人+AI智能体开发模式方案.md`。
 - **技术栈（用户指定）**：Unity 6.3 LTS（6000.3.x）+ URP 2D Renderer 做 2.5D + C#；5 章，8–10 小时，PC(Steam)+Steam Deck 单一平台。**版本锁死到发布，永不升级**（⚠️ 别用 6.0 LTS，本月停更）。定价 ¥48/¥78。
 - **同图异层定案**：表现层替换（排序组 + Sprite 切换 + 2D 光照切换 + 交叉淡入 0.8s + 局部 UV 呼吸），**不做顶点变形**。
-- **智能体接入**：unity-mcp（CoplayDev, MIT, 49 工具）**已连通**（2026-10-31 验证：WorkBuddy 显示 49/49 工具启用，`manage_scene` 实时调用成功读取 LayerSandbox 场景与 28 根节点）。硬性规则：只在分支工作、禁止删资产、任务前打 tag、产出必过编译。server 地址 `http://127.0.0.1:8080`（mcp.json 用 `localhost:8080` 同样生效）。
+- **智能体接入**：unity-mcp（CoplayDev, MIT, 49 工具）**已连通**（2026-10-31 WorkBuddy / 2026-11-02 Qoder 双端验证：均 49/49 工具，`manage_scene` 实时读取 LayerSandbox 场景与 28 根节点）。硬性规则：只在分支工作、禁止删资产、任务前打 tag、产出必过编译。server 地址 `http://127.0.0.1:8080`（mcp.json 用 `localhost:8080` 同样生效）。
 - **美术**：水彩手绘+四季；AI 只出草稿，**最终资产必须人工重绘+统一上色**（风格一致 + Steam AI 披露合规）。
 - **核心机制**：三层世界栈（现实青禾镇/映界/碎片世界）、五维心灵成长、非暴力共鸣对决、时间跳跃、梦想图鉴与日记。
 - **文档格式红线（CRLF）**：所有 `.md`/`.csv`/`.cs` 必须 CRLF；`git config core.autocrlf=true` 已设，`.gitattributes * text=auto` 归一化。详见 `docs/00-项目规则规范.md`。
@@ -41,8 +41,8 @@
 - ✅ **(已解决) Git 内容未提交**：已 `git add Docs README.md UnityProject`（未提交 `.workbuddy/`），commit `9ee0ee7`（53 文件 / 8794 行），打注解 tag `v0.0.0-skeleton`。`Initial commit` 仍仅含 `.gitattributes/.gitignore/LICENSE`。
 - ✅ **(已解决 2026-10-29) Unity 工程初始化**：用户已在 Unity Hub 用 6000.3.13f1 打开过 `unity-project/`，全部配置目录已生成。剩余动作：补齐 `Packages/manifest.json`（已完成，9 个包）+ 跑一次 `MRS/工程配置/一键配置 URP 2D 管线`（脚本已就位）+ 补 commit 把 `ProjectSettings/`、`Packages/` 纳入版本控制（目前仍 untracked）。
 - ⚠️ **沙箱仍无法启动 Unity Editor**（`Unity.dll failed to load`，PowerShell `Process.Start` 被拦）→ 任何需要开编辑器验证的步骤都必须由用户在本机执行。
-- ✅ **unity-mcp 已连通（2026-10-31 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
-  - 注：该次验证使用 WorkBuddy 客户端；unity-mcp 桥本身与 AI 工具无关，Cursor / Qoder 等其他客户端需各自在本地配置 MCP 入口后验证。
+- ✅ **unity-mcp 已连通（2026-10-31 WorkBuddy 验证；2026-11-02 Qoder 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
+  - **Qoder 端（2026-11-02 已打通）**：用户级 `~/.qoder-cn/settings.json` 新增 `mcpServers.unity-mcp`（`url: http://127.0.0.1:8080/mcp`, `timeout: 60000`），App 识别为 streamableHttp、status ready、**49/49 工具**加载；`manage_scene(get_active)` 实时返回 LayerSandbox（28 根节点），与 WorkBuddy 结果一致。注：连接器添加后需**新会话**才会把 unity-mcp 工具注入对话工具列表。
 - ❌ **T-01 无产出**，`DialogueGraph/Editor` 目录不存在；第 2 章详稿未写。
 
 ## 建议下一步顺序
