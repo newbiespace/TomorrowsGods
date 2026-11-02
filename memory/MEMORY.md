@@ -1,0 +1,106 @@
+# 项目长期记忆：《明日神明》童话风格 RPG
+
+> 项目已于 2026-10-28 从 `D:/AI/GameDesign/明日神明/` 迁至 GitHub 仓库 `D:/Work/GitHub/Tomorrow-s-Gods/`。本文件为**项目共享记忆（共有、工具无关）**，已入库 Git（`memory/`），所有 AI 工具统一读取此处。旧位置 `memory/MEMORY.md` 已改为重定向指针。
+
+## 目录结构（新）
+
+- 仓库根：`D:/Work/GitHub/Tomorrow-s-Gods/`
+- 策划文档：`Tomorrow-s-Gods/docs/`（约 30 份 .md + 美术资产；2026-10-28 重归为 10 个主题文件夹 + 99-Archive，统一 2 位编号 `00–90` 大类；旧版编号 16/17/19/06 为历史引用，文档间互引以当前文件名为准）
+  - `00-提案/`：00 总览与一页纸提案、01 市场与商业分析
+  - `10-核心设计/`：01 世界观设定集、02 玩法系统设计、03 叙事与内容设计、04 设计支柱与验收清单
+  - `20-美术/`：01 角色与美术设定、02 美术概念与风格基准、03 Unity2D 美术量产规范与 AI 提示词库 + 美术方向板.miora + 美术方向板_assets/ + 概念图/
+  - `30-技术/`：02 同图异层技术原型、03 Unity 技术栈方案（个人AI开发版）〔原 01 技术实现方案已归档至 99-Archive〕
+  - `40-开发/`：01 开发流程与里程碑、02 运营与社区方案、03 个人+AI 智能体开发模式
+  - `50-剧本/`：01 第1章完整剧本《小猪的新房》、02 第2–5章剧情大纲
+  - `60-执行/`：01 VerticalSlice 执行方案、02 最小可交付作品-第1章、03 测试与 QA 规范、04 任务规格-T01-GraphView对话编辑器
+  - `70-发行与运营/`：01 Steam 上架与发行 Checklist
+  - `80-体验设计/`：01 UI 与交互规范、02 音频与本地化规范
+  - `90-技术规范/`：01 数据字典与命名总表、02 性能与画质档位规范、03 扩展性架构审计与Mod底线、05 Addressables 引用规范〔04 空缺，用户指定 05〕
+  - `99-Archive/`：01 技术实现方案-已作废（原 30-技术/01，被 03 取代）
+  - 根级：`docs/00-项目规则规范.md`（CRLF 绝对规则）、`docs/00-文档地图.md`（目录索引）
+- Unity 工程：`Tomorrow-s-Gods/unity-project/`
+  - 脚手架已放入 `Assets/_Project/`（17 文件，3 个 asmdef：MRS.Core / MRS.Data / MRS.EditorTools）
+  - ✅ 工程**已被 Unity 6000.3.13f1 初始化**（2026-10-29 核实）：`ProjectSettings/`、`Packages/manifest.json`+`packages-lock.json`、`Library/`、`.meta` 均已生成并编译过（ScriptAssemblies 有 MRS.Core.dll / MRS.Data.dll）。URP 2D 管线配置已由 `MRS/工程配置` 菜单脚本完成。详见 `2026-10-29.md`。
+- 旧目录 `D:/AI/GameDesign/明日神明/` 仅残留空 `Unity脚手架/`（可删）。
+
+## 关键约束（不可动摇）
+
+- **开发模式**：1 人独立开发 + 多 AI 工具协作（WorkBuddy / Qoder / Cursor / Claude Code 等），无全职团队。权威见 `docs/40-开发/03-个人+AI智能体开发模式方案.md`。
+- **技术栈（用户指定）**：Unity 6.3 LTS（6000.3.x）+ URP 2D Renderer 做 2.5D + C#；5 章，8–10 小时，PC(Steam)+Steam Deck 单一平台。**版本锁死到发布，永不升级**（⚠️ 别用 6.0 LTS，本月停更）。定价 ¥48/¥78。
+- **同图异层定案**：表现层替换（排序组 + Sprite 切换 + 2D 光照切换 + 交叉淡入 0.8s + 局部 UV 呼吸），**不做顶点变形**。
+- **智能体接入**：unity-mcp（CoplayDev, MIT, 49 工具）**已连通**（2026-10-31 验证：WorkBuddy 显示 49/49 工具启用，`manage_scene` 实时调用成功读取 LayerSandbox 场景与 28 根节点）。硬性规则：只在分支工作、禁止删资产、任务前打 tag、产出必过编译。server 地址 `http://127.0.0.1:8080`（mcp.json 用 `localhost:8080` 同样生效）。
+- **美术**：水彩手绘+四季；AI 只出草稿，**最终资产必须人工重绘+统一上色**（风格一致 + Steam AI 披露合规）。
+- **核心机制**：三层世界栈（现实青禾镇/映界/碎片世界）、五维心灵成长、非暴力共鸣对决、时间跳跃、梦想图鉴与日记。
+- **文档格式红线（CRLF）**：所有 `.md`/`.csv`/`.cs` 必须 CRLF；`git config core.autocrlf=true` 已设，`.gitattributes * text=auto` 归一化。详见 `docs/00-项目规则规范.md`。
+- **设计支柱**：见 `docs/10-核心设计/04-设计支柱与验收清单.md`，新增内容先对照自检。
+- **最重要交付原则**：第 1 章《小猪的新房》必须可独立成立、随时可发布（见 `docs/60-执行/02-最小可交付作品-第1章.md`）。
+
+## ⚠️ 当前阻塞链（2026-10-28 更新）
+
+- ✅ **(已解决) .gitignore 路径陷阱**：已在 `unity-project/.gitignore` 放入去根锚定的标准 Unity 忽略规则；`git check-ignore` 验证 `unity-project/Library|Temp|Obj|UserSettings|Logs` 均被忽略。
+- ✅ **(已解决) Git 内容未提交**：已 `git add Docs README.md UnityProject`（未提交 `.workbuddy/`），commit `9ee0ee7`（53 文件 / 8794 行），打注解 tag `v0.0.0-skeleton`。`Initial commit` 仍仅含 `.gitattributes/.gitignore/LICENSE`。
+- ✅ **(已解决 2026-10-29) Unity 工程初始化**：用户已在 Unity Hub 用 6000.3.13f1 打开过 `unity-project/`，全部配置目录已生成。剩余动作：补齐 `Packages/manifest.json`（已完成，9 个包）+ 跑一次 `MRS/工程配置/一键配置 URP 2D 管线`（脚本已就位）+ 补 commit 把 `ProjectSettings/`、`Packages/` 纳入版本控制（目前仍 untracked）。
+- ⚠️ **沙箱仍无法启动 Unity Editor**（`Unity.dll failed to load`，PowerShell `Process.Start` 被拦）→ 任何需要开编辑器验证的步骤都必须由用户在本机执行。
+- ✅ **unity-mcp 已连通（2026-10-31 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
+- ❌ **T-01 无产出**，`DialogueGraph/Editor` 目录不存在；第 2 章详稿未写。
+
+## 建议下一步顺序
+
+- 今天：修 `.gitignore` 陷阱 → Unity Hub 打开 `UnityProject` 初始化并配 URP 2D → 校验脚手架编译 → 跑 **Day 3 同图异层原型**（`SkinAnchor`+`WorldStateDirector`，技术闸门）。
+- 本周：`git add` 内容 + 首个 tag → 装 unity-mcp → 正式下发 T-01；并行写第 2 章详稿（不占 Unity 环境）。
+- 排序依据：`docs/16` 明文规定 Day 3 同图异层原型优先级高于编辑器（已知可行 vs 未知举证）。若用户要求「先 T-01」可重排。
+
+## 一致性审计结论（2026-10-28 · 资深制作人&技术总监视角）
+
+> 已完成 Docs 全量地毯式审计 + 代码对照（SaveSystem/DialogueRunner/NpcRecord）。代码为权威基准。
+
+### A. 五维心灵属性 · 权威英文键名（唯一正确，禁止他用）
+| 维度 | 英文键（代码） | 代码位置 |
+|---|---|---|
+| 勇气 | `courage` | SaveSystem.cs:46 / DialogueRunner.cs:164 / NpcRecord.cs:47(顺序) |
+| 温柔 | `tenderness` | 同上 |
+| 知识 | `knowledge` | 同上 |
+| 守护 | `protection` | 同上 |
+| 童心 | `childlike` | 同上 |
+- 顺序固定：勇气/温柔/知识/守护/童心 = index 0–4。条件表达式格式 `维度:符号:值`（符号 lt/le/gt/ge/eq/ne），为空=始终可选。
+- **已发现错误键名（需修）**：16 号 §6.2 写成 `{ courage, warmth, knowledge, guardian, childlike }`（`warmth`/`guardian` 错）；06 号 §5.2 用 `player.gentle`（错）。错键会被 `DialogueRunner.CheckCondition` 判为 -1 → 静默 `return true`（门槛永远通过），是运行时 bug。
+- **19 号裁决已落地**：16 号 §6.2 已改为「扁平单类 `DialogueNode` + 内嵌 `choices[]` + `condition` 字符串」，与脚手架一致；原 7 节点独立类设计已废弃。
+
+### B. 三处最严重冲突（详见审计报告，已交用户复制覆盖）
+1. 维度命名（16 §6.2 / 06 §5.2）— 见 A。
+2. 顶点变形残留（违反纪律#2）：06 §3.2「顶点位移与缩放变形」、§10「顶点位移 Shader」；10 号 §3.4「映界只改顶点与材质」、§3.3「变形着色器」；05 号 NPR/toon 渲染；13 号 §2.3「顶点着色器」误称（实为 UV 位移）。
+3. 美术命名分裂：10 号 §3.3 用 `Env_/Chr_/UI_/FX_` 大写+中文+无 _S/_R，对齐已作废的 06 目录；17 号 §4.3 用 `env_..._S/_R` 小写。两文档色板数值也不一致（10 §3.1 vs 17 §2）。需统一到 17 号，并补 PPU=100 说明。
+
+### C. 引擎/团队残留（多文档，已有顶栏声明但正文仍危险）
+- 06 号：Godot 备选、FMOD 音频、NPR、Switch 平台、15人模块清单、§12.1 旧目录结构（Scripts/Core/World/... 与代码 MRS.Core/MRS.Data/MRS.EditorTools 不符）。顶部虽有「部分作废」声明，但 §3.2/§10/§11/§13/§12.1 未单独标注。
+- 07 / 11 / 10 / 05：仍有 FMOD、Godot、NPR、变形着色器、团队人数（11 号 8–10人/9人、07 号 15–20人）等残留（11/07 顶部有「已被 14 取代」声明）。
+- 14 号、15 号、02-最小可交付：已正确替换（Godot→Unity、NPR→2D、顶点变形→表现层替换、FMOD→Unity Audio、Switch→取消）。
+
+### D. 缺失文档（2026-10-28 已全部补齐）
+用户「缺失文档清单」5 项 + 早前 UI 规范，共 6 份，现已全部落地、互相引用且编号互引一致：
+- ✅ `docs/80-体验设计/01-UI与交互规范.md`（UI/交互四屏流转 + 五维 UI 对接 + 无障碍）。
+- ✅ `docs/80-体验设计/02-音频与本地化规范.md`（Unity Audio 自适应三层 + 事件命名 + Unity Localization Key 提取）。
+- ✅ `docs/90-技术规范/01-数据字典与命名总表.md`（五维键/条件/锚点/资产/音频/程序集一页速查 + AI 生成强制清单）。
+- ✅ `docs/70-发行与运营/01-Steam上架与发行Checklist.md`（合规/云存档缺口/Deck 验证/物料尺寸/SteamPipe）。
+- ✅ `docs/60-执行/03-测试与QA规范.md`（编号顺延，因 02 已占；EditMode/PlayMode/人工三层 + G1–G5 门禁）。
+- ✅ `docs/90-技术规范/02-性能与画质档位规范.md`（Low/Medium/High 三档 + CPU/GPU 红线 + 后处理 Fallback 矩阵 + 跌帧保护）。
+> 六份均通过红线自检：无战斗/数值惩罚、无纯黑纯白、色觉友好、虚构代号、AI 披露口径一致。
+
+## 当前进度（2026-10-29 收尾）
+
+- T-01 GraphView 编辑器：**完成**（提交 `d4a2044`，A1 已由用户验证 0 error）。
+- 第 1 章《小猪的新房》骨架：**完成**（`dialogue_ch1.csv` 116 节点 / 21 选项，CSV 导入管线 `%#D`）。
+- T-04 运行时对话 UI：**代码完成，A1 待回填**（`DialogueUI.cs` 1084 行 + `SetupDialogueScene.cs` 菜单 `%#t` + 报告 `docs/60-执行/06`）。
+- **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。
+- **asmdef 事实**：`MRS.Core.asmdef` 已加 `Unity.InputSystem` 引用（自定义 asmdef 不会自动获得 autoReferenced 包程序集；证据：`MRS.Core.rsp` 265 条引用里没有它）。
+- **待办 P1**：心尘（Dust，上限 20）无存档字段、数据字典也无键 → 接心尘系统前必须先补 `90-技术规范/01` + SaveData v2 + 迁移器。UI 侧已留 `DialogueUI.SetHeartDust(int)`。
+- **待办 P1**：全灰选项节点会让玩家卡死，建议并入 `DialogueGraph.Validate()` 做内容校验。
+- 沙箱仍禁止启动 Unity / 调用编译器 → **A1 永远只能由用户本机验证**，不得臆造。
+
+## 用户协作偏好
+
+- 自主推进、无需逐项确认；完成后自行验证优化。
+- 设计「灵魂先行」：世界观→玩法→设计原则。
+- 中文沟通，技术细节详尽、善用表格。
+- 排期一律按「个人 + 多 AI 工具协作」，不按团队规模假设。
+- 技术栈默认 Unity，不因成本/特性差异建议换引擎（含 unity-mcp 生态价值）。
