@@ -8,7 +8,7 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
-- T-04 交付报告新增 §7.1.1「A1 实测记录」与 §10「红线自检」：验收证据改由 unity-mcp 直连 Unity 编辑器实测取得（Console 0 error/warning、三程序集全加载、EditMode 31/31、`DialogueTest.unity` 场景已生成接线并进 Build Settings）。
+- T-04 交付报告新增 §7.1.1「A1 实测记录」、§7.3「Play 模式冒烟实测」与 §10「红线自检」：验收证据改由 unity-mcp 直连 Unity 编辑器实测取得（Console 0 error/warning、三程序集全加载、EditMode 31/31、`DialogueTest.unity` 场景已生成接线并进 Build Settings；运行时首句渲染出字、首项 `▸` 高亮、灰显选项文案不含数字、心尘条随映界图层显示、上限 20 触发「该醒了」）。
 
 ### Changed
 - `BACKLOG.md`：T01 关闭并移入「近期已完成」，「进行中」换为 T04 的观感实测项（Play 模式目视确认，人类侧动作）。

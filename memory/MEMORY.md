@@ -92,7 +92,7 @@
 
 - T-01 GraphView 编辑器：**完成**（提交 `d4a2044`，A1 已由用户验证 0 error）。
 - 第 1 章《小猪的新房》骨架：**完成**（`dialogue_ch1.csv` 116 节点 / 21 选项，CSV 导入管线 `%#D`）。
-- T-04 运行时对话 UI：**已验收（2026-11-03 A1 通过）**（`DialogueUI.cs` 1084 行 + `SetupDialogueScene.cs` 菜单 `%#t` + 报告 `docs/60-执行/06`）。A1 由 unity-mcp 直连编辑器实测：Console 0 error/warning、三程序集全 LOADED、EditMode **31/31 通过**、`DialogueTest.unity` 场景已生成并接线（DialogueRunner + DialogueUI + UIDocument）且在 Build Settings。**仍待用户目视**：§7.2 Play 模式观感清单（打字机节奏、首项高亮、灰显抖动、ch1 `f08` 分支闭环）。
+- T-04 运行时对话 UI：**已验收（2026-11-03 A1 通过）**（`DialogueUI.cs` 1084 行 + `SetupDialogueScene.cs` 菜单 `%#t` + 报告 `docs/60-执行/06`）。A1 由 unity-mcp 直连编辑器实测：Console 0 error/warning、三程序集全 LOADED、EditMode **31/31 通过**、`DialogueTest.unity` 场景已生成并接线（DialogueRunner + DialogueUI + UIDocument）且在 Build Settings。**仍待用户手测**：空格推进 / ↑↓ 切换 / 长按快进的输入手感，以及抖动、琥珀描边、水彩质感等目视项（AI 未伪造输入事件；Play 冒烟实测见报告 §7.3 —— 首句渲染出字、首项 `▸` 高亮、灰显「勇气还不足够」无数字、心尘条随映界显示、上限 20 触发「该醒了」均已实测通过）。
 - **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。
 - **asmdef 事实**：`MRS.Core.asmdef` 已加 `Unity.InputSystem` 引用（自定义 asmdef 不会自动获得 autoReferenced 包程序集；证据：`MRS.Core.rsp` 265 条引用里没有它）。
 - **待办 P1**：心尘（Dust，上限 20）无存档字段、数据字典也无键 → 接心尘系统前必须先补 `90-技术规范/01` + SaveData v2 + 迁移器。UI 侧已留 `DialogueUI.SetHeartDust(int)`。
