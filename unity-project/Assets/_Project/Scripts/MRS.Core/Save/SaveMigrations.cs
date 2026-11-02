@@ -33,7 +33,7 @@ namespace MRS.Core.Save
             // v1 → v2：六个新字段（isInsideFragment / fragmentId / fragmentEntryAnchor
             // / playerName / playerPronoun / avatarId）+ dust 全部补默认值。
             // 字段定义见 SaveData 的版本沿革注释；结构表见
-            // Docs/90-技术规范/01-数据字典与命名总表.md。
+            // docs/90-技术规范/01-数据字典与命名总表.md。
             //
             // 【迁移链是链式的】v2 → v3 将来只需再 RegisterBuiltins 里追加 RegisterMigrator(2, ...)。
             // 所以"越晚迁移、老存档越多、成本越高"的直觉是错的 ——
