@@ -42,6 +42,7 @@
 - ✅ **(已解决 2026-10-29) Unity 工程初始化**：用户已在 Unity Hub 用 6000.3.13f1 打开过 `unity-project/`，全部配置目录已生成。剩余动作：补齐 `Packages/manifest.json`（已完成，9 个包）+ 跑一次 `MRS/工程配置/一键配置 URP 2D 管线`（脚本已就位）+ 补 commit 把 `ProjectSettings/`、`Packages/` 纳入版本控制（目前仍 untracked）。
 - ⚠️ **沙箱仍无法启动 Unity Editor**（`Unity.dll failed to load`，PowerShell `Process.Start` 被拦）→ 任何需要开编辑器验证的步骤都必须由用户在本机执行。
 - ✅ **unity-mcp 已连通（2026-10-31 验证）**：`~/.workbuddy/mcp.json`（streamableHttp @ http://localhost:8080/mcp）已生效，49/49 工具启用；`manifest.json` 已注入 `com.coplaydev.unity-mcp`(#main) + 显式 `com.unity.nuget.newtonsoft-json:3.0.2`。已通过 `manage_scene` 实时读取 LayerSandbox 场景（28 根节点）验证闭环。T-01「智能体读 Unity Console」前置已满足（可用 `read_console`）。
+  - 注：该次验证使用 WorkBuddy 客户端；unity-mcp 桥本身与 AI 工具无关，Cursor / Qoder 等其他客户端需各自在本地配置 MCP 入口后验证。
 - ❌ **T-01 无产出**，`DialogueGraph/Editor` 目录不存在；第 2 章详稿未写。
 
 ## 建议下一步顺序
