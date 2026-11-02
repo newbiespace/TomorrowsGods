@@ -50,3 +50,12 @@
   - **禁止 `git add -A`**：只 `add` 明确的文件，避免误带未跟踪 / 设备名文件入库。
 - **设备名文件禁止入库**：`nul` / `con` / `aux` / `prn` / `com1`–`com9` / `lpt1`–`lpt9` 等 Windows 设备名文件**绝不入库**（即便未跟踪也不要 `git add`）。
   - Windows 下删除设备名文件用长路径前缀：`` `del \?\D://Work//GitHub//Tomorrow-s-Gods//nul` ``（通用形式 `` `del \?\<绝对路径>` ``）。
+
+## 8. 文件角色约定（等价物映射）
+> 为避免与通用 AI 协作模板（如 CLAUDE.md / Cursor 规则）里的术语混淆，明确本项目对以下「角色文件」的仓库落点；**不另建根级等价文件**。
+
+- **PROJECT-CONTEXT（长期记忆 / 架构底色）** = `memory/MEMORY.md`（长期项目记忆）+ `docs/00-文档地图.md`（文档索引）。不另建根级 `docs/PROJECT-CONTEXT.md`。
+- **HANDOFF（交接 / 审计）** = `docs/00-交接报告.md`。不另建根级 `HANDOFF.md`。
+- **BACKLOG（任务）** = `BACKLOG.md`（索引快照）+ GitHub Issues（真源；无远程时本文件暂作真源）。
+- **CHANGELOG（变更审计）** = `CHANGELOG.md`（Keep a Changelog 结构）。
+- 通用入口仍为 `AGENTS.md`（本文件）与共享记忆 `memory/`；映射详情见 `docs/00-文档地图.md` 关键速查。
