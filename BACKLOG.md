@@ -1,7 +1,7 @@
 # BACKLOG — 任务索引（Issue Index）
 
-> **真源（Source of Truth）= GitHub Issues。** 本文件仅为索引快照，每次合并 PR 时同步更新。
-> 当前为纯本地兜底模式，本文件暂作真源（仓库尚未配置远程 / 未启用 GitHub Issues）；若未来配置远程并启用 GitHub Issues，则本文件切换为索引快照模式，仅保留轻量镜像。
+> **当前真源（Source of Truth）= 本文件（纯本地兜底）。** 仓库尚未配置远程 / 未启用 GitHub Issues。
+> 未来配置远程并启用 GitHub Issues 后，真源切换为 GitHub Issues，本文件转为索引快照，每次合并 PR 时同步。
 
 ## 进行中
 - [ ] **T01 — GraphView 对话编辑器**：分支 `task/T01-dialogue-graphview`；规格见 `docs/60-执行/04-任务规格-T01-GraphView对话编辑器.md`，交付报告见 `docs/60-执行/05-T01交付报告-GraphView对话编辑器.md`。
