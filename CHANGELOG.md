@@ -8,11 +8,17 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- **PlayMode 输入层测试**（提交 `c502589`，分支 `task/T04-playmode-input-tests`，2026-11-04 交付）：新建 `unity-project/Assets/_Project/Tests/PlayMode/` —— `MRS.Tests.PlayMode.asmdef`（不带 `includePlatforms: ["Editor"]`，`references` 含 `MRS.Core` / `Unity.InputSystem` / `Unity.InputSystem.TestFramework`，`overrideReferences: true` + `precompiledReferences` 列 `nunit.framework.dll`）与 `DialogueInputPlayModeTests.cs`（8 个 `[UnityTest]`）。
+  - 这一层存在的理由：2026-11-03 两例阻断缺陷都是「反射取证全绿、玩家什么都做不了」。测试改用 `InputTestFixture` 往输入队列注入**真实按键与指针事件**，走 `DialogueUI` 自己的 `Update` 与 `EventSystem` 拾取链路，断言只看玩家看得见的输出（当前第几句、哪一项带 `▸ `、提示条有没有出现、灰显项抖不抖），且**只用公开 API**（句子进度问 `DialogueRunner.CurrentNode`，元素状态从 `UIDocument.rootVisualElement` 读）—— 重构 UI 内部实现不必改测试。
+  - 覆盖：空格「先补全整句再推进」、回车同义、↑↓ 切换含两端回绕、确认键选中当前高亮项、长按 >0.4s 快进且不越选项节点、点击对话框推进、点击灰显项抖动 + 说明原因 + 不推进；另含两条回归闸门 —— 缺陷一（`EventSystem.current` 在位且模块为 `InputSystemUIInputModule`）、缺陷二（`NpcInteractable` 上的 `Dialogue` 来源锁必须放行对话键，叠加 `Cutscene` 锁时才全面冻结）。
+  - 取证：强制重编译 0 错误，**PlayMode 8/8**、**EditMode 31/31** 回归通过；Console 除既有的 `SaveSystemMigrationTests` 故意非法 JSON 预期日志外零报错。
+- `docs/60-执行/03-测试与QA规范.md` §1「测试程序集」改为工程里实际落地的三个 asmdef；§3 新增 **3.7 键盘链路真按得动 / 3.8 指针链路真点得动** 两条用例，并附「写这一层测试要知道的四条约定」—— 都是本轮只有真注入才暴露出来的坑：① 选项节点必须等打字机自己打完并连续两帧稳定（选项跟着正文建进元素树，抢在打完之前按确认会先撞「补全整句」分支，表现为「按了确认却什么都没选」）；② 设备跨用例复用，上一个点击用例 warp 的位置会在新场景里补发 `PointerEnter` 把默认高亮挪走，键盘用例开头必须 `ParkPointer()`；③ 面板坐标与屏幕像素约 1.97:1 且 y 轴反向（`PanelSettings` 走 ConstantPhysicalSize 缩放），注入点要用「面板根/屏幕」现算比例换算并断言落在屏内；④ 跑批必须关掉 `SaveSystem` 的 GameObject —— 它是 `DontDestroyOnLoad` 且 120 秒自动存档，会覆盖开发机上的真实 `save_auto.json`。
 - T-04 交付报告新增 §7.1.1「A1 实测记录」、§7.3「Play 模式冒烟实测」与 §10「红线自检」：验收证据改由 unity-mcp 直连 Unity 编辑器实测取得（Console 0 error/warning、三程序集全加载、EditMode 31/31、`DialogueTest.unity` 场景已生成接线并进 Build Settings；运行时首句渲染出字、首项 `▸` 高亮、灰显选项文案不含数字、心尘条随映界图层显示、上限 20 触发「该醒了」）。
 - T-04 交付报告新增 §11「用户实测『一项都没体验到』的根因」：EventSystem 缺失的失效链条、键盘四道闸门逐一排除（唯一前提是 Game 视图焦点）、水彩质感确认**未实装**（属美术批次而非 Bug），以及对 §7.3 越界措辞的更正与「AI 侧能证 / 只能由玩家判」的验收分工。
 - `BACKLOG.md` 新增「PlayMode 真实输入测试」任务：现有两个测试程序集都是 Editor-only，反射取证证明不了「玩家点得动」；`Unity.InputSystem.TestFramework` 已在工程内，需建 PlayMode 程序集覆盖空格推进 / ↑↓ 切换 / 长按跳过 / 点击灰显抖动（补 `docs/60-执行/03-测试与QA规范.md` §3 缺的那一层）。
 
 ### Changed
+- `BACKLOG.md`：T04 的两项人工复测（DialogueTest 点击流程 / Sandbox 的 NPC 键盘手感）由用户 2026-11-03 实测确认**均与预期一致**，勾选完成，任务标题改为「缺陷已修，用户复测通过，待分支合入」；「PlayMode 真实输入测试」关闭并移入「近期已完成」（`c502589`）。
 - `BACKLOG.md`：T01 关闭并移入「近期已完成」，「进行中」换为 T04 的观感实测项（Play 模式目视确认，人类侧动作）。
 - `BACKLOG.md`：T04 的「过编译」「场景带上 EventSystem」「水彩确认未实装」三项勾选完成，剩余「用户实测」保留为人类侧动作。
 - `memory/MEMORY.md`：T-04 状态由「A1 待回填」改为「已验收」；清除阻塞链中与事实矛盾的旧条目「T-01 无产出」。**该「已验收」随后被用户实测推翻**，现状态为「缺陷已修复，待复测」。

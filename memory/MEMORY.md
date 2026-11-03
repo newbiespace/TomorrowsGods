@@ -92,14 +92,16 @@
 
 - T-01 GraphView 编辑器：**完成**（提交 `d4a2044`，A1 已由用户验证 0 error）。
 - 第 1 章《小猪的新房》骨架：**完成**（`dialogue_ch1.csv` 116 节点 / 21 选项，CSV 导入管线 `%#D`）。
-- T-04 运行时对话 UI：~~已验收~~ → **验收结论已推翻，实测发现阻断缺陷（2026-11-03 追查）**。A1 编译与 EditMode 31/31 仍成立，但用户 Play 实测「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因：`DialogueTest.unity` 是四个场景里唯一没有 `EventSystem` 的（`SetupDialogueScene.cs:68` 用 `NewSceneSetup.EmptyScene`，三个沙盒用 `DefaultGameObjects` 自带）→ UI Toolkit 指针事件整条断掉 → 「点击对话框推进」「点击选项」全死，而 `Shake()` 只在选项点击分支里调用，玩家卡在 `a01`，首个选项节点 `a03` 从未出现，连锁导致高亮 / 描边 / ↑↓ 全部无从体验。
+- T-04 运行时对话 UI：**两例阻断缺陷已修，用户复测通过，输入层已进回归测试（2026-11-04）**；分支 `task/T04-playmode-input-tests`，待用户合入/推送。历史链条：~~已验收~~ → 验收结论被实测推翻（2026-11-03）→ 逐例修复 → 复测符合预期。A1 编译与 EditMode 31/31 仍成立，但用户 Play 实测「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因：`DialogueTest.unity` 是四个场景里唯一没有 `EventSystem` 的（`SetupDialogueScene.cs:68` 用 `NewSceneSetup.EmptyScene`，三个沙盒用 `DefaultGameObjects` 自带）→ UI Toolkit 指针事件整条断掉 → 「点击对话框推进」「点击选项」全死，而 `Shake()` 只在选项点击分支里调用，玩家卡在 `a01`，首个选项节点 `a03` 从未出现，连锁导致高亮 / 描边 / ↑↓ 全部无从体验。
   - ~~键盘路径本身没问题：四道闸门已逐条查证（场景内无锁定源），唯一前提是 Game 视图焦点。~~ **此结论已被用户复测推翻**（见下一条）：那句「场景内无锁定源」只对 `DialogueTest` 成立，「这个场景没有锁」不等于「锁与对话不会同时存在」。
   - **缺陷二（2026-11-03 复测暴露，已修 `7505ade`）：沙盒场景里 NPC 对话的键盘全灭**。`NpcInteractable.cs:80` 为「对话期间不许走动」上 `InputLock.Lock()`，而 `DialogueUI.cs:278` 把任何锁都当成「玩家什么都不该操作」直接 return → 空格推进 / ↑↓ 选项 / 长按快进全被对话自己刚上的锁挡死；点击回调（`:544`）不读这把锁，故表现是「点得动、按不动」且 Console 零报错。只有沙盒发病：`DialogueTest` 靠 `autoStart:1` 起对话、场景里没有 NPC，从不进锁态；三个沙盒全是 `autoStart:0`、对话一律经 NPC 起。修法 = `InputLock` 记来源（`InputLockSource { Cutscene, Dialogue }`），DialogueUI 只挡非对话来源，其余消费者照读 `IsLocked`（不许走动的行为不变）。
   - **教训（第二轮）**：与移动平台无关 —— 曾按「是不是 bc3adfa / 75c9469 那笔跨平台重构改坏的」查证并否证（键盘读取仍在 `#if ENABLE_INPUT_SYSTEM` 分支里）。真正的坑是**同一把全局锁被两个组件按不同含义使用**：查输入问题时先问「谁在锁、这把锁是不是被检查方自己上的」。
   - **水彩质感确认为未实装**（无 UXML/USS），不是「装了没生效」，勿与真 Bug 混报。
   - 已修（2026-11-03 桥恢复后）：生成脚本复用 `SetupSaveUi.EnsureEventSystem()`（`962dc08`）+ **已入库场景实际装配落盘**（`cc8ce88`，80 行新增 / 0 行删除）；强制重编译 0 错误、EditMode 31/31 回归通过。未走菜单执行是因为 `SetupDialogueScene` 结尾的 `DisplayDialog` 模态框会挂住桥侧编辑器线程，改用反射调同一个装配方法。
-  - 仍待：用户 Play 实测两条 —— ①`DialogueTest`（点击推进 → `a03` 选项 → 灰显抖动）；②`Sandbox`（走到小满身旁按 E 开对话，再试空格 / ↑↓ / 长按；出生点距 4.2、交互半径 2.2，得先走动）。真机手感（节奏、0.4s 长按阈值）只有玩家能判。「PlayMode 真实输入测试」已进 BACKLOG —— 现有测试程序集全为 Editor-only，反射证明不了玩家点得动。
+  - 复测结果（2026-11-03 用户反馈，2026-11-04 落账）：①`DialogueTest` 的点击流程（点击推进 → `a03` 选项 → 灰显抖动）与 ②`Sandbox` 的 NPC 键盘（按 E 开对话 → 空格 / ↑↓ / 长按）**均与预期一致**，两条人工项已在 `BACKLOG.md` 勾选。仍只有玩家能判的：真机手感节奏、0.4s 阈值是否跟手、抖动幅度与琥珀描边观感。
   - **教训**：§7.3 那类「反射绕过输入层」的证据只能证明画面装配，不能证明玩家能操作；交付报告的验收表必须区分这两层。
+  - **这一层已经补上了（2026-11-04，`c502589`）**：`Assets/_Project/Tests/PlayMode/` = `MRS.Tests.PlayMode.asmdef` + `DialogueInputPlayModeTests`（8 个 `[UnityTest]`，`InputTestFixture` 注入真实键鼠事件，走 `DialogueUI.Update` 与 `EventSystem` 拾取两条玩家链路，只用公开 API 断言玩家看得见的输出）。缺陷一（EventSystem/`InputSystemUIInputModule`）与缺陷二（`Dialogue` 来源锁放行对话键）各有一道回归闸门，再犯会直接跑红。用例映射与四条时序约定见 `docs/60-执行/03-测试与QA规范.md` §3.7-3.8。
+  - **写 PlayMode 输入测试必须知道的几条（踩过才知道，别再重新发现）**：① 选项跟正文一起建进元素树，抢在 `Typewriter` 打完之前按确认会先撞「补全整句」分支，且末字与 `_typing` 清零差一帧 → 要轮询到连续两帧文本不变；② 一次跑批只重载一次域，**设备状态跨用例复用**，上个点击用例留下的指针位置会在新场景里补发 `PointerEnter` 把默认高亮挪走 → 用例开头 `ParkPointer()`；③ `PanelSettings` 走 ConstantPhysicalSize 缩放时面板坐标与屏幕像素约 1.97:1 且 y 轴反向 → 注入点要现算比例换算，否则是「假失败」；④ `SaveSystem` 是 `DontDestroyOnLoad` + 120 秒自动存档，进场景后必须关掉它的 GameObject，否则会覆盖开发机上的真实 `save_auto.json`。
 
 - **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。
 - **asmdef 事实**：`MRS.Core.asmdef` 已加 `Unity.InputSystem` 引用（自定义 asmdef 不会自动获得 autoReferenced 包程序集；证据：`MRS.Core.rsp` 265 条引用里没有它）。
