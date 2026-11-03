@@ -95,7 +95,8 @@
 - T-04 运行时对话 UI：~~已验收~~ → **验收结论已推翻，实测发现阻断缺陷（2026-11-03 追查）**。A1 编译与 EditMode 31/31 仍成立，但用户 Play 实测「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因：`DialogueTest.unity` 是四个场景里唯一没有 `EventSystem` 的（`SetupDialogueScene.cs:68` 用 `NewSceneSetup.EmptyScene`，三个沙盒用 `DefaultGameObjects` 自带）→ UI Toolkit 指针事件整条断掉 → 「点击对话框推进」「点击选项」全死，而 `Shake()` 只在选项点击分支里调用，玩家卡在 `a01`，首个选项节点 `a03` 从未出现，连锁导致高亮 / 描边 / ↑↓ 全部无从体验。
   - 键盘路径本身没问题：四道闸门已逐条查证（`WorldStateDirector` 不引用 `InputLock`，场景内无锁定源；菜单静态量有 `ResetStatics`），唯一前提是 Game 视图焦点。
   - **水彩质感确认为未实装**（无 UXML/USS），不是「装了没生效」，勿与真 Bug 混报。
-  - 待办：过编译（unity-mcp 已断连）、重跑生成菜单让场景真的带上 EventSystem、用户实测。修复分支 `fix/T04-dialogue-scene-eventsystem`。
+  - 已修（2026-11-03 桥恢复后）：生成脚本复用 `SetupSaveUi.EnsureEventSystem()`（`962dc08`）+ **已入库场景实际装配落盘**（`cc8ce88`，80 行新增 / 0 行删除）；强制重编译 0 错误、EditMode 31/31 回归通过。未走菜单执行是因为 `SetupDialogueScene` 结尾的 `DisplayDialog` 模态框会挂住桥侧编辑器线程，改用反射调同一个装配方法。
+  - 仍待：用户 Play 实测（点击推进 → `a03` 选项 → 灰显抖动）；「PlayMode 真实输入测试」已进 BACKLOG —— 现有测试程序集全为 Editor-only，反射证明不了玩家点得动。
   - **教训**：§7.3 那类「反射绕过输入层」的证据只能证明画面装配，不能证明玩家能操作；交付报告的验收表必须区分这两层。
 
 - **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。
