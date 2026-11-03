@@ -4,11 +4,13 @@
 > 未来配置远程并启用 GitHub Issues 后，真源切换为 GitHub Issues，本文件转为索引快照，每次合并 PR 时同步。
 
 ## 进行中
-- [ ] **T04 — 运行时对话 UI（实测发现阻断缺陷，修复待验证）**：2026-11-03 用户实测反馈「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因已定位：`DialogueTest.unity` 是四个场景里**唯一没有 EventSystem** 的（生成脚本用了 `EmptyScene`），指针事件整条断掉 → 玩家卡在 `a01`，后续选项与高亮全部无从触达。修复分支 `fix/T04-dialogue-scene-eventsystem`。
-  - [ ] 过编译（unity-mcp 断连，本轮未能验证）
-  - [ ] 重跑 `MRS/工程配置/创建对话测试场景`，让已入库的场景真的带上 EventSystem
+- [ ] **T04 — 运行时对话 UI（实测发现阻断缺陷，修复已落盘，待用户复测）**：2026-11-03 用户实测反馈「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因已定位：`DialogueTest.unity` 是四个场景里**唯一没有 EventSystem** 的（生成脚本用了 `EmptyScene`），指针事件整条断掉 → 玩家卡在 `a01`，后续选项与高亮全部无从触达。修复分支 `fix/T04-dialogue-scene-eventsystem`。
+  - [x] 过编译：强制重编译 `isCompiling=False`，Console 无编译错误（唯一 `[Save] 读档失败` 是 `SaveSystemMigrationTests` 故意写坏 JSON 的预期日志，非缺陷）
+  - [x] 已入库场景带上 EventSystem：反射调同一个 `SetupSaveUi.EnsureEventSystem()` 后存盘（提交 `cc8ce88`，80 行新增 / 0 行删除），EditMode 31/31 回归通过
+    - 备注：没走菜单执行，因为 `SetupDialogueScene` 结尾的 `DisplayDialog` 模态框会挂住桥这一侧的编辑器线程。
   - [ ] 用户实测：Game 视图拿焦点后，点击推进 → `a03` 选项 → 灰显抖动
-  - [ ] 水彩质感确认**未实装**（无 UXML/USS，属美术批次而非 Bug）
+  - [x] 水彩质感确认**未实装**（无 UXML/USS，属美术批次而非 Bug）→ 见交付报告 §11.3
+- [ ] **PlayMode 真实输入测试（补齐 QA 规范 §3 缺的一层）**：现有 `MRS.Tests.Core` / `MRS.Tests.Resonance` 都是 Editor-only，反射取证只能证明「画面装配正确」，证明不了「玩家点得动」。`Unity.InputSystem.TestFramework` 已在工程里（`InputTestFixture` 的 `Press/Release/Click/Move` 可用），需新建 PlayMode 测试程序集，覆盖：空格推进、↑↓ 切换、长按 0.4s 跳过、点击灰显项抖动。
 
 ## 待办（按优先级分组）
 
