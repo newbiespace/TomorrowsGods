@@ -74,3 +74,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 [Aa]ssets/[Ss]treamingAssets/aa.meta
 [Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Unity Test Framework 每次 PlayMode 跑批在 Assets 根生成的引导场景（跑完正常自删，异常中断才残留）
+[Aa]ssets/InitTestScene*.unity
+[Aa]ssets/InitTestScene*.unity.meta
