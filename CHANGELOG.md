@@ -15,6 +15,9 @@ and this project adheres to semantic versioning.
 - `memory/MEMORY.md`：T-04 状态由「A1 待回填」改为「已验收」；清除阻塞链中与事实矛盾的旧条目「T-01 无产出」。
 
 ### Fixed
+- **对话测试场景点什么都没反应**：`SetupDialogueScene` 用 `NewSceneSetup.EmptyScene` 建场景，漏了 UI Toolkit 指针事件路由所需的 `EventSystem`（三个沙盒场景走 `DefaultGameObjects`，故自带）。缺失导致「点击对话框推进」与「点击选项」整条断掉，而灰显抖动只在选项点击分支里触发，连锁使玩家卡在首个节点、选项高亮 / 琥珀描边 / ↑↓ 切换全部无从体验。现复用 `SetupSaveUi.EnsureEventSystem()`（该方法 `private` → `internal`）。
+  ⚠️ 已入库的 `Assets/_Project/Scenes/DialogueTest.unity` 仍需重跑一次 `MRS/工程配置/创建对话测试场景` 才会带上 EventSystem —— 改生成脚本不会自动改已生成的场景。
+- T-04 交付报告 §11.4：更正上一轮把「反射绕过输入层的渲染证据」写成「交互路径结论可信」的越界措辞。
 
 ### Removed
 
