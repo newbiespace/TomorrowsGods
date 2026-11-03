@@ -98,6 +98,12 @@ namespace MRS.EditorTools.Setup
             var doc = uiGo.AddComponent<UIDocument>();
             var ui = uiGo.AddComponent<DialogueUI>();
 
+            // 指针事件路由：本场景用 NewSceneSetup.EmptyScene 建的，不像 DefaultGameObjects
+            // 那样白送 EventSystem。缺了它，「点击对话框推进」「点击灰显选项抖动」全部静默失效
+            // ——画面照常显示、文字照常出，就是点什么都没反应，且一条错误都不报。
+            // 与存档菜单共用同一个装配方法，理由见 SetupSaveUi.EnsureEventSystem。
+            SetupSaveUi.EnsureEventSystem();
+
             // 挂 PanelSettings。首次失败不中断 —— 保存前的最终门禁会重试并兜底。
             if (!AssignPanelSettings(doc, panelSettings))
             {

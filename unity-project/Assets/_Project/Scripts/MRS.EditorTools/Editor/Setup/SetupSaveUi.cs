@@ -20,6 +20,9 @@ namespace MRS.EditorTools.Setup
     /// UI Toolkit 的按钮点击要靠 EventSystem 路由指针事件。
     /// 工程此前从未建过它（对话 UI 全靠键盘推进，所以一直没暴露），
     /// 存档菜单是要用鼠标点的，缺了它就会「菜单画出来了，但点了没反应」。
+    /// 【为什么它是 internal】
+    /// <see cref="SetupDialogueScene"/> 也要建同一个东西：对话 UI 的「点击对话框推进」
+    /// 与「点击灰显选项抖动」同样依赖指针事件路由。两处各写一份等于把同一个 bug 修两遍。
     /// </summary>
     internal static class SetupSaveUi
     {
@@ -59,7 +62,7 @@ namespace MRS.EditorTools.Setup
             EditorUtility.SetDirty(bridgeGo);
         }
 
-        private static void EnsureEventSystem()
+        internal static void EnsureEventSystem()
         {
             if (Object.FindFirstObjectByType<EventSystem>() != null) return;
 
@@ -69,7 +72,7 @@ namespace MRS.EditorTools.Setup
             // 必须配 InputSystemUIInputModule；挂旧输入模块会直接收不到任何事件。
             go.AddComponent<InputSystemUIInputModule>();
 
-            Debug.Log("[Setup] 已创建 EventSystem（存档菜单的鼠标点击需要它）。");
+            Debug.Log("[Setup] 已创建 EventSystem（UI Toolkit 的指针点击要靠它路由）。");
         }
 
         private static void SetString(SerializedObject so, string fieldName, string value)
