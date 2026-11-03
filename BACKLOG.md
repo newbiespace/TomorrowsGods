@@ -4,11 +4,13 @@
 > 未来配置远程并启用 GitHub Issues 后，真源切换为 GitHub Issues，本文件转为索引快照，每次合并 PR 时同步。
 
 ## 进行中
-- [ ] **T04 — 运行时对话 UI（实测发现阻断缺陷，修复已落盘，待用户复测）**：2026-11-03 用户实测反馈「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因已定位：`DialogueTest.unity` 是四个场景里**唯一没有 EventSystem** 的（生成脚本用了 `EmptyScene`），指针事件整条断掉 → 玩家卡在 `a01`，后续选项与高亮全部无从触达。修复分支 `fix/T04-dialogue-scene-eventsystem`。
+- [ ] **T04 — 运行时对话 UI（两例阻断缺陷已修，待用户复测）**：2026-11-03 用户实测反馈「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因一：`DialogueTest.unity` 是四个场景里**唯一没有 EventSystem** 的（生成脚本用了 `EmptyScene`），指针事件整条断掉 → 玩家卡在 `a01`，后续选项与高亮全部无从触达。修复分支 `fix/T04-dialogue-scene-eventsystem`。根因二（复测后暴露，与场景无关）：`NpcInteractable.cs:80` 为「对话期间不许走动」上的输入锁，被 `DialogueUI.cs:278` 当成「玩家什么都不该操作」，于是**每一段经 NPC 起的对话**空格/回车/↑↓/长按全被自己刚上的锁挡死——点得动、按不动、Console 零报错；`DialogueTest` 因 `autoStart` 起对话且场景里没有 NPC，从不进这把锁，故只有沙盒场景发病。修复分支 `fix/T04-dialogue-keyboard-deadlock`（`InputLock` 按来源放行）。
   - [x] 过编译：强制重编译 `isCompiling=False`，Console 无编译错误（唯一 `[Save] 读档失败` 是 `SaveSystemMigrationTests` 故意写坏 JSON 的预期日志，非缺陷）
   - [x] 已入库场景带上 EventSystem：反射调同一个 `SetupSaveUi.EnsureEventSystem()` 后存盘（提交 `cc8ce88`，80 行新增 / 0 行删除），EditMode 31/31 回归通过
     - 备注：没走菜单执行，因为 `SetupDialogueScene` 结尾的 `DisplayDialog` 模态框会挂住桥这一侧的编辑器线程。
-  - [ ] 用户实测：Game 视图拿焦点后，点击推进 → `a03` 选项 → 灰显抖动
+  - [x] 输入锁按来源放行（提交 `7505ade`）：`InputLockSource { Cutscene, Dialogue }`，DialogueUI 只挡非对话来源；NPC 对话期间「不许走动 / 不许误触其它交互」行为不变。Play 实测 A-D 四态齐备（对话开时锁=True 而对话闸门=False，叠加过渡锁时对话闸门重新=True，对话结束锁归零），EditMode 31/31
+  - [ ] 用户实测（DialogueTest）：Game 视图拿焦点后，点击推进 → `a03` 选项 → 灰显抖动
+  - [ ] 用户实测（Sandbox）：Play → 走到小满身旁（半径 2.2，出生点距 4.2）→ 按 E 开对话 → 空格推进 / ↑↓ 切换 / 长按 0.4s 快进是否响应
   - [x] 水彩质感确认**未实装**（无 UXML/USS，属美术批次而非 Bug）→ 见交付报告 §11.3
 - [ ] **PlayMode 真实输入测试（补齐 QA 规范 §3 缺的一层）**：现有 `MRS.Tests.Core` / `MRS.Tests.Resonance` 都是 Editor-only，反射取证只能证明「画面装配正确」，证明不了「玩家点得动」。`Unity.InputSystem.TestFramework` 已在工程里（`InputTestFixture` 的 `Press/Release/Click/Move` 可用），需新建 PlayMode 测试程序集，覆盖：空格推进、↑↓ 切换、长按 0.4s 跳过、点击灰显项抖动。
 

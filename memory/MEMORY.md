@@ -93,10 +93,12 @@
 - T-01 GraphView 编辑器：**完成**（提交 `d4a2044`，A1 已由用户验证 0 error）。
 - 第 1 章《小猪的新房》骨架：**完成**（`dialogue_ch1.csv` 116 节点 / 21 选项，CSV 导入管线 `%#D`）。
 - T-04 运行时对话 UI：~~已验收~~ → **验收结论已推翻，实测发现阻断缺陷（2026-11-03 追查）**。A1 编译与 EditMode 31/31 仍成立，但用户 Play 实测「空格 / ↑↓ / 长按 / 抖动 / 琥珀描边 / 水彩一项都没体验到」。根因：`DialogueTest.unity` 是四个场景里唯一没有 `EventSystem` 的（`SetupDialogueScene.cs:68` 用 `NewSceneSetup.EmptyScene`，三个沙盒用 `DefaultGameObjects` 自带）→ UI Toolkit 指针事件整条断掉 → 「点击对话框推进」「点击选项」全死，而 `Shake()` 只在选项点击分支里调用，玩家卡在 `a01`，首个选项节点 `a03` 从未出现，连锁导致高亮 / 描边 / ↑↓ 全部无从体验。
-  - 键盘路径本身没问题：四道闸门已逐条查证（`WorldStateDirector` 不引用 `InputLock`，场景内无锁定源；菜单静态量有 `ResetStatics`），唯一前提是 Game 视图焦点。
+  - ~~键盘路径本身没问题：四道闸门已逐条查证（场景内无锁定源），唯一前提是 Game 视图焦点。~~ **此结论已被用户复测推翻**（见下一条）：那句「场景内无锁定源」只对 `DialogueTest` 成立，「这个场景没有锁」不等于「锁与对话不会同时存在」。
+  - **缺陷二（2026-11-03 复测暴露，已修 `7505ade`）：沙盒场景里 NPC 对话的键盘全灭**。`NpcInteractable.cs:80` 为「对话期间不许走动」上 `InputLock.Lock()`，而 `DialogueUI.cs:278` 把任何锁都当成「玩家什么都不该操作」直接 return → 空格推进 / ↑↓ 选项 / 长按快进全被对话自己刚上的锁挡死；点击回调（`:544`）不读这把锁，故表现是「点得动、按不动」且 Console 零报错。只有沙盒发病：`DialogueTest` 靠 `autoStart:1` 起对话、场景里没有 NPC，从不进锁态；三个沙盒全是 `autoStart:0`、对话一律经 NPC 起。修法 = `InputLock` 记来源（`InputLockSource { Cutscene, Dialogue }`），DialogueUI 只挡非对话来源，其余消费者照读 `IsLocked`（不许走动的行为不变）。
+  - **教训（第二轮）**：与移动平台无关 —— 曾按「是不是 bc3adfa / 75c9469 那笔跨平台重构改坏的」查证并否证（键盘读取仍在 `#if ENABLE_INPUT_SYSTEM` 分支里）。真正的坑是**同一把全局锁被两个组件按不同含义使用**：查输入问题时先问「谁在锁、这把锁是不是被检查方自己上的」。
   - **水彩质感确认为未实装**（无 UXML/USS），不是「装了没生效」，勿与真 Bug 混报。
   - 已修（2026-11-03 桥恢复后）：生成脚本复用 `SetupSaveUi.EnsureEventSystem()`（`962dc08`）+ **已入库场景实际装配落盘**（`cc8ce88`，80 行新增 / 0 行删除）；强制重编译 0 错误、EditMode 31/31 回归通过。未走菜单执行是因为 `SetupDialogueScene` 结尾的 `DisplayDialog` 模态框会挂住桥侧编辑器线程，改用反射调同一个装配方法。
-  - 仍待：用户 Play 实测（点击推进 → `a03` 选项 → 灰显抖动）；「PlayMode 真实输入测试」已进 BACKLOG —— 现有测试程序集全为 Editor-only，反射证明不了玩家点得动。
+  - 仍待：用户 Play 实测两条 —— ①`DialogueTest`（点击推进 → `a03` 选项 → 灰显抖动）；②`Sandbox`（走到小满身旁按 E 开对话，再试空格 / ↑↓ / 长按；出生点距 4.2、交互半径 2.2，得先走动）。真机手感（节奏、0.4s 长按阈值）只有玩家能判。「PlayMode 真实输入测试」已进 BACKLOG —— 现有测试程序集全为 Editor-only，反射证明不了玩家点得动。
   - **教训**：§7.3 那类「反射绕过输入层」的证据只能证明画面装配，不能证明玩家能操作；交付报告的验收表必须区分这两层。
 
 - **输入系统事实**：`ProjectSettings.asset:683 activeInputHandler: 1` = 只启用 Input System Package → **禁止使用 `UnityEngine.Input`**（运行时抛异常）。

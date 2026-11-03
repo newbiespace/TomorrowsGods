@@ -18,6 +18,10 @@ and this project adheres to semantic versioning.
 - `memory/MEMORY.md`：T-04 状态由「A1 待回填」改为「已验收」；清除阻塞链中与事实矛盾的旧条目「T-01 无产出」。**该「已验收」随后被用户实测推翻**，现状态为「缺陷已修复，待复测」。
 
 ### Fixed
+- **沙盒场景里 NPC 对话的键盘全灭**（提交 `7505ade`，分支 `fix/T04-dialogue-keyboard-deadlock`）：`NpcInteractable.cs:80` 为「对话期间不许走动」而 `InputLock.Lock()`，`DialogueUI.cs:278` 却把任何输入锁都当成「玩家什么都不该操作」直接 `return` —— 空格推进、↑↓ 选项、长按快进全被对话自己刚上的锁吃掉，且点击路径（`:544` 的 `ClickEvent` 回调）不读这把锁，表现是「点得动、按不动」，Console 零报错。只有沙盒场景发病：`DialogueTest` 靠 `autoStart` 起对话、场景里没有 NPC，从不进这把锁；三个沙盒场景一律 `autoStart: 0`，对话全靠 NPC 交互体起。
+  - 修法：`InputLock` 记录锁的来源（新增 `InputLockSource { Cutscene, Dialogue }`，默认 `Cutscene`），DialogueUI 改读 `IsLockedByAnythingExcept(Dialogue)`。`PlayerController` / `Interactable` / `DustSystem` 仍读 `IsLocked`，故对话期间不许走动、不许误触其它交互的行为**完全没变**；层间过渡 / 控制台 / 菜单期间对话照旧不吃键盘（`[c3fbe75]` 的原意保住）。
+  - 顺带：`NpcInteractable` 的上锁与三处解锁都改为按来源，不再顺手清掉别人的锁；`DebugConsoleUI` 弃用 `InputLock.Set(bool)` 改直接 `Lock()/Unlock()`，该兼容入口随之删除。
+  - 实测：Play 模式逐态驱动（对话开 → 叠过渡锁 → 过渡结束 → 对话结束），锁与对话闸门各自符合预期；强制重编译 0 错误，EditMode 31/31 回归通过；真实存档未被污染。`Chapter1Director.cs:407` 的锁经查只盖时间跳跃过场、不裹对话，不在此病列。
 - **对话测试场景点什么都没反应**：`SetupDialogueScene` 用 `NewSceneSetup.EmptyScene` 建场景，漏了 UI Toolkit 指针事件路由所需的 `EventSystem`（三个沙盒场景走 `DefaultGameObjects`，故自带）。缺失导致「点击对话框推进」与「点击选项」整条断掉，而灰显抖动只在选项点击分支里触发，连锁使玩家卡在首个节点、选项高亮 / 琥珀描边 / ↑↓ 切换全部无从体验。
   - 生成脚本：复用 `SetupSaveUi.EnsureEventSystem()`（该方法 `private` → `internal`，两处不各写一份）。
   - 已入库场景：`Assets/_Project/Scenes/DialogueTest.unity` 已实际装配并落盘（新增 `EventSystem` + `InputSystemUIInputModule`，YAML 80 行新增 / 0 行删除）。改生成脚本不会自动改已生成的场景，这一步必须单独做。
