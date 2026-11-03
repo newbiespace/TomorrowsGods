@@ -1,10 +1,24 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using MRS.Core.World;
 using UnityEngine;
 
 namespace MRS.Core.World
 {
+    /// <summary>
+    /// 锁的归属。默认 Cutscene = 一切「玩家此刻什么都不该操作」的锁定
+    /// （层间过渡、开发者控制台、菜单、时间跳跃过场）。
+    /// Dialogue 是唯一的例外：它只为冻住走动而存在，不该顺手关掉对话自己的键盘推进。
+    /// </summary>
+    public enum InputLockSource
+    {
+        Cutscene = 0,
+
+        /// <summary>NPC 对话期间为「不许走动」上的锁（见 NpcInteractable）。DialogueUI 明确不受它挡。</summary>
+        Dialogue = 1,
+    }
+
     /// <summary>
     /// 输入锁定。层间过渡期间必须锁输入，否则玩家能触发对话打断演出。
     ///
@@ -12,28 +26,66 @@ namespace MRS.Core.World
     /// 用全局静态标志而不是逐个控件禁用：
     /// 对话、调查、交互系统都订阅 InputLock 的事件，
     /// 比在每个系统里写 if (locked) return 更容易维护。
+    ///
+    /// 【为什么要分来源】
+    /// 「锁输入」有两种意思，混在一个布尔里会互相咬：NpcInteractable 为了对话期间不许走动而锁，
+    /// DialogueUI 却把这同一把锁当成「玩家不该碰任何东西」——结果每一段 NPC 对话的
+    /// 空格推进、↑↓ 选项、长按快进全被自己刚上的锁挡死（不报错、不崩溃，只是按了没反应）。
+    /// 记录来源后，每个消费者才有的放矢：PlayerController 照旧全挡，DialogueUI 只挡非对话来源。
     /// </summary>
     public static class InputLock
     {
-        public static bool IsLocked { get; private set; }
+        private static readonly HashSet<InputLockSource> _sources = new HashSet<InputLockSource>();
+
+        /// <summary>是否处于锁定态（任何来源）。只关心「动得了动不了」的消费者读这个。</summary>
+        public static bool IsLocked => _sources.Count > 0;
 
         /// <summary>锁定状态变化。参数为是否已锁定。</summary>
         public static event Action<bool> OnLockChanged;
 
-        public static void Set(bool locked)
+        public static void Lock(InputLockSource source = InputLockSource.Cutscene)
         {
-            if (IsLocked == locked) return;
-            IsLocked = locked;
-            OnLockChanged?.Invoke(locked);
+            bool wasLocked = IsLocked;
+            _sources.Add(source);
+            NotifyIfChanged(wasLocked);
         }
 
-        public static void Lock() => Set(true);
-        public static void Unlock() => Set(false);
+        /// <summary>解除指定来源的锁。其它来源仍在锁定时，IsLocked 保持为真。</summary>
+        public static void Unlock(InputLockSource source)
+        {
+            bool wasLocked = IsLocked;
+            _sources.Remove(source);
+            NotifyIfChanged(wasLocked);
+        }
+
+        /// <summary>清空所有来源的锁。恢复路径（物体被禁用、跳过演出、诊断复位）专用 —— 它会把别人上的锁一起解掉。</summary>
+        public static void Unlock()
+        {
+            bool wasLocked = IsLocked;
+            _sources.Clear();
+            NotifyIfChanged(wasLocked);
+        }
+
+        /// <summary>
+        /// 是否存在除 <paramref name="allowed"/> 之外的锁。
+        /// 只有「对话自己为了冻住走动而上的锁」时返回 false，此时对话仍该吃键盘。
+        /// </summary>
+        public static bool IsLockedByAnythingExcept(InputLockSource allowed)
+        {
+            if (_sources.Count == 0) return false;
+            return _sources.Count > 1 || !_sources.Contains(allowed);
+        }
+
+        private static void NotifyIfChanged(bool wasLocked)
+        {
+            if (wasLocked == IsLocked) return;
+            OnLockChanged?.Invoke(IsLocked);
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            IsLocked = false;
+            _sources.Clear();
             OnLockChanged = null;
         }
     }

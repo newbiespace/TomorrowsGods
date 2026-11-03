@@ -29,10 +29,12 @@ namespace MRS.Core.UI
     /// 同样保留 ENABLE_INPUT_SYSTEM 条件编译，万一回切旧输入仍能编译。
     ///
     /// 【锁输入的纪律：复用 InputLock，而不是自己写一份】
-    /// 呼出时 Time.timeScale = 0（冻动画/物理解算）+ InputLock.Set(true)（冻玩法输入）。
+    /// 呼出时 Time.timeScale = 0（冻动画/物理解算）+ InputLock.Lock()（冻玩法输入）。
     /// InputLock 是工程里"输入被锁"的单一事实源：PlayerController / DustSystem 都读它，
     /// 对话也该读它 —— 唯一的缺口是 DialogueUI 此前没检查，本文件顺带在 DialogueUI 补了一行守卫，
     /// 让"锁输入"在对话进行中也能真正生效（否则在控制台里敲空格会把背后那句对话推走）。
+    /// 该守卫按锁的来源放行：控制台上的锁（默认 Cutscene）照样挡住对话，
+    /// 只有 NPC 对话自己为冻住走动上的 Dialogue 锁不挡对话键盘 —— 否则玩家按不动对话框。
     ///
     /// 【画面红线：不出现纯黑纯白高对比】
     /// 底色深紫灰、正文米白、成功用琥珀、错误用柔红（非刺眼正红）。与 UI-01 / 五支柱一致。
@@ -284,7 +286,7 @@ namespace MRS.Core.UI
             Time.timeScale = 0f;
 
             // 锁玩法输入：PlayerController / DustSystem /（补守卫后的）DialogueUI 都读它。
-            InputLock.Set(true);
+            InputLock.Lock();
 
             _focusPending = true;   // 下一帧再聚焦，避免开关键被输入框吞掉
             Log("开发者控制台已开启。输入 help 查看指令。", ColTextDim);
@@ -300,7 +302,7 @@ namespace MRS.Core.UI
 
             // 还原现场：先恢复时间，再解锁输入（顺序无强依赖，但先时间更稳）。
             Time.timeScale = _prevTimeScale;
-            InputLock.Set(false);
+            InputLock.Unlock();
         }
 
         /// <summary>编辑器/外部切换开关。供 MRS 菜单与编辑器辅助在 Game 视图未聚焦时也能开合控制台。</summary>

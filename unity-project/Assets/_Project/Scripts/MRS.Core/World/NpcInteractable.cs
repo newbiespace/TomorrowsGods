@@ -77,7 +77,8 @@ namespace MRS.Core.World
             }
 
             // 先锁再开：反过来的话，对话框弹出的那一瞬间玩家还能挪一步
-            InputLock.Lock();
+            // 来源标明为 Dialogue：这把锁只为冻住走动，DialogueUI 的空格/↑↓ 不受它挡（见 InputLockSource）。
+            InputLock.Lock(InputLockSource.Dialogue);
             _dialogueRunning = true;
 
             if (string.IsNullOrWhiteSpace(graphAddress))
@@ -90,7 +91,7 @@ namespace MRS.Core.World
             if (_dialogueRunning && target.CurrentNode == null)
             {
                 _dialogueRunning = false;
-                InputLock.Unlock();
+                InputLock.Unlock(InputLockSource.Dialogue);
                 Debug.LogError(
                     $"[NPC] {DisplayName()} 的对话启动后立即结束（起始节点「{nodeId}」可能不存在），" +
                     "已撤销输入锁。");
@@ -101,7 +102,7 @@ namespace MRS.Core.World
         {
             if (!_dialogueRunning) return;
             _dialogueRunning = false;
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Dialogue);
         }
 
         private DialogueRunner ResolveRunner()
@@ -125,7 +126,7 @@ namespace MRS.Core.World
             if (_dialogueRunning)
             {
                 _dialogueRunning = false;
-                InputLock.Unlock();
+                InputLock.Unlock(InputLockSource.Dialogue);
             }
 
             base.OnDisable();

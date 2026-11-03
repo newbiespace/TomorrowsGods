@@ -275,7 +275,12 @@ namespace MRS.Core.UI
             // InputLock 是本工程"输入被锁"的单一事实源（PlayerController / DustSystem 都读它），
             // 对话此前漏了这层，导致控制台（或过渡）期间敲空格会把背后那句对话推走。
             // 补上后"锁输入"在对话进行中也真正生效。
-            if (InputLock.IsLocked) return;
+            //
+            // 【唯一的例外：对话自己上的锁】
+            // NpcInteractable 为了"对话期间不许走动"会在开对话时 Lock(Dialogue) —— 那正是对话
+            // 正在进行的原因。若这里连它一起挡，每一段 NPC 对话的空格推进、↑↓ 选项、长按快进
+            // 都会被自己刚上的锁吃掉，表现是"点得动、按不动"，且 Console 一声不响。
+            if (InputLock.IsLockedByAnythingExcept(InputLockSource.Dialogue)) return;
 
             // 存档菜单允许在对话中打开（allowDuringDialogue）。
             // 菜单开着时对话不该再吃输入：手柄 B 会同时"关菜单 + 推进一句"，
