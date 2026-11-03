@@ -18,6 +18,7 @@ and this project adheres to semantic versioning.
 - `BACKLOG.md` 新增「PlayMode 真实输入测试」任务：现有两个测试程序集都是 Editor-only，反射取证证明不了「玩家点得动」；`Unity.InputSystem.TestFramework` 已在工程内，需建 PlayMode 程序集覆盖空格推进 / ↑↓ 切换 / 长按跳过 / 点击灰显抖动（补 `docs/60-执行/03-测试与QA规范.md` §3 缺的那一层）。
 
 ### Changed
+- T04 的四个提交（`c502589` 测试代码 → `86278a4` 文档与记忆 → `d7bd45d` .gitignore 治理 → `e9b7d09` 交接状态）按用户指示 **FF 合入本地 `main`**（`fd1a396` → `e9b7d09`，无历史改写；合并前双向核对分叉计数并打备份 tag `backup/2026-11-04-merge-t04`），源分支 `task/T04-playmode-input-tests` 以 `git branch -d` 删除。本地 `main` 领先 `origin/main` 4 个提交，**推送仍由用户本人执行**。
 - `BACKLOG.md`：T04 的两项人工复测（DialogueTest 点击流程 / Sandbox 的 NPC 键盘手感）由用户 2026-11-03 实测确认**均与预期一致**，勾选完成，任务标题改为「缺陷已修，用户复测通过，待分支合入」；「PlayMode 真实输入测试」关闭并移入「近期已完成」（`c502589`）。
 - `BACKLOG.md`：T01 关闭并移入「近期已完成」，「进行中」换为 T04 的观感实测项（Play 模式目视确认，人类侧动作）。
 - `BACKLOG.md`：T04 的「过编译」「场景带上 EventSystem」「水彩确认未实装」三项勾选完成，剩余「用户实测」保留为人类侧动作。
