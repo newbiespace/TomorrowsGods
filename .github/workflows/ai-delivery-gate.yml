@@ -1,0 +1,32 @@
+# P0-CI 阶段二（暂未启用）：自托管 runner 上的自动门禁。
+# 启用条件：① tools/ci-local-gate.ps1 本地连绿；② 开发机挂上自托管 runner
+# （GitHub 仓库 Settings → Actions → Runners，Windows，label: mrs-dev）。
+# 云 runner 不可行的原因：Unity 6000.3.x 需本机 Manual Activation 的 LICENSE 文件，
+# 且 game-ci 对 Unity 6 的支持不成熟。
+name: AI 交付门禁
+
+on:
+  pull_request:
+    paths:
+      - 'unity-project/Assets/**'
+      - 'tools/ci-local-gate.ps1'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  gate:
+    runs-on: [self-hosted, mrs-dev]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 运行本地门禁（G1 编译 / G3 冒烟 / G4 回归）
+        shell: pwsh
+        run: ./tools/ci-local-gate.ps1
+
+      - name: 附上冒烟报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-smoke-report
+          path: unity-project/Logs/QA_Smoke_*.md
+          if-no-files-found: ignore
