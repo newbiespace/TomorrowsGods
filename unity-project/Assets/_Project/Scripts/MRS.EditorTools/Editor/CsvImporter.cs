@@ -258,9 +258,19 @@ namespace MRS.EditorTools
 
             string[] headers = lines[0].Split(',');
             int skipped = 0;
+            var columnErrors = new List<string>();
             for (int i = 1; i < lines.Length; i++)
             {
                 if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                // —— 列数断言：少/多一个逗号会让数据串列并被静默吞（s1_08、s2_15 实测踩过）——
+                // 引号感知拆分后列数必须与表头一致；不一致宁可中止导入，也不写回字段错位的资产。
+                var cells = SplitCsvLine(lines[i]);
+                if (cells.Count != headers.Length)
+                {
+                    columnErrors.Add($"{Path.GetFileName(csvPath)} 第 {i + 1} 行：" +
+                                     $"期望 {headers.Length} 列，实际 {cells.Count} 列");
+                    continue;
+                }
                 var f = ParseLine(lines[i], headers);
                 string nodeId = Get(f, "nodeId");
                 if (string.IsNullOrWhiteSpace(nodeId)) { skipped++; continue; }
@@ -318,6 +328,12 @@ namespace MRS.EditorTools
                     }
                     b.choices.Add(ch);
                 }
+            }
+            if (columnErrors.Count > 0)
+            {
+                foreach (var e in columnErrors) Debug.LogError($"[CSV] 列数断言失败：{e}");
+                throw new System.IO.InvalidDataException(
+                    $"[CSV] {Path.GetFileName(csvPath)}：{columnErrors.Count} 行列数与表头不符，导入中止（不写资产）");
             }
             return skipped;
         }
