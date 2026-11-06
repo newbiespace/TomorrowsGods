@@ -106,6 +106,23 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 §2.2 猪圈黄昏 · A1 样例图）。
+        ///
+        /// 用途是「按场景一张图」的粒度与文风校准样例，不是全章定稿；
+        /// 与整章单巨图 <see cref="ImportDialogueCh1"/> 并存，供对照评审。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 s2 样例）")]
+        public static void ImportDialogueCh1S2Sample()
+        {
+            const string mainFileName = "dialogue_ch1_s2_sample";
+            const string assetName = "DialogueGraph_ch1_s2_sample";
+            const string graphAddress = "game/dialogue/ch1_s2_pigsty_dusk";
+            const string authorNote =
+                "第1章§2.2《小猪的新房》猪圈黄昏 · A1 样例图（粒度/文风校准用，非全章定稿）· 由 dialogue_ch1_s2_sample.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+        }
+
+        /// <summary>
         /// 通用对话图导入：主文件 + 任意数量的额外文件（支线 / 跳转节点等），
         /// 全部合并进同一张图资产（覆盖式刷新，保留 guid）。列格式同 <see cref="ImportDialogueCh1"/> 注释。
         ///
