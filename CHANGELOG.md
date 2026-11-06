@@ -8,6 +8,11 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- **P0-CI 自动化测试门禁（阶段一：本地）**（2026-11-06，分支 `task/P0-ci-smoke-gate`）：
+  - `MRS.EditorTools/Editor/QA/QaSmokeTest.cs` —— G3 内容冒烟**首次实装**（此前门禁清单里唯一阻塞项是空的）：对话图 `Validate()` + 五维 condition/rewardDimension 白名单 + graphAddress 唯一性与跨图跳转存在性、NpcRecord `Validate()` + id 查重、场景锚点文本扫描（`m_Script` GUID 匹配 SkinAnchor/SceneAnchor，不打开场景）。菜单 `MRS/QA/冒烟测试`，无头入口 `RunBatchSmoke`（退出码即门禁结果），报告 `unity-project/Logs/QA_Smoke_*.md` 末行 `SUMMARY: PASS/FAIL`。注：**0 份 NpcRecord 资产为当前事实**（NPC 数据仅在 `npc.csv`，尚未导入 SO），非回归失败。
+  - `tools/ci-local-gate.ps1` —— 本地一条链门禁：G1+G3（编译+冒烟）→ G4 EditMode → G4 PlayMode；编辑器发现顺序 参数 → `UNITY_EDITOR_PATH` → 标准 Hub 路径 → Hub CLI `editors list`（覆盖本机非标准安装位）。**实测全绿：冒烟 SUMMARY: PASS、EditMode 31/31、PlayMode 8/8、整链退出码 0**（热 Library 约 3 分钟）。
+  - `.github/workflows/ai-delivery-gate.yml` —— 阶段二自托管 runner 骨架，**占位/未启用**：只调用上面的本地脚本，逻辑零重写；云 runner 不可行（Unity 6 许可证需本机 Manual Activation，game-ci 对 6.x 支持不成熟）。
+  - 踩坑固化（详见 `docs/60-执行/03-测试与QA规范.md` §4.3）：test-framework 1.6.0 只认 `-runTests -testPlatform`，带 `-quit` 会「加载完即 Shut down、exit=1、零测试」；首轮 `-runEditModeTests` 写法与 G1 拦下的 12 个编译错误（插值内三元、`MRS.EditorTools.DialogueGraph` 命名空间撞类名）均由门禁自身暴露后修复。
 - **PlayMode 输入层测试**（提交 `c502589`，分支 `task/T04-playmode-input-tests`，2026-11-04 交付）：新建 `unity-project/Assets/_Project/Tests/PlayMode/` —— `MRS.Tests.PlayMode.asmdef`（不带 `includePlatforms: ["Editor"]`，`references` 含 `MRS.Core` / `Unity.InputSystem` / `Unity.InputSystem.TestFramework`，`overrideReferences: true` + `precompiledReferences` 列 `nunit.framework.dll`）与 `DialogueInputPlayModeTests.cs`（8 个 `[UnityTest]`）。
   - 这一层存在的理由：2026-11-03 两例阻断缺陷都是「反射取证全绿、玩家什么都做不了」。测试改用 `InputTestFixture` 往输入队列注入**真实按键与指针事件**，走 `DialogueUI` 自己的 `Update` 与 `EventSystem` 拾取链路，断言只看玩家看得见的输出（当前第几句、哪一项带 `▸ `、提示条有没有出现、灰显项抖不抖），且**只用公开 API**（句子进度问 `DialogueRunner.CurrentNode`，元素状态从 `UIDocument.rootVisualElement` 读）—— 重构 UI 内部实现不必改测试。
   - 覆盖：空格「先补全整句再推进」、回车同义、↑↓ 切换含两端回绕、确认键选中当前高亮项、长按 >0.4s 快进且不越选项节点、点击对话框推进、点击灰显项抖动 + 说明原因 + 不推进；另含两条回归闸门 —— 缺陷一（`EventSystem.current` 在位且模块为 `InputSystemUIInputModule`）、缺陷二（`NpcInteractable` 上的 `Dialogue` 来源锁必须放行对话键，叠加 `Cutscene` 锁时才全面冻结）。
@@ -18,6 +23,9 @@ and this project adheres to semantic versioning.
 - `BACKLOG.md` 新增「PlayMode 真实输入测试」任务：现有两个测试程序集都是 Editor-only，反射取证证明不了「玩家点得动」；`Unity.InputSystem.TestFramework` 已在工程内，需建 PlayMode 程序集覆盖空格推进 / ↑↓ 切换 / 长按跳过 / 点击灰显抖动（补 `docs/60-执行/03-测试与QA规范.md` §3 缺的那一层）。
 
 ### Changed
+- `BACKLOG.md`：T04 关闭归档 —— 「进行中」清空，条目移入「近期已完成」（`962dc08`…`e9b7d09`）；`memory/MEMORY.md` 同步「已推送、本地与 origin/main 对齐」实况（原「领先 4 个提交未 push」已过时）。
+- `docs/60-执行/03-测试与QA规范.md`：§7 待定项 2「CI 是否接入」落定为两阶段方案；§3 运行方式改为实测有效的 `-runTests -testPlatform`；新增 §4.3 本地门禁脚本规范（含 G4 参数踩坑固化与实测基线）。
+- `docs/00-文档地图.md`：目录树与速查登记 `tools/ci-local-gate.ps1` 与本地门禁链路。
 - T04 的四个提交（`c502589` 测试代码 → `86278a4` 文档与记忆 → `d7bd45d` .gitignore 治理 → `e9b7d09` 交接状态）按用户指示 **FF 合入本地 `main`**（`fd1a396` → `e9b7d09`，无历史改写；合并前双向核对分叉计数并打备份 tag `backup/2026-11-04-merge-t04`），源分支 `task/T04-playmode-input-tests` 以 `git branch -d` 删除。本地 `main` 领先 `origin/main` 4 个提交，**推送仍由用户本人执行**。
 - `BACKLOG.md`：T04 的两项人工复测（DialogueTest 点击流程 / Sandbox 的 NPC 键盘手感）由用户 2026-11-03 实测确认**均与预期一致**，勾选完成，任务标题改为「缺陷已修，用户复测通过，待分支合入」；「PlayMode 真实输入测试」关闭并移入「近期已完成」（`c502589`）。
 - `BACKLOG.md`：T01 关闭并移入「近期已完成」，「进行中」换为 T04 的观感实测项（Play 模式目视确认，人类侧动作）。
