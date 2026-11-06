@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b20726532e770ec498f1323fe7f86a7e, type: 3}
-  m_Name: DialogueGraph_ch1_s2_sample
+  m_Name: DialogueGraph_ch1_s2
   m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueGraph
   authorNote: "\u7B2C1\u7AE0\xA72.2\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300B\u732A\u5708\u9EC4\u660F
-    \xB7 A1 \u6837\u4F8B\u56FE\uFF08\u7C92\u5EA6/\u6587\u98CE\u6821\u51C6\u7528\uFF0C\u975E\u5168\u7AE0\u5B9A\u7A3F\uFF09\xB7
-    \u7531 dialogue_ch1_s2_sample.csv \u751F\u6210"
+    \xB7 \u573A\u666F\u7EA7\u94FA\u56FE\uFF08A1 \u6837\u4F8B\u8F6C\u6B63\uFF0C\u7C92\u5EA6/\u6587\u98CE\u6A21\u677F\uFF09\xB7
+    \u7531 dialogue_ch1_s2.csv \u751F\u6210"
   graphAddress: game/dialogue/ch1_s2_pigsty_dusk
   defaultStartNodeId: s2_01
   nodes:

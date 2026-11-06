@@ -106,19 +106,21 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
-        /// CSV → DialogueGraph 一键导入（第 1 章 §2.2 猪圈黄昏 · A1 样例图）。
+        /// CSV → DialogueGraph 一键导入（第 1 章 §2.2 猪圈黄昏 · 场景级铺图第二张）。
         ///
-        /// 用途是「按场景一张图」的粒度与文风校准样例，不是全章定稿；
-        /// 与整章单巨图 <see cref="ImportDialogueCh1"/> 并存，供对照评审。
+        /// 【定位】前身是 A1 样例图（粒度/文风校准用），2026-11-06 裁决将其定为全章
+        /// 「按场景一张图」组织模板，故本图即 §2.2 的场景级正式图；文件名与入口不再带 sample，
+        /// 图地址 game/dialogue/ch1_s2_pigsty_dusk 与入口 s2_01 一字未改（寻址靠 graphAddress 字段，与文件名无关）。
+        /// 与整章单巨图 <see cref="ImportDialogueCh1"/> 并存，运行期仍走巨图。
         /// </summary>
-        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 s2 样例）")]
-        public static void ImportDialogueCh1S2Sample()
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 s2 猪圈黄昏）")]
+        public static void ImportDialogueCh1S2()
         {
-            const string mainFileName = "dialogue_ch1_s2_sample";
-            const string assetName = "DialogueGraph_ch1_s2_sample";
+            const string mainFileName = "dialogue_ch1_s2";
+            const string assetName = "DialogueGraph_ch1_s2";
             const string graphAddress = "game/dialogue/ch1_s2_pigsty_dusk";
             const string authorNote =
-                "第1章§2.2《小猪的新房》猪圈黄昏 · A1 样例图（粒度/文风校准用，非全章定稿）· 由 dialogue_ch1_s2_sample.csv 生成";
+                "第1章§2.2《小猪的新房》猪圈黄昏 · 场景级铺图（A1 样例转正，粒度/文风模板）· 由 dialogue_ch1_s2.csv 生成";
             ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
         }
 

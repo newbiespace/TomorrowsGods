@@ -45,6 +45,7 @@ and this project adheres to semantic versioning.
 - `BACKLOG.md` 新增「PlayMode 真实输入测试」任务：现有两个测试程序集都是 Editor-only，反射取证证明不了「玩家点得动」；`Unity.InputSystem.TestFramework` 已在工程内，需建 PlayMode 程序集覆盖空格推进 / ↑↓ 切换 / 长按跳过 / 点击灰显抖动（补 `docs/60-执行/03-测试与QA规范.md` §3 缺的那一层）。
 
 ### Changed
+- **s2 场景图去掉 `sample` 后缀（纯重命名，内容零改动）**（2026-11-07，分支 `chore/rename-s2-sample`）：`git mv` 四件 —— `dialogue_ch1_s2_sample.csv` → `dialogue_ch1_s2.csv`、`DialogueGraph_ch1_s2_sample.asset` → `DialogueGraph_ch1_s2.asset`（两份 `.meta` 同步搬，**guid 一字不变**：资产 `08fb9364…` / CSV `1a8cead8…`）；入口 `CsvImporter.ImportDialogueCh1S2Sample` → `ImportDialogueCh1S2`，菜单文案「（ch1 s2 样例）」→「（ch1 s2 猪圈黄昏）」，`mainFileName`/`assetName`/`authorNote` 三处常量随文件名更新。**图地址 `game/dialogue/ch1_s2_pigsty_dusk` 与入口节点 `s2_01` 未动** —— 依据是 `AssetProvider` 按 `IAddressableAsset.AssetAddress` 建索引、仅在 address 空时靠资产名兜底（`AssetProvider.cs:16-18`），资产内 `graphAddress` 字段有值，故改名不影响运行期寻址。改名理由：A1 样例经 2026-11-06 裁决已是 §2.2 的正式场景图与全章组织模板，`sample` 后缀持续误导且越晚改引用越多。**历史记载不改写**：CHANGELOG 的 A1 段、`docs/60-执行/07` 正文各节、`memory/2026-11-06.md` 相关条目一律保留当时文件名，仅在 07 号文档表头加改名注记。
 - `BACKLOG.md`：T04 关闭归档 —— 「进行中」清空，条目移入「近期已完成」（`962dc08`…`e9b7d09`）；`memory/MEMORY.md` 同步「已推送、本地与 origin/main 对齐」实况（原「领先 4 个提交未 push」已过时）。
 - `docs/60-执行/03-测试与QA规范.md`：§7 待定项 2「CI 是否接入」落定为两阶段方案；§3 运行方式改为实测有效的 `-runTests -testPlatform`；新增 §4.3 本地门禁脚本规范（含 G4 参数踩坑固化与实测基线）。
 - `docs/00-文档地图.md`：目录树与速查登记 `tools/ci-local-gate.ps1` 与本地门禁链路。
