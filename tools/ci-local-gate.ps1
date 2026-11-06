@@ -89,7 +89,7 @@ if ($Only -in @("all", "edit")) {
     if (Test-Path $xml) {
         $r = [xml](Get-Content $xml -Raw)
         $total = [int]$r."test-run".total; $failed = [int]$r."test-run".failed
-        Write-Host "[门禁] EditMode：$failed/$total 失败"
+        Write-Host "[门禁] EditMode：$($total - $failed)/$total 通过"
         if ($failed -gt 0) { $failures += "EditMode 有 $failed 例失败" }
     } elseif ($code -eq 0) { $failures += "EditMode 结果 XML 缺失" }
 }
@@ -103,7 +103,7 @@ if ($Only -in @("all", "play")) {
     if (Test-Path $xml) {
         $r = [xml](Get-Content $xml -Raw)
         $total = [int]$r."test-run".total; $failed = [int]$r."test-run".failed
-        Write-Host "[门禁] PlayMode：$failed/$total 失败"
+        Write-Host "[门禁] PlayMode：$($total - $failed)/$total 通过"
         if ($failed -gt 0) { $failures += "PlayMode 有 $failed 例失败" }
     } elseif ($code -eq 0) { $failures += "PlayMode 结果 XML 缺失" }
 }
