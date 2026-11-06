@@ -27,6 +27,19 @@ namespace MRS.EditorTools.QualityAssurance
         private static readonly Regex SceneDocStart = new Regex(@"^--- !u!(\d+) &(\d+)$");
         private static readonly Regex FieldLine = new Regex(@"^  ([A-Za-z_][A-Za-z0-9_]*): (.*)$");
 
+        /// <summary>
+        /// 对话图分桶口径（切换日的安全阀）：按 **graphAddress** 归桶，不按资产名 ——
+        /// 地址是运行期寻址真源（AssetProvider 按它建索引、跨图跳转按它校验），
+        /// 资产名会随重命名漂移（`…_s2_sample` → `…_s2` 当天刚发生过），拿它分类等于把
+        /// 门禁挂在一个会变的键上。
+        ///
+        /// 四类：巨图（整章单图，slug 以 `_intro` 结尾）/ 场景图（其余带地址的图）/
+        /// 测试图（slug 以 `_test` 结尾）/ 未归类（地址为空，靠资产名兜底的那批）。
+        /// 不设「样例」桶：A1 样例已按 2026-11-06 裁决转正为 §2.2 正式场景图，样例态为空集。
+        /// 只统计，不参与判据：SUMMARY 仍只看 Errors。
+        /// </summary>
+        private static readonly string[] GraphBuckets = { "巨图", "场景图", "测试图", "未归类" };
+
         private static readonly string SkinAnchorGuid =
             AssetDatabase.AssetPathToGUID(
                 "Assets/_Project/Scripts/MRS.Core/World/SkinAnchor.cs");
@@ -77,6 +90,9 @@ namespace MRS.EditorTools.QualityAssurance
             var guids = AssetDatabase.FindAssets("t:DialogueGraph");
             report.Counts["对话图"] = guids.Length;
 
+            var bucketCount = new Dictionary<string, int>();
+            foreach (var b in GraphBuckets) bucketCount[b] = 0;
+
             foreach (var guid in guids)
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
@@ -86,6 +102,8 @@ namespace MRS.EditorTools.QualityAssurance
                     report.Errors.Add($"{path}: 无法加载为 DialogueGraph");
                     continue;
                 }
+
+                bucketCount[ClassifyGraph(graph.graphAddress)]++;
 
                 foreach (var e in graph.Validate())
                     report.Errors.Add($"{path}: {e}");
@@ -105,7 +123,23 @@ namespace MRS.EditorTools.QualityAssurance
 
                 CheckGraphFields(graph, path, report);
             }
+
+            // 分类行紧跟总数：切换日后总数若从 5 掉到 4，桶行会直接指出少的是哪一类，
+            // 而不是只有一个「对话图：4」的 PASS。
+            foreach (var b in GraphBuckets)
+                report.Counts[$"对话图·{b}"] = bucketCount[b];
+
             return byAddress;
+        }
+
+        /// <summary>按 graphAddress 归桶。地址为空者进「未归类」，与「靠资产名兜底」那条警告同批暴露。</summary>
+        private static string ClassifyGraph(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address)) return "未归类";
+            var slug = address.Substring(address.LastIndexOf('/') + 1);
+            if (slug.EndsWith("_intro")) return "巨图";
+            if (slug.EndsWith("_test")) return "测试图";
+            return "场景图";
         }
 
         private static void CheckGraphFields(DialogueGraphAsset graph, string path, Report report)

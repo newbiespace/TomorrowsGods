@@ -238,7 +238,7 @@ namespace MRS.Core.Chapter
 
             if (a.startDialogue && !string.IsNullOrEmpty(a.dialogueNodeId))
             {
-                StartDialogue(a.dialogueNodeId);
+                StartDialogue(a.dialogueNodeId, a.dialogueGraphAddress);
                 async = true;
             }
 
@@ -322,7 +322,17 @@ namespace MRS.Core.Chapter
             player.Teleport(position.Value);
         }
 
-        private void StartDialogue(string nodeId)
+        /// <summary>
+        /// 播放流程配置指定的对话。
+        ///
+        /// 【为什么直接走 StartDialogueAt 而不判断分支】
+        /// `DialogueRunner.StartDialogue(id, cb)` 本身就是 `StartDialogueAt(null, id, cb)`
+        /// （DialogueRunner.cs:321-324），而 `StartDialogueAt` 对空地址的处置正是「取默认图」
+        /// （:336-338）。所以地址留空时两条路径逐字等价，不需要 if —— 少一个分支就少一处会和
+        /// DialogueRunner 行为漂移的地方。地址非空时按地址进图；若地址解析不到，DialogueRunner
+        /// 会 LogError 后**照样回调 onComplete**，流程继续推进而不是死锁。
+        /// </summary>
+        private void StartDialogue(string nodeId, string graphAddress = "")
         {
             var runner = FindFirstObjectByType<DialogueRunner>();
             if (runner == null)
@@ -335,7 +345,7 @@ namespace MRS.Core.Chapter
             }
 
             _runner = runner;
-            runner.StartDialogue(nodeId, () => Advance(0));
+            runner.StartDialogueAt(graphAddress, nodeId, () => Advance(0));
         }
 
         private void MarkChapterCleared()

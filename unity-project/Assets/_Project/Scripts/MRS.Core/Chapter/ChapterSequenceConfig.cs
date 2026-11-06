@@ -92,6 +92,11 @@ namespace MRS.Core.Chapter
         public bool startDialogue;
         public string dialogueNodeId = "";
 
+        [Tooltip("起始对话图的 address（例：game/dialogue/ch1_s1_shop_night）。" +
+                 "留空 = 沿用 DialogueRunner 的默认图，行为与本字段加入前完全一致；" +
+                 "非空 = 按地址进图，节点 id 在**那张图**里查。切换日用它把流程从巨图指向场景图。")]
+        public string dialogueGraphAddress = "";
+
         [Header("演出")]
         public bool playTimeJump;
 

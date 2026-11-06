@@ -109,6 +109,12 @@ namespace MRS.EditorTools.Setup
 
         // ============================================================
         //  第 1 章流程线（与 Chapter1Director 的原硬编码行为逐条等价）
+        //
+        //  【覆盖式写法：这里是流程内容的真源】
+        //  本方法把 `c.steps` 整个换成新列表，`Build()` 对已存在的资产同样调用它。
+        //  因此**任何只在 ch1.asset 上做的手改，下次点「生成第 1 章流程配置资产」都会被冲掉**，
+        //  新字段也不例外：字段值要落在这里，资产只是它的实例化结果。
+        //  今后要改流程线（含切换日的 dialogueGraphAddress）请改这里，别只改 Inspector。
         // ============================================================
 
         private static void FillChapter1(ChapterSequenceConfig c)
@@ -228,6 +234,10 @@ namespace MRS.EditorTools.Setup
                         anchorId = "pigsty",
                         startDialogue = true,
                         dialogueNodeId = "f01",
+                        // 显式写空：f01 目前仍在巨图 game/dialogue/ch1_intro 里，靠 runner 的默认图寻址。
+                        // 切换日把巨图退役时，这里要填 f01 所在图的 address —— 且**必须改在这里**，
+                        // 见下方 FillChapter1 的覆盖式写法说明，只改资产会被下次点菜单冲掉。
+                        dialogueGraphAddress = "",
                         advanceDay = true,
                     },
                     trigger = ChapterTriggerKind.None, // 由对话结束回调推进
