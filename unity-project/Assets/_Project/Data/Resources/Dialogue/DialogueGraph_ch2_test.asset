@@ -26,6 +26,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u6E05\u6668\uFF0C\u6CB3\u5824\u3002\u5851\u6599\u7F51\u7F20\u7740\u2026"
     choices: []
   - nodeId: ch2_a02
     speaker: "\u65C1\u767D"
@@ -36,6 +37,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u6CA1\u6709\u8840\uFF0C\u6CA1\u6709\u5C38\u4F53\u7279\u5199\uFF0C\u2026"
     choices: []
   - nodeId: ch2_a03
     speaker: "\u4E3B\u89D2"
@@ -46,6 +48,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u6211\u8E72\u4E0B\u6765\uFF0C\u628A\u7F51\u89E3\u5F00\u3002\u5B83\u2026"
     choices: []
   - nodeId: ch2_a04
     speaker: "\u65C1\u767D"
@@ -56,6 +59,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u8FD9\u65F6\uFF0C\u591C\u73ED\u62A4\u58EB\u963F\u8424\u987A\u7740\u2026"
     choices: []
   - nodeId: ch2_a05
     speaker: "\u963F\u8424"
@@ -66,6 +70,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u963F\u8424\u8BF4\uFF0C\u5957\u5B50\u4E0D\u7BA1\u662F\u4EC0\u4E48\u5957\u5B50\uFF0C\u2026"
     choices: []
   - nodeId: ch2_a06
     speaker: "\u4E3B\u89D2"
@@ -76,6 +81,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u4F60\u89C1\u8FC7\u8FD9\u79CD\u4E8B"
     choices: []
   - nodeId: ch2_a07
     speaker: "\u963F\u8424"
@@ -86,6 +92,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u963F\u8424\u8BF4\uFF0C\u89C1\u5F97\u591A\u4E86\u3002\u9547\u4E0A\u7684\u4EBA\uFF0C\u2026"
     choices: []
   - nodeId: ch2_a08
     speaker: "\u65C1\u767D"
@@ -96,6 +103,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u5979\u6307\u4E86\u6307\u6CB3\u9762\u3002\u5012\u5F71\u91CC\uFF0C\u2026"
     choices:
     - text: "\u4F60\u4FE1\u6620\u754C\u90A3\u4E9B\u8BF4\u6CD5\u5417\uFF1F"
       nextNodeId: ch2_a09a
@@ -124,6 +132,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u963F\u8424\u8BF4\uFF0C\u6620\u754C\u4E0D\u662F\u8BF4\u6CD5\uFF0C\u662F\u53E6\u4E00\u2026"
     choices: []
   - nodeId: ch2_a09b
     speaker: "\u963F\u8424"
@@ -134,6 +143,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u963F\u8424\u8BF4\uFF0C\u55EF\u3002\u6211\u4E5F\u8BE5\u56DE\u53BB\u4E86\uFF0C\u591C\u2026"
     choices: []
   - nodeId: ch2_a10
     speaker: "\u65C1\u767D"
@@ -144,6 +154,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u963F\u8424\u8D70\u540E\uFF0C\u6CB3\u5824\u53EA\u5269\u98CE\u58F0"
     choices: []
   - nodeId: ch2_a11
     speaker: "\u5C0F\u706F"
@@ -154,6 +165,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u4F60\u521A\u624D\uFF0C\u5DEE\u70B9\u770B\u89C1\u5B83\u60F3\u2026"
     choices: []
   - nodeId: ch2_a12
     speaker: "\u4E3B\u89D2"
@@ -164,6 +176,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u60F3\u98DE\uFF1F\u4E00\u53EA\u72D0\u72F8"
     choices: []
   - nodeId: ch2_a13
     speaker: "\u65C1\u767D"
@@ -174,6 +187,7 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u4E09\u4E2A\u6708\u540E\uFF0C\u8FD9\u5730\u65B9\u4F1A\u7ACB\u8D77\u2026"
     choices: []
   - nodeId: ch2_a14
     speaker: "\u65C1\u767D"
@@ -185,4 +199,5 @@ MonoBehaviour:
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u7B2C 2 \u7AE0\u300A\u60F3\u98DE\u7684\u72D0\u72F8\u2026"
     choices: []
