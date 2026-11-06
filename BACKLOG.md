@@ -11,7 +11,7 @@
 ### P0（最高优先级 / 阻塞项）
 - [ ] Steam 商店页与宣传素材定稿（对齐 `docs/70-发行与运营/01-Steam上架与发行Checklist.md`）。
 - [ ] 第一章内容完稿 + 本地化极小预留落地（参考 `docs/60-执行/02-` 系列交付）。
-- [ ] 自动化测试门禁接入 CI（沿用 `docs/60-执行/03-测试与QA规范.md`）。**进展（2026-11-06）**：本地门禁 A 路线已落地并实测全绿 —— `tools/ci-local-gate.ps1` 串 G1 编译 / G3 内容冒烟（`QaSmokeTest.cs` 首次实装）/ G4 EditMode 31 例 + PlayMode 8 例，规范见 QA 规范 §4.3；B 路线 workflow 骨架 `.github/workflows/ai-delivery-gate.yml` 已备好**未启用**，待开发机挂自托管 runner（云 runner 不可行：Unity 6 许可证需本机激活）。
+- [ ] 自动化测试门禁接入 CI（沿用 `docs/60-执行/03-测试与QA规范.md`）。**进展（2026-11-06）**：本地门禁 A 路线已落地并实测全绿 —— `tools/ci-local-gate.ps1` 串 G1 编译 / G3 内容冒烟（`QaSmokeTest.cs` 首次实装）/ G4 EditMode 31 例 + PlayMode 8 例，规范见 QA 规范 §4.3；B 路线 workflow 骨架 `.github/workflows-disabled/ai-delivery-gate.yml` 已备好**未启用**，待开发机挂自托管 runner（云 runner 不可行：Unity 6 许可证需本机激活）。
 
 ### P1（高优先级 / 下一阶段）
 - [ ] `concept-art/` 概念图量产与风格校验（参考 `docs/20-美术/05-第一批量产提示词清单.md`）。

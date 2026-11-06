@@ -1,4 +1,6 @@
 # P0-CI 阶段二（暂未启用）：自托管 runner 上的自动门禁。
+# 本文件刻意放在 .github/workflows-disabled/ 而非 .github/workflows/ —— GitHub 只解析
+# 后者；若带 on: 的骨架进了 workflows/，任何 PR 都会排入无 runner 可跑的队列（挂起至超时）。
 # 启用条件：① tools/ci-local-gate.ps1 本地连绿；② 开发机挂上自托管 runner
 # （GitHub 仓库 Settings → Actions → Runners，Windows，label: mrs-dev）。
 # 云 runner 不可行的原因：Unity 6000.3.x 需本机 Manual Activation 的 LICENSE 文件，
