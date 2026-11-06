@@ -8,6 +8,12 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- **P0-防复发 CSV 列数断言 + 列数规整**（2026-11-06，分支 `task/P0-s1-shop-night`）：
+  - `CsvImporter.ReadNodes` 逐行用既有 `SplitCsvLine`（引号感知）比对列数与表头，不一致先 `Debug.LogError`（文件名+行号+期望列数+实际列数）汇总，再抛 `InvalidDataException` **中止导入、不写资产**；无头 `-executeMethod` 因异常返回非零码，门禁天然 fail-fast。不改 CSV 格式、不引新依赖、不做自动修复。
+  - 落地前先扫描全部 6 份 `dialogue_*.csv`（**只汇报未顺手改**），按裁决做**纯逗号规整**（不动任何文字/标点内容）：`dialogue_ch1.csv` 删 6 行尾逗号、`dialogue_ch1_branch.csv` 删 1 行尾逗号（13→12 列，第 13 列本就是空列）；`dialogue_ch2_test.csv` 17 行补至 15 列；`dialogue_ch1_s2_sample.csv` 第 21 行 `text→diaryNote` 间 7→8 个逗号。逐行 diff 已证明增删**全部只发生在逗号上**。
+  - **修复 A1 遗留真实缺陷**：`s2_15` 节点日记因串列被静默吞（`DialogueGraph_ch1_s2_sample.asset` 中 `diaryNote:` 为空，已随 `807afe5` 进 main）。补逗号重导后日记恢复「今天，第一次心象异常提示…」，guid 不变。
+  - **暴露并存事实**：`DialogueGraph_ch2_test.asset` 自 2026-11-02 起就落后于 CSV，重导补回 15 个节点级 `diaryNote`（该资产 diff 仅 `+15` 行、零删除）。巨图 `DialogueGraph_ch1` 与 `DialogueGraph_ch1_s1_shop_night` 重导后与 HEAD **零差异**，证明规整无语义副作用。
+  - 门禁实测全绿：冒烟 **SUMMARY: PASS、对话图仍为 4**；EditMode **31/31**、PlayMode **8/8**、整链退出码 0。
 - **P0-铺图 §2.1 便利店夜班场景图（并存期第一张）**（2026-11-06，分支 `task/P0-s1-shop-night`）：
   - 新建 `dialogue_ch1_s1_shop_night.csv` → `CsvImporter.ImportDialogueCh1S1ShopNight` 生成 `DialogueGraph_ch1_s1_shop_night.asset`（地址 `game/dialogue/ch1_s1_shop_night`，入口 s1_01，17 节点；台词照巨图 a01–a07/a08b/a31–a36 现文抄录，s1_01 舞台说明转旁白为唯一新增文）。
   - 裁决落地：**运行期仍走巨图（选项 1）**，本图纯内容组织产物，未动任何接线（Runner/场景/序列零改动）；老周支线按 ① 照搬图内回汇 s1_08；并存期冒烟计数照实报总数不分类。s1_08 终端化（巨图原接 a08），切换日改 jumpToAddress 的待办清单见交付文档 §5。
