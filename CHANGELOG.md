@@ -13,6 +13,7 @@ and this project adheres to semantic versioning.
   - 新建 `dialogue_ch1_s2_sample.csv` → `CsvImporter.ImportDialogueCh1S2Sample` 生成 `DialogueGraph_ch1_s2_sample.asset`（地址 `game/dialogue/ch1_s2_pigsty_dusk`，17 节点、1 组三选项，五维奖励 tenderness/knowledge/childlike 按剧本 v0.1）。资产落 `Data/Resources/Dialogue/`——`AssetProvider` 走 `Resources.LoadAll` 寻址，`Content/` 目录运行期不可达。
   - 实况声明：§2.2 台词在既有巨图 `DialogueGraph_ch1` a08–a22 中已有转换稿，本样例定位为**「按场景一张图」粒度对照**，非首次转换；交付文档含映射表、九条改动点清单（含「猪是 pigs」原文保留 vs 巨图改写的文风分歧）、巨图/场景图粒度对照。详见 `docs/60-执行/07-A1样例图交付-猪圈黄昏对话图.md`。
   - 门禁实测全绿：冒烟 **SUMMARY: PASS、对话图 2→3**；EditMode **31/31 通过**（1.64s）；PlayMode **8/8 通过**（7.07s）；整链退出码 0。
+  - 裁决（2026-11-06）：A1 样例图经用户裁决作为全章「按场景一张图」组织模板，文风基准定为「原文照录 + 最小口语化」（含「猪是 pigs」保留）；巨图改写版不再作为基准，既有 `DialogueGraph_ch1` 暂不迁移、作历史稿保留。详见交付文档 §8。
 - **P0-CI 自动化测试门禁（阶段一：本地）**（2026-11-06，分支 `task/P0-ci-smoke-gate`）：
   - `MRS.EditorTools/Editor/QA/QaSmokeTest.cs` —— G3 内容冒烟**首次实装**（此前门禁清单里唯一阻塞项是空的）：对话图 `Validate()` + 五维 condition/rewardDimension 白名单 + graphAddress 唯一性与跨图跳转存在性、NpcRecord `Validate()` + id 查重、场景锚点文本扫描（`m_Script` GUID 匹配 SkinAnchor/SceneAnchor，不打开场景）。菜单 `MRS/QA/冒烟测试`，无头入口 `RunBatchSmoke`（退出码即门禁结果），报告 `unity-project/Logs/QA_Smoke_*.md` 末行 `SUMMARY: PASS/FAIL`。注：**0 份 NpcRecord 资产为当前事实**（NPC 数据仅在 `npc.csv`，尚未导入 SO），非回归失败。
   - `tools/ci-local-gate.ps1` —— 本地一条链门禁：G1+G3（编译+冒烟）→ G4 EditMode → G4 PlayMode；编辑器发现顺序 参数 → `UNITY_EDITOR_PATH` → 标准 Hub 路径 → Hub CLI `editors list`（覆盖本机非标准安装位）。**实测全绿：冒烟 SUMMARY: PASS、EditMode 31/31、PlayMode 8/8、整链退出码 0**（热 Library 约 3 分钟）。
