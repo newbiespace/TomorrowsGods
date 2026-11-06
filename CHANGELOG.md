@@ -8,6 +8,12 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- **P0-B 铺图 §3 B 段·映界夜场景图（并存期第三张）**（2026-11-06，分支 `task/P0-b-mirror-night`，**本批未推送**）：
+  - 新建 `dialogue_ch1_b_mirror_night.csv`（12 列表头 × 17 数据行）→ 新增薄封装入口 `CsvImporter.ImportDialogueCh1BMirrorNight`（菜单 `MRS/工具/从 CSV 导入对话图（ch1 b 映界夜）`）生成 `DialogueGraph_ch1_b_mirror_night.asset`（地址 `game/dialogue/ch1_b_mirror_night`，入口 `b01`）。既有入口逻辑零改动。
+  - 七项裁决（2026-11-06，全部按草案建议，详见 `docs/60-执行/09` §6）：**R1 列数口径 = 方案甲 12 列**（依据是 importer 按表头名取列、非固定列位；切换日再按 `dialogue_ch1_jump.csv` 的 15 列写法扩列）；**R2 台词照巨图现文**，与剧本 v0.1 的 D1–D6 六处分歧逐条标注不擅自统一；**R3 `b17` 出边留空作终端**（巨图原文接 C 段 `c01`，不在本图命名空间）；**R4 机制缺口 M1–M4 只登记**（离体过场/心尘月相图标/碎片世界/映界导航教学），不动代码、不造字段或假数据；**R6 节点规模按实测 17**（启动清单估的「b01–b22」与实测不符，CSV 与资产双查均无 b18–b22）；**R7 映界导航教学括注照巨图现文**，不新增 `b10a`。
+  - 断言防复发实证（本批前置）：临时造列数不齐的 scratch CSV 跑无头导入，得 `列数断言失败：scratch_col_assert.csv 第 3 行：期望 12 列，实际 11 列` + `InvalidDataException` + `Aborting batchmode due to failure`、**exit=1**，且**未写出任何资产**（断言位于写资产之前）；临时入口/文件/分支已清理。
+  - 文风按已裁基准「原文照录 + 最小口语化」；`diaryNote` 17 行逐行照抄巨图现文；`beat` 列照抄为 `B`（已核该列不被 importer 读取、不进资产字段）。运行期入口仍走巨图 `game/dialogue/ch1_intro`，本图不被任何场景/序列接线引用。
+  - 门禁实测全绿：冒烟 **SUMMARY: PASS、对话图 4→5**；EditMode **31/31**、PlayMode **8/8**、整链退出码 0；`QaSmokeTest` 计数口径零改动（并存期照实报总数）。
 - **P0-防复发 CSV 列数断言 + 列数规整**（2026-11-06，分支 `task/P0-s1-shop-night`）：
   - `CsvImporter.ReadNodes` 逐行用既有 `SplitCsvLine`（引号感知）比对列数与表头，不一致先 `Debug.LogError`（文件名+行号+期望列数+实际列数）汇总，再抛 `InvalidDataException` **中止导入、不写资产**；无头 `-executeMethod` 因异常返回非零码，门禁天然 fail-fast。不改 CSV 格式、不引新依赖、不做自动修复。
   - 落地前先扫描全部 6 份 `dialogue_*.csv`（**只汇报未顺手改**），按裁决做**纯逗号规整**（不动任何文字/标点内容）：`dialogue_ch1.csv` 删 6 行尾逗号、`dialogue_ch1_branch.csv` 删 1 行尾逗号（13→12 列，第 13 列本就是空列）；`dialogue_ch2_test.csv` 17 行补至 15 列；`dialogue_ch1_s2_sample.csv` 第 21 行 `text→diaryNote` 间 7→8 个逗号。逐行 diff 已证明增删**全部只发生在逗号上**。
@@ -49,6 +55,7 @@ and this project adheres to semantic versioning.
 - `memory/MEMORY.md`：T-04 状态由「A1 待回填」改为「已验收」；清除阻塞链中与事实矛盾的旧条目「T-01 无产出」。**该「已验收」随后被用户实测推翻**，现状态为「缺陷已修复，待复测」。
 
 ### Fixed
+- **ch2_test 对话图资产的历史遗留缺失**（2026-11-06 复核登记，**非本批引入**）：`DialogueGraph_ch2_test.asset` 自 `7dac2f7`（2026-11-02）起就落后于它的 CSV —— CSV 的 `diaryNote` 当时被列错位（12 列数据 vs 15 列表头）吞掉，导致 15 个节点级日记缺失。已由「CSV 列数断言 + 纯逗号规整」批次补回并重导验证（该资产 diff 仅 `+15` 行、零删除）。定性为**修复**，不是新功能。
 - **沙盒场景里 NPC 对话的键盘全灭**（提交 `7505ade`，分支 `fix/T04-dialogue-keyboard-deadlock`）：`NpcInteractable.cs:80` 为「对话期间不许走动」而 `InputLock.Lock()`，`DialogueUI.cs:278` 却把任何输入锁都当成「玩家什么都不该操作」直接 `return` —— 空格推进、↑↓ 选项、长按快进全被对话自己刚上的锁吃掉，且点击路径（`:544` 的 `ClickEvent` 回调）不读这把锁，表现是「点得动、按不动」，Console 零报错。只有沙盒场景发病：`DialogueTest` 靠 `autoStart` 起对话、场景里没有 NPC，从不进这把锁；三个沙盒场景一律 `autoStart: 0`，对话全靠 NPC 交互体起。
   - 修法：`InputLock` 记录锁的来源（新增 `InputLockSource { Cutscene, Dialogue }`，默认 `Cutscene`），DialogueUI 改读 `IsLockedByAnythingExcept(Dialogue)`。`PlayerController` / `Interactable` / `DustSystem` 仍读 `IsLocked`，故对话期间不许走动、不许误触其它交互的行为**完全没变**；层间过渡 / 控制台 / 菜单期间对话照旧不吃键盘（`[c3fbe75]` 的原意保住）。
   - 顺带：`NpcInteractable` 的上锁与三处解锁都改为按来源，不再顺手清掉别人的锁；`DebugConsoleUI` 弃用 `InputLock.Set(bool)` 改直接 `Lock()/Unlock()`，该兼容入口随之删除。
