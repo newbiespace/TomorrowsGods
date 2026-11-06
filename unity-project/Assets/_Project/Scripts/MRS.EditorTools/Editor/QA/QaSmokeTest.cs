@@ -37,6 +37,15 @@ namespace MRS.EditorTools.QualityAssurance
         /// 测试图（slug 以 `_test` 结尾）/ 未归类（地址为空，靠资产名兜底的那批）。
         /// 不设「样例」桶：A1 样例已按 2026-11-06 裁决转正为 §2.2 正式场景图，样例态为空集。
         /// 只统计，不参与判据：SUMMARY 仍只看 Errors。
+        ///
+        /// 【边界：新图会不会静默消失】（2026-11-07 review 追问）
+        /// 不会丢计数，但会被错分。「未归类」只收**空地址**；凡地址非空且不匹配 `_intro`/`_test`
+        /// 的一律落进「场景图」——将来出现 `_sample`、`_boss` 之类新后缀时，图照常计入总数，
+        /// 却被当成正式场景图，且没有任何报错。要按新类型分桶必须同时改两处：
+        /// GraphBuckets 加桶名 + ClassifyGraph 加判定。只加桶名不改判定 → 该桶恒为 0（看得见，无害）；
+        /// 只改判定返回陌生桶名 → `bucketCount[...]++` 抛 KeyNotFoundException，冒烟直接红（炸得响）。
+        /// 每加载成功一张图必进且只进一个桶，加载失败会同时记 Error → FAIL，
+        /// 所以「各桶之和 == 对话图总数」恒成立；不成立时说明有图加载失败，那行 Error 就是原因。
         /// </summary>
         private static readonly string[] GraphBuckets = { "巨图", "场景图", "测试图", "未归类" };
 
@@ -132,7 +141,10 @@ namespace MRS.EditorTools.QualityAssurance
             return byAddress;
         }
 
-        /// <summary>按 graphAddress 归桶。地址为空者进「未归类」，与「靠资产名兜底」那条警告同批暴露。</summary>
+        /// <summary>
+        /// 按 graphAddress 归桶。地址为空者进「未归类」，与「靠资产名兜底」那条警告同批暴露；
+        /// 后缀不认识的（含未来的 `_sample` 等）兜底进「场景图」，详见 <see cref="GraphBuckets"/> 的边界说明。
+        /// </summary>
         private static string ClassifyGraph(string address)
         {
             if (string.IsNullOrWhiteSpace(address)) return "未归类";

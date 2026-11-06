@@ -328,9 +328,10 @@ namespace MRS.Core.Chapter
         /// 【为什么直接走 StartDialogueAt 而不判断分支】
         /// `DialogueRunner.StartDialogue(id, cb)` 本身就是 `StartDialogueAt(null, id, cb)`
         /// （DialogueRunner.cs:321-324），而 `StartDialogueAt` 对空地址的处置正是「取默认图」
-        /// （:336-338）。所以地址留空时两条路径逐字等价，不需要 if —— 少一个分支就少一处会和
-        /// DialogueRunner 行为漂移的地方。地址非空时按地址进图；若地址解析不到，DialogueRunner
-        /// 会 LogError 后**照样回调 onComplete**，流程继续推进而不是死锁。
+        /// （:336-338）。所以**空地址时这里等价于 StartDialogue，勿在此加 if 分支** ——
+        /// 少一个分支就少一处会和 DialogueRunner 行为漂移的地方；DialogueRunner 若改了空地址
+        /// 语义，本方法自动跟上，不会出现两处判断打架。地址非空时按地址进图；若地址解析不到，
+        /// DialogueRunner 会 LogError 后**照样回调 onComplete**，流程继续推进而不是死锁。
         /// </summary>
         private void StartDialogue(string nodeId, string graphAddress = "")
         {
