@@ -253,9 +253,9 @@ MonoBehaviour:
     text: "\u53BB\u5427\u3002\u5929\u9ED1\u524D\u56DE\u6765\u3002"
     portraitId: 
     nextNodeId: 
-    jumpToGraphAddress: 
+    jumpToGraphAddress: game/dialogue/ch1_s2_pigsty_dusk
     jumpToNodeId: 
-    nodeKind: 0
+    nodeKind: 1
     collectCodexId: 
     diaryNote: "\u5C0F\u674E\u8BF4\uFF0C\u53BB\u5427\u3002\u5929\u9ED1\u524D\u56DE\u6765"
     choices: []

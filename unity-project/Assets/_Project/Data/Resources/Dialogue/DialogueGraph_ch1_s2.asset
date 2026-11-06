@@ -227,9 +227,9 @@ MonoBehaviour:
     text: "\u7B2C\u4E00\u6B21\u5FC3\u8C61\u5F02\u5E38\u63D0\u793A\uFF1A\u767D\u5929\u53D1\u73B0\uFF0C\u591C\u665A\u8FDB\u5165\u6620\u754C\u5BFB\u627E\u3002"
     portraitId: 
     nextNodeId: 
-    jumpToGraphAddress: 
+    jumpToGraphAddress: game/dialogue/ch1_b_mirror_night
     jumpToNodeId: 
-    nodeKind: 0
+    nodeKind: 1
     collectCodexId: 
     diaryNote: "\u4ECA\u5929\uFF0C\u7B2C\u4E00\u6B21\u5FC3\u8C61\u5F02\u5E38\u63D0\u793A\u2026"
     choices: []
