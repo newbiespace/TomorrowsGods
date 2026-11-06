@@ -8,6 +8,10 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Added
+- **P0-铺图 §2.1 便利店夜班场景图（并存期第一张）**（2026-11-06，分支 `task/P0-s1-shop-night`）：
+  - 新建 `dialogue_ch1_s1_shop_night.csv` → `CsvImporter.ImportDialogueCh1S1ShopNight` 生成 `DialogueGraph_ch1_s1_shop_night.asset`（地址 `game/dialogue/ch1_s1_shop_night`，入口 s1_01，17 节点；台词照巨图 a01–a07/a08b/a31–a36 现文抄录，s1_01 舞台说明转旁白为唯一新增文）。
+  - 裁决落地：**运行期仍走巨图（选项 1）**，本图纯内容组织产物，未动任何接线（Runner/场景/序列零改动）；老周支线按 ① 照搬图内回汇 s1_08；并存期冒烟计数照实报总数不分类。s1_08 终端化（巨图原接 a08），切换日改 jumpToAddress 的待办清单见交付文档 §5。
+  - 门禁实测全绿：冒烟 **SUMMARY: PASS、对话图 3→4**；EditMode **31/31**（1.57s）；PlayMode **8/8**（7.06s）；整链退出码 0。已知待修注记：Sandbox 场景 a01 交互 NPC 的 npcName 序列化为「小满」，留切换日处理。详见 `docs/60-执行/08-s1便利店夜班铺图交付.md`。
 - **P0-B2 商店素材尺寸与缺口清单**（2026-11-06，分支 `task/P0-a1-dialogue-sample`）：新建 `docs/70-发行与运营/04-商店素材尺寸与缺口清单.md` —— 素材底账（现有 6 张 1536×1024 概念图，根 `concept-art/` 为空）× Steam 商店位规格（中/小胶囊、Header、竖版胶囊、截图、About 图、宣传片）对照表，每条缺口标注「需你决策」或「AI 可代跑草稿」；结论：真正阻塞项是**实机截图/录屏**（依赖可玩版本），胶囊/Header 可用概念图走 ComfyUI 双模式出草稿；具体尺寸以 Steamworks 后台实配为准（文档未替你选定任何图、未跑任何生成）。03 号文档位预留给 B1 文案框架。
 - **P0-A1 第一章样例对话图（§2.2 猪圈黄昏 · 粒度/文风校准）**（2026-11-06，分支 `task/P0-a1-dialogue-sample`）：
   - 新建 `dialogue_ch1_s2_sample.csv` → `CsvImporter.ImportDialogueCh1S2Sample` 生成 `DialogueGraph_ch1_s2_sample.asset`（地址 `game/dialogue/ch1_s2_pigsty_dusk`，17 节点、1 组三选项，五维奖励 tenderness/knowledge/childlike 按剧本 v0.1）。资产落 `Data/Resources/Dialogue/`——`AssetProvider` 走 `Resources.LoadAll` 寻址，`Content/` 目录运行期不可达。

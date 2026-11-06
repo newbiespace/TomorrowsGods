@@ -123,6 +123,25 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 §2.1 便利店·傍晚 · 场景级铺图第一张）。
+        ///
+        /// 【并存期定位】运行期入口仍走巨图 game/dialogue/ch1_intro（裁决选项 1），
+        /// 本图是内容组织产物：暂不被任何场景/序列接线引用，切换日再统一改接线。
+        /// 老周支线（s1_31–s1_36）按裁决 ① 照搬进图内，回汇 s1_08，零跨图依赖；
+        /// s1_08 为终端节点（巨图原文接 a08，§2.2 内容已在 s2 样例图中，切换日改 jumpToAddress）。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 s1 便利店夜班）")]
+        public static void ImportDialogueCh1S1ShopNight()
+        {
+            const string mainFileName = "dialogue_ch1_s1_shop_night";
+            const string assetName = "DialogueGraph_ch1_s1_shop_night";
+            const string graphAddress = "game/dialogue/ch1_s1_shop_night";
+            const string authorNote =
+                "第1章§2.1《便利店·傍晚》店铺夜班 · 场景级图（内容组织产物，运行期暂不接线）· 由 dialogue_ch1_s1_shop_night.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+        }
+
+        /// <summary>
         /// 通用对话图导入：主文件 + 任意数量的额外文件（支线 / 跳转节点等），
         /// 全部合并进同一张图资产（覆盖式刷新，保留 guid）。列格式同 <see cref="ImportDialogueCh1"/> 注释。
         ///
