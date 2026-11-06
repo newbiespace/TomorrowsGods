@@ -123,6 +123,26 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 §3 B 段·异常 现实→夜晚→映界 · 场景级铺图第三张）。
+        ///
+        /// 【并存期定位】与前两张场景图同法：运行期入口仍走巨图 game/dialogue/ch1_intro，
+        /// 本图是内容组织产物，暂不被任何场景/序列接线引用，切换日再统一布线。
+        /// 覆盖巨图 b01–b17（共 17 节点，实测无 b18–b22）；台词照巨图现文抄录，
+        /// 与剧本 v0.1 的六处分歧（D1–D6）逐条登记不擅自统一。
+        /// b17 为终端节点：巨图原文接 c01（C 段不在本图命名空间，照抄即断链），切换日改 jumpToAddress。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 b 映界夜）")]
+        public static void ImportDialogueCh1BMirrorNight()
+        {
+            const string mainFileName = "dialogue_ch1_b_mirror_night";
+            const string assetName = "DialogueGraph_ch1_b_mirror_night";
+            const string graphAddress = "game/dialogue/ch1_b_mirror_night";
+            const string authorNote =
+                "第1章§3《小猪的新房》B段·异常（现实→夜晚→映界）· 场景级图（内容组织产物，运行期暂不接线）· 由 dialogue_ch1_b_mirror_night.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+        }
+
+        /// <summary>
         /// CSV → DialogueGraph 一键导入（第 1 章 §2.1 便利店·傍晚 · 场景级铺图第一张）。
         ///
         /// 【并存期定位】运行期入口仍走巨图 game/dialogue/ch1_intro（裁决选项 1），

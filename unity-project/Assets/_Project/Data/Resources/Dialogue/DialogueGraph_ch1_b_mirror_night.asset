@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b20726532e770ec498f1323fe7f86a7e, type: 3}
+  m_Name: DialogueGraph_ch1_b_mirror_night
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueGraph
+  authorNote: "\u7B2C1\u7AE0\xA73\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300BB\u6BB5\xB7\u5F02\u5E38\uFF08\u73B0\u5B9E\u2192\u591C\u665A\u2192\u6620\u754C\uFF09\xB7
+    \u573A\u666F\u7EA7\u56FE\uFF08\u5185\u5BB9\u7EC4\u7EC7\u4EA7\u7269\uFF0C\u8FD0\u884C\u671F\u6682\u4E0D\u63A5\u7EBF\uFF09\xB7
+    \u7531 dialogue_ch1_b_mirror_night.csv \u751F\u6210"
+  graphAddress: game/dialogue/ch1_b_mirror_night
+  defaultStartNodeId: b01
+  nodes:
+  - nodeId: b01
+    speaker: "\u65C1\u767D"
+    text: "23:40\u3002\u4F60\u8EBA\u5728\u4FBF\u5229\u5E97\u540E\u9762\u7684\u5C0F\u5E8A\u4E0A\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C23:40\u3002\u4F60\u8EBA\u5728\u4FBF\u5229\u2026"
+    choices: []
+  - nodeId: b02
+    speaker: "\u5C0F\u706F"
+    text: "\u4F60\u4ECA\u5929\u770B\u4E86\u90A3\u680B\u7EB8\u623F\u5B50\u4E24\u6B21\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u4F60\u4ECA\u5929\u770B\u4E86\u90A3\u680B\u7EB8\u623F\u5B50\u2026"
+    choices: []
+  - nodeId: b03
+    speaker: "\u4E3B\u89D2"
+    text: "\u4E24\u6B21\uFF1F"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u4E24\u6B21"
+    choices: []
+  - nodeId: b04
+    speaker: "\u5C0F\u706F"
+    text: "\u4F60\u770B\u4E1C\u897F\u4F1A\u7728\u773C\u3002\u4F60\u5BF9\u90A3\u623F\u5B50\u7728\u773C\u4E86\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u4F60\u770B\u4E1C\u897F\u4F1A\u7728\u773C\u3002\u4F60\u5BF9\u2026"
+    choices: []
+  - nodeId: b05
+    speaker: "\u4E3B\u89D2"
+    text: "\u2026\u2026\u6240\u4EE5\u5462\uFF1F"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u6240\u4EE5\u5462"
+    choices: []
+  - nodeId: b06
+    speaker: "\u5C0F\u706F"
+    text: "\u6240\u4EE5\u6211\u4EEC\u53BB\u770B\u770B\u5B83\u771F\u6B63\u7684\u6837\u5B50\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u6240\u4EE5\u6211\u4EEC\u53BB\u770B\u770B\u5B83\u771F\u6B63\u2026"
+    choices: []
+  - nodeId: b07
+    speaker: "\u65C1\u767D"
+    text: "\u4F60\u95ED\u4E0A\u773C\u3002\u8EAB\u4F53\u7559\u5728\u5E8A\u4E0A\uFF0C\u610F\u8BC6\u7A7F\u8FC7\u5929\u82B1\u677F\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u4F60\u95ED\u4E0A\u773C\u3002\u8EAB\u4F53\u7559\u5728\u5E8A\u4E0A\u2026"
+    choices: []
+  - nodeId: b08
+    speaker: "\u65C1\u767D"
+    text: "\u9876\u90E8\u6D6E\u73B0\u4E00\u5F2F\u6708\u76F8\u2014\u2014\u90A3\u662F'\u5FC3\u5C18'\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u9876\u90E8\u6D6E\u73B0\u4E00\u5F2F\u6708\u76F8\u2014\u2014\u90A3\u2026"
+    choices: []
+  - nodeId: b09
+    speaker: "\u65C1\u767D"
+    text: "\u540E\u5C71\u53D8\u6210\u4E86\u9752\u84DD\u8272\u3002\u8349\u6728\u534A\u900F\u660E\uFF0C\u7EB8\u677F\u5C4B\u6D6E\u7740\u6696\u5149\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u540E\u5C71\u53D8\u6210\u4E86\u9752\u84DD\u8272\u3002\u8349\u6728\u2026"
+    choices: []
+  - nodeId: b10
+    speaker: "\u5C0F\u706F"
+    text: "\u5F80\u540E\u5C71\u8D70\u3002\u7528\u4F60\u767D\u5929\u7684\u8BB0\u5FC6\u8BA4\u8DEF\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u5F80\u540E\u5C71\u8D70\u3002\u7528\u4F60\u767D\u5929\u7684\u2026"
+    choices: []
+  - nodeId: b11
+    speaker: "\u65C1\u767D"
+    text: "\u6620\u754C\u91CC\u732A\u5708\u584C\u4E86\u534A\u8FB9\uFF0C\u82D4\u85D3\u5728\u547C\u5438\u3002\u7EB8\u677F\u5C4B\u7684\u5F71\u5B50\uFF0C\u50CF\u88AB\u53CD\u590D\u51DD\u89C6\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u6620\u754C\u91CC\u732A\u5708\u584C\u4E86\u534A\u8FB9\uFF0C\u82D4\u2026"
+    choices: []
+  - nodeId: b12
+    speaker: "\u5C0F\u706F"
+    text: "\u4F60\u770B\u5230\u4E86\u5417\uFF1F\u5F71\u5B50\u6BD4\u623F\u5B50\u8FD8\u6E05\u695A\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u4F60\u770B\u5230\u4E86\u5417\uFF1F\u5F71\u5B50\u6BD4\u623F\u2026"
+    choices: []
+  - nodeId: b13
+    speaker: "\u4E3B\u89D2"
+    text: "\u90A3\u4E0D\u662F\u623F\u5B50\u3002\u90A3\u662F\u2014\u2014"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\u90A3\u4E0D\u662F\u623F\u5B50\u3002\u90A3\u662F"
+    choices: []
+  - nodeId: b14
+    speaker: "\u5C0F\u706F"
+    text: "\u662F\u5979\u521A\u624D\u770B\u5B83\u7684\u90A3\u4E00\u773C\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u662F\u5979\u521A\u624D\u770B\u5B83\u7684\u90A3\u4E00\u773C"
+    choices: []
+  - nodeId: b15
+    speaker: "\u65C1\u767D"
+    text: "\u788E\u7247\u5165\u53E3\uFF1A\u50A8\u84C4\u7F50\u7684\u5706\u5F62\u8F6E\u5ED3\uFF0C\u6D6E\u5728\u6295\u5F71\u8FB9\u7F18\u3002"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u4ECA\u5929\uFF0C\u788E\u7247\u5165\u53E3\uFF1A\u50A8\u84C4\u7F50\u7684\u5706\u5F62\u2026"
+    choices: []
+  - nodeId: b16
+    speaker: "\u5C0F\u706F"
+    text: "\u8FDB\u53BB\u770B\u770B\uFF1F"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u5C0F\u706F\u8BF4\uFF0C\u8FDB\u53BB\u770B\u770B"
+    choices: []
+  - nodeId: b17
+    speaker: "\u4E3B\u89D2"
+    text: "\u2026\u2026\uFF08\u9ED8\u8BA4\u8FDB\u5165\uFF09"
+    portraitId: 
+    nextNodeId: 
+    jumpToGraphAddress: 
+    jumpToNodeId: 
+    nodeKind: 0
+    collectCodexId: 
+    diaryNote: "\u6211\u8BF4\uFF0C\uFF08\u9ED8\u8BA4\u8FDB\u5165"
+    choices: []
