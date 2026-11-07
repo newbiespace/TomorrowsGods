@@ -12,9 +12,9 @@ using UnityEngine;
 namespace MRS.EditorTools.QualityAssurance
 {
     /// <summary>
-    /// G3 内容冒烟（docs/60-执行/03 §4.2）：一键扫描对话图 / NpcRecord / 场景锚点，
+    /// G3 内容冒烟（docs/60-执行/03 §4.2）：一键扫描对话图 / NpcRecord / 场景锚点 / 场景对话接线，
     /// 报告写 Logs/QA_Smoke_{YYYYMMDD}.md，末行 SUMMARY: PASS/FAIL 供本地门禁与 CI 解析。
-    /// 场景锚点走 .unity 文本扫描而非打开场景 —— batchmode 下开场景会把 OnEnable
+    /// 场景侧一律走 .unity 文本扫描而非打开场景 —— batchmode 下开场景会把 OnEnable
     /// 副作用（材质、灯光、DontDestroyOnLoad 系统）带进门禁进程，且四个场景轮开很慢。
     /// </summary>
     public static class QaSmokeTest
@@ -56,6 +56,44 @@ namespace MRS.EditorTools.QualityAssurance
             AssetDatabase.AssetPathToGUID(
                 "Assets/_Project/Scripts/MRS.Core/World/SceneAnchor.cs");
 
+        // 对话接线四件套（3b-2-lite 笔二）。用 AssetPathToGUID 而非硬编码 guid：
+        // 脚本搬家/重导入时 guid 不变但路径变，硬编码会在搬家那天静默失配（Contains("") 恒真更糟）。
+        private static readonly string DialogueRunnerGuid =
+            AssetDatabase.AssetPathToGUID(
+                "Assets/_Project/Scripts/MRS.Core/Dialogue/DialogueRunner.cs");
+        private static readonly string NpcInteractableGuid =
+            AssetDatabase.AssetPathToGUID(
+                "Assets/_Project/Scripts/MRS.Core/World/NpcInteractable.cs");
+        private static readonly string DialogueUiGuid =
+            AssetDatabase.AssetPathToGUID(
+                "Assets/_Project/Scripts/MRS.Core/UI/DialogueUI.cs");
+        private static readonly string PropInteractableGuid =
+            AssetDatabase.AssetPathToGUID(
+                "Assets/_Project/Scripts/MRS.Core/World/PropInteractable.cs");
+
+        /// <summary>
+        /// 接线校验豁免名单（2026-11-07 裁决，**按场景名精确匹配，不是前缀/通配**）。
+        ///
+        /// 【为什么豁免】这三个场景按裁决永久留在巨图 `game/dialogue/ch1_intro` 上，不随切换日迁移：
+        /// · `DialogueTest` —— 输入层回归夹具，PlayMode 8 例断言依赖巨图的 a*/f* 节点 id 与原文
+        ///   （裁决 ④「不切换，8 例断言不动」）。给它换图等于把存量回归一起改掉。
+        /// · `Sandbox` —— 旧灰盒沙盒，已在 `BuildScript.ExcludedSceneNames` 里，不进 Demo 包。
+        /// · `FragmentSandbox` —— 进 Demo 包但还没有自己的场景图（裁决 ③「不铺图，继续吃巨图」）。
+        ///
+        /// 【豁免的范围】只豁免**对话接线**校验；SkinAnchor / SceneAnchor 那套照常跑，
+        /// 锚点计数与既有判据一字不变。豁免场景在报告里记 `接线·{名}：0`，并计入 `接线豁免场景`，
+        /// 所以「名单真的生效了」在报告上看得见，不是靠猜。
+        ///
+        /// 【边界】新场景**默认不豁免**，一律受检；要把某场景加进本名单必须有明确裁决，
+        /// 不能因为「它现在跑红了」就顺手加进来 —— 那正是本项校验要防的事。
+        /// 失败一律记 Error（跑红），不降级为 Warning。
+        /// </summary>
+        private static readonly HashSet<string> WiringExemptScenes =
+            new HashSet<string> { "Sandbox", "DialogueTest", "FragmentSandbox" };
+
+        private static readonly Regex GuidRef = new Regex(@"guid: ([0-9a-f]{32})");
+        private static readonly Regex FileIdRef = new Regex(@"fileID: (-?\d+)");
+
         private class Report
         {
             public readonly List<string> Errors = new List<string>();
@@ -86,7 +124,7 @@ namespace MRS.EditorTools.QualityAssurance
             var report = new Report();
             var graphs = CheckDialogueGraphs(report);
             CheckNpcRecords(report);
-            CheckSceneAnchors(report);
+            CheckSceneAnchors(graphs, report);
             CheckCrossGraphJumps(graphs, report);
             return report;
         }
@@ -256,21 +294,36 @@ namespace MRS.EditorTools.QualityAssurance
             }
         }
 
-        // ---------- 场景锚点（文本扫描，不打开场景） ----------
+        // ---------- 场景锚点与对话接线（文本扫描，不打开场景） ----------
 
-        private static void CheckSceneAnchors(Report report)
+        private static void CheckSceneAnchors(Dictionary<string, DialogueGraphAsset> graphs, Report report)
         {
             var scenePaths = AssetDatabase.FindAssets("t:Scene")
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(p => p.StartsWith("Assets/_Project/Scenes/"))
                 .ToList();
             report.Counts["场景"] = scenePaths.Count;
+            report.Counts["接线豁免场景"] = 0;
+
+            // 接线校验要按 guid 反查「runner 的 graph 直接引用指向哪张图」，
+            // 而 CheckDialogueGraphs 返回的是按地址索引，故这里补一份 guid 索引。
+            var byGuid = new Dictionary<string, DialogueGraphAsset>();
+            foreach (var pair in graphs)
+            {
+                var guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(pair.Value));
+                if (!string.IsNullOrEmpty(guid)) byGuid[guid] = pair.Value;
+            }
 
             foreach (var scenePath in scenePaths)
             {
+                var sceneName = Path.GetFileNameWithoutExtension(scenePath);
+                // 一次收全：runner 在 YAML 里的位置可能排在消费者之后（LayerSandbox 就是
+                // DialogueUI:250 → Prop:1813 → NPC:1929 → runner:3616），边扫边查会漏掉回落地址。
+                var blocks = EnumerateYamlBlocks(scenePath).ToList();
+
                 var seenIds = new HashSet<string>();
                 int anchors = 0;
-                foreach (var block in EnumerateYamlBlocks(scenePath))
+                foreach (var block in blocks)
                 {
                     if (!block.Fields.TryGetValue("m_Script", out var scriptRef)) continue;
                     if (scriptRef.Contains(SkinAnchorGuid))
@@ -284,12 +337,179 @@ namespace MRS.EditorTools.QualityAssurance
                         CheckSceneAnchor(scenePath, block, report);
                     }
                 }
-                report.Counts[$"锚点·{Path.GetFileNameWithoutExtension(scenePath)}"] = anchors;
+                report.Counts[$"锚点·{sceneName}"] = anchors;
+
+                if (WiringExemptScenes.Contains(sceneName))
+                {
+                    report.Counts["接线豁免场景"]++;
+                    report.Counts[$"接线·{sceneName}"] = 0;
+                    continue;
+                }
+                report.Counts[$"接线·{sceneName}"] =
+                    CheckSceneDialogueWiring(scenePath, blocks, graphs, byGuid, report);
             }
         }
 
+        /// <summary>
+        /// 场景对话接线校验（3b-2-lite 笔二，裁决 ⑤）。补的正是 3b-1 交付文档 §5 那条覆盖边界：
+        /// 「门禁绿证明不了场景真的切到了 s1」—— 图本身合法、跨图跳转合法，但场景里的
+        /// graphAddress / startNodeId / graph 直接引用此前无人校验，接错了只会运行期静默 End()。
+        /// 全部记 Error（跑红），不降级 Warning。返回受检组件数（含 runner 自己）。
+        /// </summary>
+        private static int CheckSceneDialogueWiring(string scene, List<YamlBlock> blocks,
+            Dictionary<string, DialogueGraphAsset> graphs,
+            Dictionary<string, DialogueGraphAsset> byGuid, Report report)
+        {
+            var runners = new Dictionary<string, YamlBlock>();
+            foreach (var b in blocks)
+                if (IsScript(b, DialogueRunnerGuid) && b.FileId != null)
+                    runners[b.FileId] = b;
+
+            var runnerGraphs = new Dictionary<string, DialogueGraphAsset>();
+            foreach (var pair in runners)
+            {
+                var g = ResolveRunnerGraph(scene, pair.Value, graphs, byGuid, report);
+                if (g != null) runnerGraphs[pair.Key] = g;
+            }
+
+            int inspected = 0;
+            foreach (var b in blocks)
+            {
+                string kind = null;
+                if (IsScript(b, DialogueRunnerGuid)) kind = "DialogueRunner";
+                else if (IsScript(b, NpcInteractableGuid)) kind = "NpcInteractable";
+                else if (IsScript(b, DialogueUiGuid)) kind = "DialogueUI";
+                else if (IsScript(b, PropInteractableGuid)) kind = "PropInteractable";
+                if (kind == null) continue;
+
+                inspected++;
+                if (kind == "DialogueRunner") continue;   // 上面已按 runner 校验过
+                CheckDialogueConsumer(scene, kind, b, runners, runnerGraphs, graphs, report);
+            }
+            return inspected;
+        }
+
+        /// <summary>
+        /// runner 的入口图：地址优先，地址为空才退回 graph 直接引用 —— 与 DialogueRunner.Awake
+        /// （`:265-269`）逐字同序。两处都填时还要求指向同一张图：Awake 只在地址**解析成功**时
+        /// 覆盖 graph，解析失败就静默沿用后者，于是「Inspector 看着对、跑起来是另一张图」。
+        /// 3b-1 手工双改 runner 地址 + guid 就是为了消灭这条静默回落，这里把它变成门禁判据。
+        /// </summary>
+        private static DialogueGraphAsset ResolveRunnerGraph(string scene, YamlBlock runner,
+            Dictionary<string, DialogueGraphAsset> graphs,
+            Dictionary<string, DialogueGraphAsset> byGuid, Report report)
+        {
+            var label = $"{scene} DialogueRunner（fileID {runner.FileId}）";
+            var address = Clean(Field(runner, "graphAddress"));
+
+            DialogueGraphAsset byAddress = null;
+            if (address.Length > 0 && !graphs.TryGetValue(address, out byAddress))
+                report.Errors.Add($"{label}: graphAddress「{address}」不存在于图库");
+
+            DialogueGraphAsset byRef = null;
+            if (!IsZeroRef(runner, "graph"))
+            {
+                var m = GuidRef.Match(Field(runner, "graph"));
+                var guid = m.Success ? m.Groups[1].Value : null;
+                if (guid == null || !byGuid.TryGetValue(guid, out byRef))
+                    report.Errors.Add(
+                        $"{label}: graph 直接引用的 guid「{guid ?? "(解析失败)"}」不是图库里的 DialogueGraph");
+            }
+
+            if (byAddress != null && byRef != null && byAddress != byRef)
+                report.Errors.Add(
+                    $"{label}: 双份接线不一致 —— graphAddress「{address}」与 graph 直接引用「{byRef.name}」" +
+                    "指向两张图；地址解析失败时 Awake 会静默用后者");
+
+            var effective = byAddress ?? byRef;
+            if (effective == null)
+                report.Errors.Add(
+                    $"{label}: 既无可解析的 graphAddress 也无 graph 直接引用，任何 StartDialogue 都会立即结束");
+            return effective;
+        }
+
+        /// <summary>
+        /// 消费者（NPC / 调查物 / 对话 UI）的接线：先定「实际会吃哪张图」，再验入口节点存在。
+        /// 地址回落顺序照运行期：自己的 graphAddress 非空就用它（PropInteractable.OnInteract /
+        /// NpcInteractable.OnInteract 都是这个三元），否则用 runner 的当前图
+        /// （DialogueUI 没有 graphAddress 字段，永远走这条）。
+        /// </summary>
+        private static void CheckDialogueConsumer(string scene, string kind, YamlBlock block,
+            Dictionary<string, YamlBlock> runners,
+            Dictionary<string, DialogueGraphAsset> runnerGraphs,
+            Dictionary<string, DialogueGraphAsset> graphs, Report report)
+        {
+            var nodeId = Clean(Field(block, "startNodeId"));
+            var ownAddress = Clean(Field(block, "graphAddress"));
+
+            // 调查物留空 startNodeId = 只显示调查文本（PropInteractable.OnInteract 的 else 分支），合法。
+            if (nodeId.Length == 0 && kind == "PropInteractable") return;
+
+            var who = Clean(Field(block, "npcName"));
+            if (who.Length == 0) who = Clean(Field(block, "propName"));
+            var label = $"{scene} {kind}{(who.Length > 0 ? $"「{who}」" : "")}（fileID {block.FileId}）";
+
+            DialogueGraphAsset graph;
+            if (ownAddress.Length > 0)
+            {
+                if (!graphs.TryGetValue(ownAddress, out graph))
+                {
+                    report.Errors.Add($"{label}: graphAddress「{ownAddress}」不存在于图库");
+                    return;
+                }
+            }
+            else
+            {
+                var runner = ResolveRunnerBlock(block, runners);
+                if (runner == null)
+                {
+                    // DialogueUI 的 autoStart 还要求 runner != null（`:256`），没有 runner 就整段不触发。
+                    report.Errors.Add(
+                        $"{label}: graphAddress 留空却找不到可回落的 DialogueRunner" +
+                        "（显式引用为空/指向不存在的 fileID，且自动查找被关或场景里有多个 runner）");
+                    return;
+                }
+                if (!runnerGraphs.TryGetValue(runner.FileId, out graph)) return;   // runner 自身已记 Error
+            }
+
+            if (nodeId.Length == 0)
+            {
+                // DialogueUI 留空 = autoStart 条件不成立，压根不自动播（合法）。
+                if (kind == "DialogueUI") return;
+                // NPC 留空 → 取 CurrentGraph.GetDefaultStartNodeId()（NpcInteractable.cs:54-56）。
+                if (string.IsNullOrWhiteSpace(graph.GetDefaultStartNodeId()))
+                    report.Errors.Add(
+                        $"{label}: startNodeId 留空且回落图「{graph.graphAddress}」没有默认入口，交互会静默失效");
+                return;
+            }
+
+            if (graph.GetNode(nodeId) == null)
+                report.Errors.Add(
+                    $"{label}: startNodeId「{nodeId}」在图「{graph.graphAddress}」里不存在" +
+                    "（运行期只打一行警告就静默 End()，玩家侧表现为「按了没反应」）");
+        }
+
+        /// <summary>显式 runner 引用优先；否则照 autoFindRunner 的语义回落到场景里唯一那个。</summary>
+        private static YamlBlock ResolveRunnerBlock(YamlBlock consumer, Dictionary<string, YamlBlock> runners)
+        {
+            var m = FileIdRef.Match(Field(consumer, "runner"));
+            if (m.Success && m.Groups[1].Value != "0"
+                && runners.TryGetValue(m.Groups[1].Value, out var explicitRunner))
+                return explicitRunner;
+
+            if (Clean(Field(consumer, "autoFindRunner")) == "0") return null;
+            return runners.Count == 1 ? runners.Values.First() : null;
+        }
+
+        private static bool IsScript(YamlBlock block, string guid) =>
+            guid.Length > 0 && block.Fields.TryGetValue("m_Script", out var r) && r.Contains(guid);
+
+        private static string Field(YamlBlock block, string name) =>
+            block.Fields.TryGetValue(name, out var v) ? v : "";
+
         private class YamlBlock
         {
+            public string FileId;
             public Dictionary<string, string> Fields;
         }
 
@@ -297,6 +517,7 @@ namespace MRS.EditorTools.QualityAssurance
         {
             var full = Path.Combine(Directory.GetParent(Application.dataPath).FullName, assetPath);
             string docType = null;
+            string fileId = null;
             Dictionary<string, string> fields = null;
 
             using (var reader = new StreamReader(full))
@@ -308,8 +529,9 @@ namespace MRS.EditorTools.QualityAssurance
                     if (start.Success)
                     {
                         if (docType == "114" && fields != null)
-                            yield return new YamlBlock { Fields = fields };
+                            yield return new YamlBlock { FileId = fileId, Fields = fields };
                         docType = start.Groups[1].Value;
+                        fileId = start.Groups[2].Value;
                         fields = docType == "114" ? new Dictionary<string, string>() : null;
                         continue;
                     }
@@ -321,7 +543,7 @@ namespace MRS.EditorTools.QualityAssurance
                 }
             }
             if (docType == "114" && fields != null)
-                yield return new YamlBlock { Fields = fields };
+                yield return new YamlBlock { FileId = fileId, Fields = fields };
         }
 
         private static void CheckSkinAnchor(string scene, YamlBlock block,
