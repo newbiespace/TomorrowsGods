@@ -13,8 +13,9 @@ namespace MRS.Core.World
     ///
     /// 【2026-11-01 补：对话触发】
     /// 新增可选对话触发：在 Inspector 的 <see cref="startNodeId"/> 填入节点 id，
-    /// 调查时不再只打文字，而是启动一段对话（同图内的支线 br_xxx 节点，或跨章图）。
-    /// 留空则保持原有「只显示调查文本」行为，向后兼容。
+    /// 调查时不再只打文字，而是启动一段对话（节点在支线图、主线场景图还是跨章图里，
+    /// 由 <see cref="graphAddress"/> 决定，该字段留空则回落 DialogueRunner 默认图）。
+    /// <see cref="startNodeId"/> 留空则保持原有「只显示调查文本」行为，向后兼容。
     /// </summary>
     public class PropInteractable : Interactable
     {
@@ -30,13 +31,14 @@ namespace MRS.Core.World
         [Header("对话触发（可选）")]
         [Tooltip("调查后要启动的对话节点 id（例：br_shelf_01 / ch2_a01）。" +
                  "留空 = 只显示上面的调查文本（原行为）；填了 = 改为启动一段对话。" +
-                 "节点必须存在于 DialogueRunner 当前对话图里——支线 br_xxx 与主图共用一张图，" +
-                 "跨章触发则需要在下方 Graph Address 填目标图地址。")]
+                 "节点必须存在于下方 Graph Address 指定的那张图里；Graph Address 留空时" +
+                 "回落 DialogueRunner 默认图，节点就得在那张默认图里。")]
         [SerializeField] private string startNodeId = "";
 
-        [Tooltip("要启动的对话图 address（90-技术规范/04，例：game/dialogue/ch2_test）。" +
-                 "留空 = 使用 DialogueRunner 默认图（即第一章图，可用于触发支线 br_xxx 节点）；" +
-                 "跨章跳转时填目标图地址（如 game/dialogue/ch2_test）。")]
+        [Tooltip("要启动的对话图 address（90-技术规范/04，例：game/dialogue/ch1_branch）。" +
+                 "支线图按本字段独立寻址（br_xxx 自 3b-2-lite 起住在 game/dialogue/ch1_branch，" +
+                 "不再与主图共用一张图）；留空 = 回落 DialogueRunner 默认图。" +
+                 "跨章触发时填目标图地址（如 game/dialogue/ch2_test）。")]
         [SerializeField] private string graphAddress = "";
 
         [Tooltip("留空则自动在场景里找 DialogueRunner（只用于写图鉴 / 启动对话）")]
