@@ -450,7 +450,7 @@ namespace MRS.Core.UI
             // 感谢屏期间锁输入：否则玩家一边读问卷说明，一边还能用 WASD 把人走丢。
             if (!_holdsLock)
             {
-                InputLock.Lock();
+                InputLock.Lock(InputLockSource.Cutscene);
                 _holdsLock = true;
             }
         }
@@ -466,7 +466,7 @@ namespace MRS.Core.UI
         {
             if (!_holdsLock) return;
             _holdsLock = false;
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
         }
 
         // ============ 按钮行为 ============

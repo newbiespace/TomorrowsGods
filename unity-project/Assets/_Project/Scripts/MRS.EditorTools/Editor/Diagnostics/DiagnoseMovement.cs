@@ -105,6 +105,7 @@ namespace MRS.EditorTools.Diagnostics
                 return;
             }
 
+            // 清场例外（诊断应急复位）：菜单项语义就是「强制解除所有输入锁」，必须清空所有来源，不能换成 Unlock(Cutscene)。
             InputLock.Unlock();
             if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = 1f;
             Debug.Log("[诊断] 已强制解锁输入并把 timeScale 复位为 1。这只是应急手段 —— " +

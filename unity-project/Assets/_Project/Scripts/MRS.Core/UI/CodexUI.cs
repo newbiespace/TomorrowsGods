@@ -123,7 +123,7 @@ namespace MRS.Core.UI
             if (_open)
             {
                 Time.timeScale = _prevTimeScale;
-                if (_lockedByMenu) InputLock.Unlock();
+                if (_lockedByMenu) InputLock.Unlock(InputLockSource.Cutscene);
                 _open = false;
                 IsOpen = false;
             }
@@ -376,7 +376,7 @@ namespace MRS.Core.UI
             _prevTimeScale = Time.timeScale;
             Time.timeScale = 0f;
             _lockedByMenu = !InputLock.IsLocked;
-            if (_lockedByMenu) InputLock.Lock();
+            if (_lockedByMenu) InputLock.Lock(InputLockSource.Cutscene);
 
             if (_dirty) Refresh();
             _hintScheme = GameInput.Current;
@@ -391,7 +391,7 @@ namespace MRS.Core.UI
             IsOpen = false;
             _overlay.style.display = DisplayStyle.None;
             Time.timeScale = _prevTimeScale;
-            if (_lockedByMenu) InputLock.Unlock();
+            if (_lockedByMenu) InputLock.Unlock(InputLockSource.Cutscene);
             _lockedByMenu = false;
         }
 

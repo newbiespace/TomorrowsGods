@@ -415,7 +415,7 @@ namespace MRS.Core.UI
 
             _active = true;
             _lockedByMe = !InputLock.IsLocked;
-            if (_lockedByMe) InputLock.Lock();
+            if (_lockedByMe) InputLock.Lock(InputLockSource.Cutscene);
 
             // 听觉前台让给心结反应：音乐退后，音效上前（快照 Battle）。
             AudioManager.Mood(AudioMood.Battle);
@@ -686,7 +686,7 @@ namespace MRS.Core.UI
 
             if (_lockedByMe)
             {
-                InputLock.Unlock();
+                InputLock.Unlock(InputLockSource.Cutscene);
                 _lockedByMe = false;
             }
 

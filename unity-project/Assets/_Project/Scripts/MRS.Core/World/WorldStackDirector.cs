@@ -126,6 +126,7 @@ namespace MRS.Core.World
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (s_pendingArrival) return;
+            // 清场例外（跨场景陈旧锁兜底）：这里必须一次清空所有来源，不能换成 Unlock(Cutscene) —— 陈旧锁可能来自 Dialogue。
             InputLock.Unlock();
         }
 
@@ -193,6 +194,7 @@ namespace MRS.Core.World
                     this);
             }
 
+            // 清场例外（陈旧锁强制复位）：这里必须一次清空所有来源，不能换成 Unlock(Cutscene) —— 陈旧锁可能来自 Dialogue。
             InputLock.Unlock();
             if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = 1f;
         }
@@ -221,7 +223,7 @@ namespace MRS.Core.World
         {
             if (!_holdsLock) return;
             _holdsLock = false;
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
         }
 
         // ============ 外部入口 ============
@@ -273,7 +275,7 @@ namespace MRS.Core.World
             float duration, bool requestSave)
         {
             IsTransitioning = true;
-            InputLock.Lock();
+            InputLock.Lock(InputLockSource.Cutscene);
             _holdsLock = true;
 
             // 反射式解耦：存档系统自身启动时注册到 WorldStateDirector.SaveRequest，
@@ -321,7 +323,7 @@ namespace MRS.Core.World
             // 旧实例的 OnDisable 在切场景那一刻已经把锁解掉了（谁锁的谁解）。
             // 白幕还没散时必须重新锁上，否则玩家能在全白画面里先走出一段。
             IsTransitioning = true;
-            InputLock.Lock();
+            InputLock.Lock(InputLockSource.Cutscene);
             _holdsLock = true;
 
             if (_fadeFromFullWhite)

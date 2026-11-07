@@ -58,10 +58,18 @@ namespace MRS.Core.World
             NotifyIfChanged(wasLocked);
         }
 
-        /// <summary>清空所有来源的锁。恢复路径（物体被禁用、跳过演出、诊断复位）专用 —— 它会把别人上的锁一起解掉。</summary>
+        /// <summary>
+        /// 清空所有来源的锁。<b>仅供测试夹具清场</b>，以及生产代码里明确登记、
+        /// 「必须一次清空所有来源」的跨场景陈旧锁兜底 / 编辑器诊断应急复位使用。
+        /// <b>常规生产代码必须使用带来源的 Lock(InputLockSource) / Unlock(InputLockSource) 重载</b>：
+        /// 本重载会连带解掉别人（例如对话的 Dialogue 锁）上的锁，
+        /// 是「打开菜单 / 过场结束就把对话锁一起清掉」这类缺陷的根因。
+        /// 新增调用点前先问一句：这里真的需要清掉所有来源吗？
+        /// </summary>
         public static void Unlock()
         {
             bool wasLocked = IsLocked;
+            // 警示：这里清掉的是全部来源，不只是本调用方的锁。常规生产代码请改用 Unlock(InputLockSource)。
             _sources.Clear();
             NotifyIfChanged(wasLocked);
         }
@@ -158,7 +166,7 @@ namespace MRS.Core.World
             if (_running == null) return;
             StopCoroutine(_running);
             _running = null;
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
         }
 
         private void OnTransitionStateChanged(bool transitioning)
@@ -170,7 +178,7 @@ namespace MRS.Core.World
 
         private IEnumerator PlayMist()
         {
-            InputLock.Lock();
+            InputLock.Lock(InputLockSource.Cutscene);
 
             // 用 unscaledTime 计时：若过场撞上 timeScale=0 的暂停，计时不该跟着停 ——
             // 否则解锁会被无限推迟，玩家解除暂停后依然动不了。
@@ -205,7 +213,7 @@ namespace MRS.Core.World
                    && Time.unscaledTime - start < maxLockDuration)
                 yield return null;
 
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
             _running = null;
         }
 
@@ -233,7 +241,7 @@ namespace MRS.Core.World
                 mistOverlay.alpha = 0f;
                 mistOverlay.blocksRaycasts = false;
             }
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
             _running = null;
         }
     }
