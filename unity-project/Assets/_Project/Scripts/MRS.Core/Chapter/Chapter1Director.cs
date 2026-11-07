@@ -57,6 +57,28 @@ namespace MRS.Core.Chapter
         /// <summary>本次游玩已推进过「新的一天」的阶段 id，防止跨场景重入时重复 +1 天（P3.5）。</summary>
         private static readonly HashSet<string> s_advancedDays = new HashSet<string>();
 
+        // ============ 对话结束推进的图来源白名单 ============
+
+        /// <summary>
+        /// ① 规则：Chapter1Director 是第一章专用导演，<b>只对第一章主线链图的对话结束</b>
+        ///    （OnDialogueEnded → Advance）做出反应。支线 / 测试 / 其他章节的对话结束
+        ///    不得推动章节进度 —— 2026-11-08 Play 实测：surface_chat 阶段看一眼窗台支线
+        ///    ch1_branch，End 事件就把流程推到 reflectia，目标、天数、层一起被改掉。
+        /// ② 新增第一章主线图时<b>必须同步</b>把它的 address 加进本集合，否则那段主线
+        ///    对话结束后流程会原地停住。这正是白名单相对黑名单的取舍：新增图默认「不推进」，
+        ///    不会像黑名单那样隐含「未来新增的图都是主线」这一不成立的假设。
+        /// ③ 支线图（如 game/dialogue/ch1_branch）与测试图（如 game/dialogue/ch2_test）
+        ///    <b>不得</b>加入本集合。
+        /// </summary>
+        private static readonly HashSet<string> s_mainlineGraphAddresses =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "game/dialogue/ch1_intro",
+                "game/dialogue/ch1_s1_shop_night",
+                "game/dialogue/ch1_s2_pigsty_dusk",
+                "game/dialogue/ch1_b_mirror_night",
+            };
+
         private ChapterSequenceConfig Sequence
         {
             get
@@ -385,7 +407,32 @@ namespace MRS.Core.Chapter
             if (_resonanceUI != null) { _resonanceUI.OnResolved -= OnResonanceResolved; _resonanceUI = null; }
         }
 
-        private void OnDialogueEnded() => Advance(0);
+        /// <summary>
+        /// 对话结束 → 推进章节，但只对第一章主线链图推进。
+        ///
+        /// 【为什么过滤放在这里，而不是改 DialogueRunner.End()】
+        /// End() 是全体对话共用的运行时事件，支线 / 测试 / 跨章对话结束都会触发它。
+        /// 在那里分流会把「第一章的流程策略」渗进通用对话系统；放在本章导演里是局部改动，
+        /// 回滚只需撤掉本方法与白名单字段，DialogueRunner 与既有 PlayMode 断言一字不动。
+        ///
+        /// 【为什么读 CurrentGraph 而不是改事件签名】
+        /// OnDialogueEnded 是无参事件，不动它的签名以免牵动所有订阅方。
+        /// DialogueRunner.End() 只把 CurrentNode 置空、不清 CurrentGraph，
+        /// 所以此刻拿到的正是刚结束那段对话所在的图（跨图跳转后也已是最后落点的图）。
+        /// </summary>
+        private void OnDialogueEnded()
+        {
+            // 保守：拿不到 runner（另一条推进路径已 Unsubscribe 把它置空）、拿不到当前图、
+            // 或地址为空时，一律不推进。
+            // 宁可漏推（玩家重开一次对话即可继续），也不能让来路不明的对话把章节误推进：
+            // 误推进会切层、改目标、+1 天并写存档，代价远大于漏推。
+            var graph = _runner != null ? _runner.CurrentGraph : null;
+            string address = graph != null ? graph.GetAddress() : null;
+            if (string.IsNullOrWhiteSpace(address) || !s_mainlineGraphAddresses.Contains(address.Trim()))
+                return;
+
+            Advance(0);
+        }
 
         /// <summary>共鸣对决结束：只有胜利推进。梦境崩塌（失败）原地重来，这是无惩罚红线的一部分。</summary>
         private void OnResonanceResolved(bool resonated)
