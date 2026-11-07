@@ -23,7 +23,8 @@ namespace MRS.Core.World
         [Tooltip("留空则自动在场景里找 DialogueRunner")]
         [SerializeField] private DialogueRunner runner;
 
-        [Tooltip("起始节点 id。留空则用目标图的默认入口")]
+        [Tooltip("起始节点 id。留空 = 取目标图的默认入口（defaultStartNodeId）：" +
+                 "下方 Graph Address 填了就按 graphAddress 那张目标图取，留空则按 Runner 当前图取。")]
         [SerializeField] private string startNodeId = "a01";
 
         [Tooltip("可选。填了就从这张图开始（address），用于一个 NPC 跨章说话；留空用 Runner 的当前图")]
@@ -51,15 +52,24 @@ namespace MRS.Core.World
                 return;
             }
 
-            var nodeId = string.IsNullOrWhiteSpace(startNodeId)
-                ? target.CurrentGraph?.GetDefaultStartNodeId()
-                : startNodeId;
-
-            if (string.IsNullOrWhiteSpace(nodeId))
+            // 【留空 startNodeId 时，默认入口该由谁解析】
+            // 填了 graphAddress：把空值原样透传给 StartDialogueAt，由它取**目标图**的默认入口
+            // （DialogueRunner.cs:360-362）。先前在这里一律预解析 CurrentGraph 的入口，于是
+            // 「跨章地址 + 留空节点」会把当前图的节点 id 送进目标图 → 找不到节点 → End() →
+            // 下面那道兜底报「启动后立即结束」。解析权交给真正选图的那一方，两处才不会漂移。
+            // 没填 graphAddress：保持原行为，就地取 CurrentGraph 的入口，取不到则连输入锁都不上。
+            var nodeId = startNodeId;
+            if (string.IsNullOrWhiteSpace(graphAddress))
             {
-                Debug.LogWarning(
-                    $"[NPC] {DisplayName()} 没指定起始节点，且对话图没有默认入口。");
-                return;
+                if (string.IsNullOrWhiteSpace(nodeId))
+                    nodeId = target.CurrentGraph?.GetDefaultStartNodeId();
+
+                if (string.IsNullOrWhiteSpace(nodeId))
+                {
+                    Debug.LogWarning(
+                        $"[NPC] {DisplayName()} 没指定起始节点，且对话图没有默认入口。");
+                    return;
+                }
             }
 
             // 【为什么先确认对话 UI 还活着，再锁输入】
@@ -92,9 +102,12 @@ namespace MRS.Core.World
             {
                 _dialogueRunning = false;
                 InputLock.Unlock(InputLockSource.Dialogue);
+                // 透传空值后 nodeId 可能为空走到这里，此时病因不是「节点不存在」而是目标图没有默认入口。
+                var cause = string.IsNullOrWhiteSpace(nodeId)
+                    ? $"目标图「{graphAddress}」没有默认入口"
+                    : $"起始节点「{nodeId}」可能不存在";
                 Debug.LogError(
-                    $"[NPC] {DisplayName()} 的对话启动后立即结束（起始节点「{nodeId}」可能不存在），" +
-                    "已撤销输入锁。");
+                    $"[NPC] {DisplayName()} 的对话启动后立即结束（{cause}），已撤销输入锁。");
             }
         }
 

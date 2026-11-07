@@ -476,10 +476,17 @@ namespace MRS.EditorTools.QualityAssurance
             {
                 // DialogueUI 留空 = autoStart 条件不成立，压根不自动播（合法）。
                 if (kind == "DialogueUI") return;
-                // NPC 留空 → 取 CurrentGraph.GetDefaultStartNodeId()（NpcInteractable.cs:54-56）。
+                // NPC 留空 startNodeId（路 2）：空值不再在交互体里预解析，而是透传给
+                // StartDialogueAt，由它按 graphAddress 目标图取默认入口
+                // （DialogueRunner.cs:360-362）；graphAddress 也留空时才就地取 runner 当前图的
+                // 入口（NpcInteractable.cs:61-73）。上面的 graph 已解析成「实际会吃的那张图」，
+                // 所以判据就是校验它的默认入口存在，与运行期取入口的对象同源。
+                var entryOwner = ownAddress.Length > 0
+                    ? $"graphAddress 目标图「{ownAddress}」"
+                    : $"回落的 Runner 当前图「{graph.graphAddress}」";
                 if (string.IsNullOrWhiteSpace(graph.GetDefaultStartNodeId()))
                     report.Errors.Add(
-                        $"{label}: startNodeId 留空且回落图「{graph.graphAddress}」没有默认入口，交互会静默失效");
+                        $"{label}: startNodeId 留空且{entryOwner}没有默认入口，交互会静默失效");
                 return;
             }
 
