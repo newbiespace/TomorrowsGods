@@ -1811,7 +1811,7 @@ MonoBehaviour:
   description: "\u7070\u76D2\u5360\u4F4D\uFF1A\u8FD9\u91CC\u5C06\u6765\u653E\u4E00\u6BB5\u8C03\u67E5\u6587\u672C\u3002"
   unlockCodexId: 
   startNodeId: br_shelf_01
-  graphAddress: game/dialogue/ch1_intro
+  graphAddress: game/dialogue/ch1_branch
   runner: {fileID: 1320781111}
   autoFindRunner: 1
 --- !u!212 &889115078

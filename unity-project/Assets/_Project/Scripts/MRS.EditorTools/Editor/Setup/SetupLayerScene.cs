@@ -59,12 +59,13 @@ namespace MRS.EditorTools.Setup
         private const string SceneStartNodeId = "s1_01";
 
         /// <summary>
-        /// 巨图地址：窗台支线 `br_*` 只存在于「支线 CSV 合并进巨图」的那个命名空间里
-        /// （见 CsvImporter.ImportDialogueCh1 的 extra 参数），场景图查不到。
-        /// 所以本场景一边切到 s1、一边仍要留一条指向巨图的显式接线。
-        /// 支线单独成图（批次 3b-2）后这条才摘得掉。
+        /// 支线图地址：三条支线（br_shelf_ / br_wood_ / br_paint_）自 3b-2-lite 起独立成图
+        /// （入口 <c>CsvImporter.ImportDialogueCh1Branch</c>，默认入口 br_shelf_01，*_08 终端不回汇）。
+        /// 窗台必须显式指它：留空 = 走 runner 默认图 = s1 场景图，那里没有 br_* 命名空间。
+        /// 巨图里的 br_* 副本按 2026-11-07 裁决保留作历史稿，**不再是运行期真源**，
+        /// 所以 ImportDialogueCh1 的 extra 实参故意不摘（摘了会在下次重导时静默删掉那 27 个节点）。
         /// </summary>
-        private const string IntroGraphAddress = "game/dialogue/ch1_intro";
+        private const string BranchGraphAddress = "game/dialogue/ch1_branch";
 
         /// <summary>立面贴图边长。PPU 取同值，于是精灵正好是 1×1 世界单位，缩放即尺寸。</summary>
         private const int FacadePixels = 64;
@@ -627,13 +628,13 @@ namespace MRS.EditorTools.Setup
             SetString(so, "description", "灰盒占位：这里将来放一段调查文本。");
             SetString(so, "hintText", "按 E 查看");
             SetString(so, "unlockCodexId", string.Empty);
-            // 窗台 = 便利店支线的入口，节点 br_shelf_01 只在巨图命名空间里，所以本场景切到 s1 之后
-            // 它仍要显式吃巨图地址。留空 = 走 runner 默认图 = s1 场景图 → 「找不到节点」静默 End()，
-            // 玩家侧只是调查文本没后续，Console 一行警告，很容易当成没接线。
-            // 这两行此前只存在于场景 YAML（重跑本菜单会静默清掉），现在收进生成器。
-            // 支线单独成图（批次 3b-2）后，下面两行的目标地址一起改。
+            // 窗台 = 便利店支线的入口。地址必须显式写：留空 = 走 runner 默认图 = s1 场景图，
+            // 那里没有 br_* → GoTo 打「找不到节点」并静默 End()，玩家侧只是调查文本没后续，
+            // Console 一行警告，很容易当成没接线。
+            // 这两行此前只存在于场景 YAML（重跑本菜单会静默清掉），3b-1 起收进生成器；
+            // 3b-2-lite 起目标从巨图换成独立支线图（巨图那份 br_* 是历史稿，不再接线）。
             SetString(so, "startNodeId", "br_shelf_01");
-            SetString(so, "graphAddress", IntroGraphAddress);
+            SetString(so, "graphAddress", BranchGraphAddress);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

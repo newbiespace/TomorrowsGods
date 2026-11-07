@@ -83,6 +83,9 @@ namespace MRS.EditorTools
             const string authorNote =
                 "第1章《小猪的新房》对话图 · 由 dialogue_ch1.csv (+ dialogue_ch1_branch.csv + dialogue_ch1_jump.csv) 生成";
             // graphAddress 留空：不覆盖 ch1 资产既有地址（与现有运行期解析保持一致）。
+            // 支线仍照旧合并进来：2026-11-07 裁决「巨图长期保留作历史稿与测试夹具，不退役」，
+            // 所以这里的 extra 实参**故意不摘** —— 摘了就意味着下次点本菜单会静默删掉巨图里
+            // 27 个 br_* 节点，制造「生成器与资产不一致」。运行期真源已迁到下面那张支线图。
             ImportDialogue(mainFileName, assetName, authorNote, "",
                 "dialogue_ch1_branch", "dialogue_ch1_jump");
         }
@@ -160,6 +163,30 @@ namespace MRS.EditorTools
             const string graphAddress = "game/dialogue/ch1_s1_shop_night";
             const string authorNote =
                 "第1章§2.1《便利店·傍晚》店铺夜班 · 场景级图（内容组织产物，运行期暂不接线）· 由 dialogue_ch1_s1_shop_night.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+        }
+
+        /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 · 便利店/木工/油漆三条支线 · 切换日 3b-2-lite 独立成图）。
+        ///
+        /// 【为什么现在单独成图】支线节点 br_* 原先只存在于「支线 CSV 合并进巨图」的那个命名空间里，
+        /// 于是 LayerSandbox 切到 s1 场景图后，窗台仍得显式指回巨图才能播 br_shelf_01。
+        /// 2026-11-07 裁决：支线自包含成图（地址 game/dialogue/ch1_branch，入口 br_shelf_01），
+        /// 窗台改指本图；三条链各自的 *_08 是终端，**不加 jump 回汇** —— 回主线由玩家再次交互触发。
+        ///
+        /// 【与巨图并存，不是迁移】巨图长期保留作历史稿与输入层测试夹具（DialogueTest 的 8 例断言
+        /// 依赖 a*/f* 命名空间），故 ImportDialogueCh1 的 extra 实参不摘，巨图里的 br_* 副本原样留着。
+        /// 同一批节点因此存在于两张图：地址不同、节点 id 按图隔离，运行期各走各的，互不寻址。
+        /// **本图是支线的运行期真源**，改支线内容改这份 CSV 后重跑本菜单；巨图那份是历史稿。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 支线）")]
+        public static void ImportDialogueCh1Branch()
+        {
+            const string mainFileName = "dialogue_ch1_branch";
+            const string assetName = "DialogueGraph_ch1_branch";
+            const string graphAddress = "game/dialogue/ch1_branch";
+            const string authorNote =
+                "第1章《小猪的新房》三条支线（货架/木工/油漆）· 独立场景级图（自包含，*_08 终端不回汇）· 由 dialogue_ch1_branch.csv 生成";
             ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
         }
 
