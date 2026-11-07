@@ -50,8 +50,21 @@ namespace MRS.EditorTools.Setup
         private const string SkinMaterialPath = ArtFolder + "/SkinAnchor.mat";
         private const string SkinShaderName = "MRS/SkinAnchor";
 
-        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
-        private const string Ch1StartNodeId = "a01";
+        // ---- 对话接线（切换日 3b-1：LayerSandbox 播自己的场景图，不再吃整章巨图）----
+        // 路径、地址、入口节点三处必须同时改：地址是运行期寻址真源，路径只是编辑器里取引用的键，
+        // 入口 id 换了图就不存在，任何一处漏改都是「进图后找不到节点」的静默哑火。
+        private const string GraphPath =
+            "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_s1_shop_night.asset";
+        private const string GraphAddress = "game/dialogue/ch1_s1_shop_night";
+        private const string SceneStartNodeId = "s1_01";
+
+        /// <summary>
+        /// 巨图地址：窗台支线 `br_*` 只存在于「支线 CSV 合并进巨图」的那个命名空间里
+        /// （见 CsvImporter.ImportDialogueCh1 的 extra 参数），场景图查不到。
+        /// 所以本场景一边切到 s1、一边仍要留一条指向巨图的显式接线。
+        /// 支线单独成图（批次 3b-2）后这条才摘得掉。
+        /// </summary>
+        private const string IntroGraphAddress = "game/dialogue/ch1_intro";
 
         /// <summary>立面贴图边长。PPU 取同值，于是精灵正好是 1×1 世界单位，缩放即尺寸。</summary>
         private const int FacadePixels = 64;
@@ -572,6 +585,10 @@ namespace MRS.EditorTools.Setup
             }
 
             so = new SerializedObject(runner);
+            // 地址与引用必须成对写：AddComponent 只会带上 DialogueRunner 代码里的默认地址（巨图），
+            // 而 Awake 是「地址解析成功才覆盖引用、失败则静默沿用引用」—— 只改一边就会留下
+            // 「看着像切好了，其实还在播巨图」的回落路径。两边都指同一张图，回落才在数据上不存在。
+            SetString(so, "graphAddress", GraphAddress);
             SetupDialogueScene.SetRef(so, "graph", graph);
             SetupDialogueScene.SetRef(so, "saveSystem", save);
             SetupDialogueScene.SetRef(so, "worldDirector", world);
@@ -590,8 +607,8 @@ namespace MRS.EditorTools.Setup
             var npc = go.AddComponent<NpcInteractable>();
             var so = new SerializedObject(npc);
             SetupDialogueScene.SetRef(so, "runner", runner);
-            SetString(so, "startNodeId", Ch1StartNodeId);
-            SetString(so, "graphAddress", string.Empty);
+            SetString(so, "startNodeId", SceneStartNodeId);
+            SetString(so, "graphAddress", GraphAddress);
             SetString(so, "npcName", "小满");
             so.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -610,6 +627,13 @@ namespace MRS.EditorTools.Setup
             SetString(so, "description", "灰盒占位：这里将来放一段调查文本。");
             SetString(so, "hintText", "按 E 查看");
             SetString(so, "unlockCodexId", string.Empty);
+            // 窗台 = 便利店支线的入口，节点 br_shelf_01 只在巨图命名空间里，所以本场景切到 s1 之后
+            // 它仍要显式吃巨图地址。留空 = 走 runner 默认图 = s1 场景图 → 「找不到节点」静默 End()，
+            // 玩家侧只是调查文本没后续，Console 一行警告，很容易当成没接线。
+            // 这两行此前只存在于场景 YAML（重跑本菜单会静默清掉），现在收进生成器。
+            // 支线单独成图（批次 3b-2）后，下面两行的目标地址一起改。
+            SetString(so, "startNodeId", "br_shelf_01");
+            SetString(so, "graphAddress", IntroGraphAddress);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -695,7 +719,11 @@ namespace MRS.EditorTools.Setup
             SetupDialogueScene.SetRef(so, "runner", runner);
             SetupDialogueScene.SetRef(so, "saveSystem", save);
             SetupDialogueScene.SetRef(so, "fallbackPanelSettings", panelSettings);
-            SetString(so, "startNodeId", Ch1StartNodeId);
+            // 与 NPC_小满 同一个入口（s1_01）：DialogueUI 没有图地址字段（批次 3b-1 裁决 A 选路 2
+            // —— 不加字段，改触发方数据），它只会播 runner 的默认图，所以这里的 id 必须落在
+            // GraphAddress 那张图里。下面 autoStart=false，本行今天不会自动触发，
+            // 只是把「万一有人手动调 StartDialogueManually」的路径也指到同一张图。
+            SetString(so, "startNodeId", SceneStartNodeId);
             SetBool(so, "autoStart", false);
             so.ApplyModifiedPropertiesWithoutUndo();
         }

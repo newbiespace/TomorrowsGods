@@ -242,7 +242,7 @@ MonoBehaviour:
       anchorId: pigsty
       startDialogue: 1
       dialogueNodeId: f01
-      dialogueGraphAddress: 
+      dialogueGraphAddress: game/dialogue/ch1_intro
       playTimeJump: 0
       showToast: 0
       toastText: 

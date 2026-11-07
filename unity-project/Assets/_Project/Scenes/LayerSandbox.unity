@@ -249,7 +249,7 @@ MonoBehaviour:
   typeBlip: {fileID: 0}
   runner: {fileID: 1320781111}
   saveSystem: {fileID: 1310823689}
-  startNodeId: a01
+  startNodeId: s1_01
   autoStart: 0
   fallbackPanelSettings: {fileID: 11400000, guid: 6cf921c320f257242aa878c1645bbca0, type: 2}
   typeSpeed: 0.035
@@ -1811,7 +1811,7 @@ MonoBehaviour:
   description: "\u7070\u76D2\u5360\u4F4D\uFF1A\u8FD9\u91CC\u5C06\u6765\u653E\u4E00\u6BB5\u8C03\u67E5\u6587\u672C\u3002"
   unlockCodexId: 
   startNodeId: br_shelf_01
-  graphAddress: 
+  graphAddress: game/dialogue/ch1_intro
   runner: {fileID: 1320781111}
   autoFindRunner: 1
 --- !u!212 &889115078
@@ -1927,8 +1927,8 @@ MonoBehaviour:
   markerHeight: 1.4
   hintText: "\u6309 E \u4EA4\u8C08"
   runner: {fileID: 1320781111}
-  startNodeId: a01
-  graphAddress: 
+  startNodeId: s1_01
+  graphAddress: game/dialogue/ch1_s1_shop_night
   autoFindRunner: 1
   npcName: "\u5C0F\u6EE1"
 --- !u!4 &920923200
@@ -3613,8 +3613,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f1300ca9f9745f418de03cac69d5633, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueRunner
-  graphAddress: game/dialogue/ch1_intro
-  graph: {fileID: 11400000, guid: 12739a37b5cd7da4ca3d8f8b39461b3f, type: 2}
+  graphAddress: game/dialogue/ch1_s1_shop_night
+  graph: {fileID: 11400000, guid: 4309b5f4aea4f9f44aa83c5936479ddb, type: 2}
   graphLibrary: []
   saveSystem: {fileID: 1310823689}
   worldDirector: {fileID: 1286814110}

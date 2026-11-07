@@ -234,10 +234,11 @@ namespace MRS.EditorTools.Setup
                         anchorId = "pigsty",
                         startDialogue = true,
                         dialogueNodeId = "f01",
-                        // 显式写空：f01 目前仍在巨图 game/dialogue/ch1_intro 里，靠 runner 的默认图寻址。
-                        // 切换日把巨图退役时，这里要填 f01 所在图的 address —— 且**必须改在这里**，
-                        // 见下方 FillChapter1 的覆盖式写法说明，只改资产会被下次点菜单冲掉。
-                        dialogueGraphAddress = "",
+                        // 必须写死巨图地址，不能留空：留空 = 用 DialogueRunner 的默认图，
+                        // 而默认图自 3b-1 起已是本场景的场景图（ch1_s1_shop_night），
+                        // f01 不在那张图里 → `GoTo` 打「找不到节点」并静默 `End()`，
+                        // 章节结尾整段消失且不算错误。巨图退役时（批次 3b-2）再改成 f01 新家的地址。
+                        dialogueGraphAddress = "game/dialogue/ch1_intro",
                         advanceDay = true,
                     },
                     trigger = ChapterTriggerKind.None, // 由对话结束回调推进
