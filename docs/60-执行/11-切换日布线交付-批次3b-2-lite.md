@@ -15,7 +15,7 @@
 | ① | 支线单独成图 | **做** | 笔一：地址 `game/dialogue/ch1_branch`、入口 `br_shelf_01`、`br_*_08` **不加 jump 回汇**（回主线由玩家再次交互触发）；巨图里的 `br_*` 副本**暂不删** |
 | ② | 巨图退役 | **不做** | `ch1.asset` 的 ending 地址继续指巨图、`DialogueRunner.cs:201` 默认地址不动、`CodexSeed` 图鉴三节点不动、`DebugConsoleUI` 帮助文案不动 |
 | ③ | FragmentSandbox 铺图 | **不做** | 继续吃巨图，场景 diff 为空 |
-| ④ | DialogueTest 切换 | **不做** | 永久保留巨图作输入层回归夹具，PlayMode 8 例断言一字未动 |
+| ④ | DialogueTest 切换 | **不做** | 永久保留巨图作输入层回归夹具，PlayMode 10 例断言一字未动 |
 | ⑤ | 冒烟补场景接线校验 | **做** | 笔二：`QaSmokeTest` 新增四件套接线校验，失败算 **Error（跑红）**；三个保留场景豁免，**规则写进代码注释** |
 | ⑥ | 日数推进覆盖 | **做，只测 DayClock** | 笔二：`AdvanceDay` / `CurrentDay` 边界 / `Reset` 共 7 例；`Chapter1Director.s_advancedDays` 去重测试**暂缓** |
 
@@ -136,7 +136,7 @@
 ### 5.3 覆盖边界（诚实标注）
 
 1. 接线校验是**静态文本扫描**，证明「地址/节点/引用在数据上对得上」，不证明运行期手感与画面 —— 后者仍属人工 Play。
-2. PlayMode 15 例中 8 例仍跑未触碰的 `DialogueTest`（走巨图），只说明没打破存量；新增 7 例只覆盖 `DayClock`，**不覆盖 LayerSandbox 的新接线**。
+2. PlayMode 17 例中 10 例仍跑未触碰的 `DialogueTest`（走巨图），只说明没打破存量；新增 7 例只覆盖 `DayClock`，**不覆盖 LayerSandbox 的新接线**。
 3. `Chapter1Director.s_advancedDays` 去重仍零覆盖（裁决 ⑥ 暂缓）→「一天内跳 2 天」这类缺陷仍需人工验。
 4. 三个保留场景的接线**不受校验**（裁决豁免），它们的正确性继续靠人工回归对照。
 
@@ -165,7 +165,7 @@
 
 ## 8. 未触碰清单（本批 diff 为空，已逐路径核验）
 
-`DialogueGraph_ch1.asset`（巨图）、`Data/Resources/Chapter/ch1.asset`、`Sandbox.unity`、`DialogueTest.unity`、`FragmentSandbox.unity`、`DialogueRunner.cs`（含 `:201` 默认地址）、`DialogueUI.cs`（未加字段）、`CodexSeed.cs`、`DebugConsoleUI`、`tools/ci-local-gate.ps1`（BOM `EF BB BF` 完好）、`GraphBuckets` / `ClassifyGraph`（口径未改）、三份场景图 CSV 与其资产、`MRS.Tests.PlayMode.asmdef`、`DialogueInputPlayModeTests.cs`（8 例断言未动）。
+`DialogueGraph_ch1.asset`（巨图）、`Data/Resources/Chapter/ch1.asset`、`Sandbox.unity`、`DialogueTest.unity`、`FragmentSandbox.unity`、`DialogueRunner.cs`（含 `:201` 默认地址）、`DialogueUI.cs`（未加字段）、`CodexSeed.cs`、`DebugConsoleUI`、`tools/ci-local-gate.ps1`（BOM `EF BB BF` 完好）、`GraphBuckets` / `ClassifyGraph`（口径未改）、三份场景图 CSV 与其资产、`MRS.Tests.PlayMode.asmdef`、`DialogueInputPlayModeTests.cs` 等 3 文件（依赖开场白门槛的 10 例断言未动，见 12 号文档 §7.2）。
 
 ## 9. 只读发现（本批未处理，登记给后续）
 

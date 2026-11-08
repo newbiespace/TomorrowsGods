@@ -75,8 +75,8 @@ namespace MRS.EditorTools.QualityAssurance
         /// 接线校验豁免名单（2026-11-07 裁决，**按场景名精确匹配，不是前缀/通配**）。
         ///
         /// 【为什么豁免】这三个场景按裁决永久留在巨图 `game/dialogue/ch1_intro` 上，不随切换日迁移：
-        /// · `DialogueTest` —— 输入层回归夹具，PlayMode 8 例断言依赖巨图的 a*/f* 节点 id 与原文
-        ///   （裁决 ④「不切换，8 例断言不动」）。给它换图等于把存量回归一起改掉。
+        /// · `DialogueTest` —— 输入层回归夹具，依赖开场白门槛的 PlayMode 10 例 / 3 文件（DialogueInput 8 + Npc 1 + Prop 1）绑巨图 a*/f* 节点 id 与原文
+        ///   （裁决 ④「不切换，10 例断言不动」）。给它换图等于把存量回归一起改掉。
         /// · `Sandbox` —— 旧灰盒沙盒，已在 `BuildScript.ExcludedSceneNames` 里，不进 Demo 包。
         /// · `FragmentSandbox` —— 进 Demo 包但还没有自己的场景图（裁决 ③「不铺图，继续吃巨图」）。
         ///
