@@ -77,6 +77,9 @@ namespace MRS.Core.Chapter
                 "game/dialogue/ch1_s1_shop_night",
                 "game/dialogue/ch1_s2_pigsty_dusk",
                 "game/dialogue/ch1_b_mirror_night",
+                // 第一章主线图（规则 ②）：ending 步收尾链
+                // f01→f29→ch1_to_ch2，跨图 Jump 到 ch2_test；支线/测试图不入集合。
+                "game/dialogue/ch1_ending",
             };
 
         private ChapterSequenceConfig Sequence

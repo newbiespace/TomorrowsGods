@@ -191,6 +191,38 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 · ending 收尾链 · 方案甲新建场景图）。
+        ///
+        /// 【定位】把巨图里 f01→f29→ch1_to_ch2 的 31 逻辑节点连同跨章 Jump 节点
+        /// 迁到独立场景图 <c>game/dialogue/ch1_ending</c>，入口 f01。ending 步改指本图后，
+        /// 巨图里的 f01 / f29 / ch1_to_ch2 旧节点**保留作对照**（不删），等巨图退役批一并处理。
+        /// 自证来源闭包仍走「声明图 ch1_ending / 结束图 ch2_test」第三支 Warning + Advance(0)，
+        /// 与迁移前完全一致，属预期误报（见 12 号文档 §6）。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 ending 收尾链）")]
+        public static void ImportDialogueCh1Ending()
+        {
+            const string mainFileName = "dialogue_ch1_ending";
+            const string assetName = "DialogueGraph_ch1_ending";
+            const string graphAddress = "game/dialogue/ch1_ending";
+            const string authorNote =
+                "第1章《小猪的新房》ending 收尾链（f01→f29→ch1_to_ch2）· 独立场景级图 · 由 dialogue_ch1_ending.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+
+            // 默认入口显式钉死为 f01：通用导入只在字段为空时取 nodes[0]，而 nodes 由
+            // Dictionary 迭代生成，顺序不构成契约。ending 步的 dialogueNodeId 写死 "f01"，
+            // 两边必须一字不差，不能依赖容器顺序（生成器是这里的真源）。
+            string assetPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_ending.asset";
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
+            if (graph != null && !string.Equals(graph.defaultStartNodeId, "f01", StringComparison.Ordinal))
+            {
+                graph.defaultStartNodeId = "f01";
+                EditorUtility.SetDirty(graph);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        /// <summary>
         /// 通用对话图导入：主文件 + 任意数量的额外文件（支线 / 跳转节点等），
         /// 全部合并进同一张图资产（覆盖式刷新，保留 guid）。列格式同 <see cref="ImportDialogueCh1"/> 注释。
         ///

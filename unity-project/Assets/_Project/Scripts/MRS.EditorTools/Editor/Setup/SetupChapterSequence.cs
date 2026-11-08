@@ -234,11 +234,13 @@ namespace MRS.EditorTools.Setup
                         anchorId = "pigsty",
                         startDialogue = true,
                         dialogueNodeId = "f01",
-                        // 必须写死巨图地址，不能留空：留空 = 用 DialogueRunner 的默认图，
+                        // 必须写死图地址，不能留空：留空 = 用 DialogueRunner 的默认图，
                         // 而默认图自 3b-1 起已是本场景的场景图（ch1_s1_shop_night），
                         // f01 不在那张图里 → `GoTo` 打「找不到节点」并静默 `End()`，
-                        // 章节结尾整段消失且不算错误。巨图退役时（批次 3b-2）再改成 f01 新家的地址。
-                        dialogueGraphAddress = "game/dialogue/ch1_intro",
+                        // 章节结尾整段消失且不算错误。
+                        // 【方案甲 / 2026-11-09】f01 已迁到独立收尾图 ch1_ending，此处随之改指；
+                        // 巨图里的 f01/f29/ch1_to_ch2 旧节点保留作对照，不随本次迁移删除。
+                        dialogueGraphAddress = "game/dialogue/ch1_ending",
                         advanceDay = true,
                     },
                     trigger = ChapterTriggerKind.None, // 由对话结束回调推进
