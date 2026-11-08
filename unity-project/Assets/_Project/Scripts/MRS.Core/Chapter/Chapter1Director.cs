@@ -354,6 +354,12 @@ namespace MRS.Core.Chapter
         /// 少一个分支就少一处会和 DialogueRunner 行为漂移的地方；DialogueRunner 若改了空地址
         /// 语义，本方法自动跟上，不会出现两处判断打架。地址非空时按地址进图；若地址解析不到，
         /// DialogueRunner 会 LogError 后**照样回调 onComplete**，流程继续推进而不是死锁。
+        ///
+        /// 【路 3 / 子项 A：onComplete 走「自证来源」，不走白名单】
+        /// 本步声明的 dialogueGraphAddress 是这次推进的可信凭据；回调里与
+        /// runner.CurrentGraph.GetAddress() 核对，区分「声明匹配 / 声明为空回落默认图 /
+        /// 解析失败或地址漂移」三种情况，但**三种都推进**。白名单只服务 OnDialogueEnded
+        /// （见 :423 方法注释），两条路径判据独立、不互相调用。
         /// </summary>
         private void StartDialogue(string nodeId, string graphAddress = "")
         {
@@ -362,13 +368,57 @@ namespace MRS.Core.Chapter
             {
                 // 找不到对话系统时选择"推进"而不是"卡住"：少播一段剧情，
                 // 玩家还能继续玩；流程死锁则是整章报废。
+                // 【路 3 / 红线】这里必须保持无条件 Advance(0)：连 Runner 都没有，
+                // 没有任何「来源」可供自证；加判据只会把整章流程钉死。
                 Debug.LogWarning($"[Chapter] 找不到 DialogueRunner，节点 \"{nodeId}\" 无法播放，直接推进。");
                 Advance(0);
                 return;
             }
 
             _runner = runner;
-            runner.StartDialogueAt(graphAddress, nodeId, () => Advance(0));
+            // 【路 3 / 子项 A：自证来源】本步声明的 dialogueGraphAddress 就是这次推进的
+            // 可信凭据：回调里把它和 runner.CurrentGraph.GetAddress() 核对，判明「结束的是
+            // 不是本步自己起的那段对话」。判据只用于区分「正常完成 / 默认图放宽 / 降级」，
+            // **三条分支一律推进** —— 这里不套 c595596 白名单，理由：
+            //   · 白名单服务的是 OnDialogueEnded（全局事件，任何支线/测试图结束都会触发），
+            //     必须过滤来源；而本回调是本步自己 StartDialogueAt 发起的，来源由配置声明；
+            //   · ending 步（ch1.asset 唯一 startDialogue:1 的步）是 trigger=0 +
+            //     RunActions 返回 hasAsync=true（:210 不直推）+ 没有其它订阅，推进只靠这个
+            //     回调。一旦按白名单 return，流程会永久停在 ending，finale / 感谢屏 /
+            //     autoSave 全不触发，而且没有任何报错 —— 比误推进更难排查。
+            //   · 图解析失败时 StartDialogueAt 会 LogError 后照样回调 onComplete（见方法注释），
+            //     此刻 CurrentGraph 可能还是上一张图或 null；若因此不推进，同样卡死。
+            // 所以：核对归核对，推进归推进，绝不因核对不通过而 return。
+            runner.StartDialogueAt(graphAddress, nodeId, () =>
+            {
+                // End() 只清 _current、不清 _currentGraph（c595596 白名单依赖它），
+                // 所以这里读到的仍是刚结束那段对话所在的图；解析失败时可能是上一张图或 null。
+                var graph = runner.CurrentGraph;
+                string current = graph != null ? graph.GetAddress() : null;
+
+                if (string.IsNullOrWhiteSpace(graphAddress))
+                {
+                    // 空地址 = 回落 Runner 默认图（StartDialogueAt 既有语义）。本步没有声明
+                    // 可核对的地址，按默认图放宽，正常推进。
+                    Debug.Log("[Chapter] 自证来源：本步未声明图地址（回落默认图），按默认图语义推进。");
+                }
+                else if (current != null &&
+                         string.Equals(current.Trim(), graphAddress.Trim(), StringComparison.Ordinal))
+                {
+                    // 声明地址与刚结束的图一致：本步自己发起的对话正常完成。
+                    Debug.Log($"[Chapter] 自证来源：图 {graphAddress} 与结束图一致，正常推进。");
+                }
+                else
+                {
+                    // 图解析失败 / 地址漂移：按既有降级推进，不卡死 ending 步。
+                    Debug.LogWarning(
+                        $"[Chapter] 自证来源：声明图 {graphAddress} 与结束图 " +
+                        $"{(string.IsNullOrWhiteSpace(current) ? "(null)" : current)} 不一致，" +
+                        "仍按既有降级推进（不卡死 ending 步）。");
+                }
+
+                Advance(0);
+            });
         }
 
         private void MarkChapterCleared()
@@ -419,6 +469,16 @@ namespace MRS.Core.Chapter
         /// OnDialogueEnded 是无参事件，不动它的签名以免牵动所有订阅方。
         /// DialogueRunner.End() 只把 CurrentNode 置空、不清 CurrentGraph，
         /// 所以此刻拿到的正是刚结束那段对话所在的图（跨图跳转后也已是最后落点的图）。
+        ///
+        /// 【路 3 / 子项 A：两条推进路径判据独立，不要强行共用】
+        /// ① 本方法（trigger=DialogueEnded，SubscribeTrigger 订阅）：OnDialogueEnded 是
+        ///    全局事件，支线 / 测试 / 跨章任何一段对话结束都会打进来，**必须用白名单过滤来源**，
+        ///    否则 2026-11-08 实测的「看一眼窗台支线就把主线推到 reflectia」会复发。
+        /// ② StartDialogue 的 onComplete（配置 startDialogue:1 的步）：来源是本步自己声明的
+        ///    图地址，走「自证来源」核对；且必须无条件推进到底，否则 ending 步卡死。
+        /// 两者来源性质不同（外来事件 vs 自发起回调），故白名单集合只在本方法里读，
+        /// :371 的闭包不读它、也不抽取成共用判据。未来若某步同时配置两个触发条件，
+        /// 由 Advance:215 的 _advanced 一次性闸门兜底防「跳两步」。
         /// </summary>
         private void OnDialogueEnded()
         {
@@ -462,7 +522,10 @@ namespace MRS.Core.Chapter
         /// </summary>
         private IEnumerator PlayTimeJumpThen(Action onDone)
         {
-            InputLock.Lock();
+            // 【路 3 / 子项 B】本过场 1 锁对 2 出口（overlay 构建失败早退 / 正常结束），
+            // 两个出口都按 Cutscene 归还、与入口同源；不用无参 Unlock() 全清，
+            // 避免过场结束时连带解掉同时存在的 Dialogue 锁。
+            InputLock.Lock(InputLockSource.Cutscene);
 
             // 先等缩小穿越的白幕散尽，再起黑幕，避免白→黑瞬间交叠。
             yield return new WaitForSecondsRealtime(0.6f);
@@ -470,7 +533,7 @@ namespace MRS.Core.Chapter
             var overlay = BuildTimeJumpOverlay();
             if (overlay == null)
             {
-                InputLock.Unlock();
+                InputLock.Unlock(InputLockSource.Cutscene);
                 onDone?.Invoke();
                 yield break;
             }
@@ -501,7 +564,7 @@ namespace MRS.Core.Chapter
             overlay.style.opacity = 0f;
 
             overlay.RemoveFromHierarchy();
-            InputLock.Unlock();
+            InputLock.Unlock(InputLockSource.Cutscene);
 
             onDone?.Invoke();
         }
