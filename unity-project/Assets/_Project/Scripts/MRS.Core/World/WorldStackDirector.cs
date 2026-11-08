@@ -126,7 +126,19 @@ namespace MRS.Core.World
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (s_pendingArrival) return;
-            // 清场例外（跨场景陈旧锁兜底）：这里必须一次清空所有来源，不能换成 Unlock(Cutscene) —— 陈旧锁可能来自 Dialogue。
+            // 【清场例外 · 跨场景陈旧锁兜底】这里必须用无参 Unlock() 一次清空所有来源，
+            // 不能改成 Unlock(InputLockSource.Cutscene)。理由（子项 C 取证，2026-11-09 mcp Play 前置①）：
+            //   ① 路 2 收口后，生产代码里 Dialogue 锁的唯一入口是 DialogueRunner.StartDialogueAt:340
+            //      的 Lock(InputLockSource.Dialogue)；DialogueRunner 只有 Awake，没有 OnDisable / OnDestroy
+            //      解锁，仅在 End() 与图解析失败分支 Unlock(Dialogue)。因此「对话进行中切场景」时，
+            //      Dialogue 锁会随静态 InputLock 一起活过场景边界 —— 陈旧锁不只来自 Cutscene。
+            //   ② 前置① T2 反证：s_pendingArrival=true 时本方法 :128 提前 return，构造的
+            //      [Dialogue, Cutscene] 锁原样保留，证明锁确实能被带过边界；
+            //      T1（pending=false 调本方法）与 T3（反射调 Start）都把两种来源全清为 []。
+            //   ③ 若改成按来源只清 Cutscene，残留的 Dialogue 陈旧锁会让新场景开局即锁输入
+            //      （IsLocked=true、玩家走不动、无报错），这道跨场景看门狗就形同虚设。
+            // 无参 Unlock() 是 InputLock.cs:61-69 明确登记的三类用途之一
+            // （测试夹具清场 / 跨场景陈旧锁兜底 / 编辑器诊断应急复位），此处属第二类，不是误用。
             InputLock.Unlock();
         }
 
@@ -194,7 +206,17 @@ namespace MRS.Core.World
                     this);
             }
 
-            // 清场例外（陈旧锁强制复位）：这里必须一次清空所有来源，不能换成 Unlock(Cutscene) —— 陈旧锁可能来自 Dialogue。
+            // 【清场例外 · 新场景开局陈旧锁强制复位】同样必须用无参 Unlock() 全清，
+            // 不能改成 Unlock(InputLockSource.Cutscene)。理由（子项 C 取证，2026-11-09 mcp Play 前置①）：
+            //   ① 路 2 收口后，Dialogue 锁唯一入口是 DialogueRunner.StartDialogueAt:340 的
+            //      Lock(InputLockSource.Dialogue)；DialogueRunner 无 OnDisable / OnDestroy 解锁，
+            //      仅在 End() 与图解析失败分支 Unlock(Dialogue)，对话中切场景会把它带过边界。
+            //   ② 前置① T2 反证（s_pendingArrival=true → 看门狗跳过清场、[Dialogue, Cutscene] 原样保留）
+            //      证明带过边界的是「所有来源」而非仅 Cutscene；T3 反射调本 Start() 把它们全清为 []，
+            //      说明本分支正是那道兜底。
+            //   ③ 若改成按来源只清 Cutscene，Dialogue 陈旧锁会残留，新场景开局即锁输入
+            //      （IsLocked=true、玩家走不动、无报错），与 :189-195 的复位告警意图相悖。
+            // 本处与 OnSceneLoaded 的无参全清是同一不变式的两道冗余兜底；本次零行为改动，仅补注释。
             InputLock.Unlock();
             if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = 1f;
         }
