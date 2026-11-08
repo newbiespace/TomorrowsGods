@@ -112,11 +112,15 @@ namespace MRS.Tests.PlayMode
             _runner = UnityEngine.Object.FindFirstObjectByType<DialogueRunner>();
             Assert.That(_runner, Is.Not.Null, "DialogueTest 场景里没有 DialogueRunner");
             IsolateSaveSystem();
-            InputLock.Unlock();
 
             yield return null;   // 让 Start() 的 autoStart 开场白落定
             yield return WaitUntil(() => _runner.CurrentNode != null,
                 "开场白没自动出现（autoStart / startNodeId）");
+            // 【路 2】清场必须挪到 autoStart 起播之后：StartDialogueAt 如今是所有起播入口
+            // 的统一上锁点，DialogueUI.Start() 的 autoStart 也会挂上一把 Dialogue 锁。
+            // 若在 Start() 之前清，这把开场锁会一直留到用例主体，把 :159 的「未锁定」
+            // 反向闸门前置冲成假绿。这里只调清场时点，不改任何断言。
+            InputLock.Unlock();
             Assert.That(DialogueUI.IsReady, Is.True,
                 "对话 UI 未就绪：修复后的 Prop 会在上锁前主动放弃交互，用例将测不到起播路径");
 
