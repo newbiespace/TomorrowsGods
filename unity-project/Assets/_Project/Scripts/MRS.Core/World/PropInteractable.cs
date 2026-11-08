@@ -18,18 +18,14 @@ namespace MRS.Core.World
     /// 由 <see cref="graphAddress"/> 决定，该字段留空则回落 DialogueRunner 默认图）。
     /// <see cref="startNodeId"/> 留空则保持原有「只显示调查文本」行为，向后兼容。
     ///
-    /// 【2026-11-08 补：只有「会起对话」的调查才锁输入】
-    /// 2026-11-08 Play 验收发现：窗台（填了 startNodeId 的 Prop）起播支线后，玩家在
-    /// 对话期间仍能走动。根因是 Dialogue 来源的输入锁一直由**调用方各自挂接**
-    /// （全库原本只有 NpcInteractable 一处 Lock），而本类起播对话时从没上锁。
-    /// 修复照 NpcInteractable 的锁生命周期补齐，但严格限定在「填了 startNodeId、
-    /// 确实会起对话」的分支里：
-    ///   · 纯调查文本（startNodeId 留空）：行为完全不变、不上锁 —— 看一行描述还要
-    ///     把人钉在原地，不是本类原本的语义；
-    ///   · 起播对话：先确认 DialogueUI.IsReady，再 Lock(Dialogue)，把完成回调传给
-    ///     StartDialogueAt，起播失败兜底解锁，OnDisable 兜底解锁。
-    /// 上锁后 Interactable.Update:92 的「对话/过渡期间按 E 不该再开一段对话」守卫
-    /// 会自动恢复拦截，无需改场景里的 Space 备选键配置。
+    /// 【路 2：锁的生命周期归 DialogueRunner】
+    /// 2026-11-08 A 方案曾在本类补齐调用方各自的 Lock/Unlock；本批把起播上锁与
+    /// 结束解锁统一收口到 DialogueRunner.StartDialogueAt / End()（图解析失败分支
+    /// 另有兜底解锁），本类不再碰输入锁，只保留 _dialogueRunning 防重入状态位与
+    /// DialogueUI.IsReady 入口检查。行为边界不变：
+    ///   · 纯调查文本（startNodeId 留空）：仍是原来的「只打一行描述」，不碰锁；
+    ///   · 起播对话（startNodeId 非空）：由 Runner 统一上锁 / 解锁。
+    /// Interactable.Update:92 的「对话/过渡期间按 E 不该再开一段对话」守卫照旧生效。
     /// </summary>
     public class PropInteractable : Interactable
     {
@@ -60,7 +56,7 @@ namespace MRS.Core.World
 
         [SerializeField] private bool autoFindRunner = true;
 
-        /// <summary>本交互体当前是否持有一把 Dialogue 来源的输入锁（锁的生命周期归属）。</summary>
+        /// <summary>防重入状态位：本交互体是否已起播一段仍在进行的对话（输入锁已归 Runner 管）。</summary>
         private bool _dialogueRunning;
 
         protected override void OnInteract()
@@ -98,25 +94,12 @@ namespace MRS.Core.World
                         ? "（默认图）" : $"（图 {graphAddress}）";
                     Debug.Log($"[调查] {label}：启动对话节点 {startNodeId}{addrNote}");
 
-                    // 先锁再开：反过来的话，对话框弹出的那一瞬间玩家还能挪一步。
-                    // 来源标明为 Dialogue —— 只冻走动，DialogueUI 的空格/↑↓ 不受它挡。
-                    InputLock.Lock(InputLockSource.Dialogue);
+                    // 【路 2】锁由 DialogueRunner.StartDialogueAt 统一上；这里只置防重入状态位。
                     _dialogueRunning = true;
 
                     target.StartDialogueAt(
                         string.IsNullOrWhiteSpace(graphAddress) ? null : graphAddress,
                         startNodeId, OnDialogueFinished);
-
-                    // 兜底：起播要么同步进入节点，要么同步结束（此时完成回调已解锁）。
-                    // 两条路都走完却仍无当前节点，说明对话根本没跑起来 —— 立刻把输入还回去。
-                    if (_dialogueRunning && target.CurrentNode == null)
-                    {
-                        _dialogueRunning = false;
-                        InputLock.Unlock(InputLockSource.Dialogue);
-                        Debug.LogError(
-                            $"[调查] {label} 的对话启动后立即结束（起始节点「{startNodeId}」" +
-                            $"可能不存在于图「{graphAddress}」），已撤销输入锁。");
-                    }
                 }
             }
             else
@@ -140,16 +123,11 @@ namespace MRS.Core.World
             }
         }
 
-        /// <summary>
-        /// 对话正常结束（End）或起播时目标图解析失败，都会走这个完成回调。
-        /// 只挂在回调而不是只监听 OnDialogueEnded：后者在图解析失败时不会触发，
-        /// 只监听事件会让一次 address 拼错把玩家永久锁死（见 NpcInteractable 类注释）。
-        /// </summary>
+        /// <summary>【路 2】完成回调只复位防重入状态位；输入锁由 DialogueRunner.End() 归还。</summary>
         private void OnDialogueFinished()
         {
             if (!_dialogueRunning) return;
             _dialogueRunning = false;
-            InputLock.Unlock(InputLockSource.Dialogue);
         }
 
         private DialogueRunner ResolveRunner()
@@ -162,12 +140,11 @@ namespace MRS.Core.World
 
         protected override void OnDisable()
         {
-            // 对话进行中物体被禁用（切场景/剧情移除）：必须把输入还给玩家。
-            // Unity 消息分发只保证调用其中一个 OnDisable，故走基类虚方法并显式调 base。
+            // 【路 2】输入锁归 Runner，本类只清防重入状态位。
+            // 仍走基类虚方法并显式调 base（Unity 消息分发只保证调用其中一个 OnDisable）。
             if (_dialogueRunning)
             {
                 _dialogueRunning = false;
-                InputLock.Unlock(InputLockSource.Dialogue);
             }
 
             base.OnDisable();

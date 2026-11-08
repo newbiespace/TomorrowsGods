@@ -333,6 +333,12 @@ namespace MRS.Core.Dialogue
         /// </summary>
         public void StartDialogueAt(string graphAddress, string startNodeId, Action onComplete = null)
         {
+            // 【路 2】对话输入锁的生命周期收口到 Runner：NpcInteractable / PropInteractable /
+            // Chapter1Director / DebugConsoleUI / DialogueUI.autoStart / Play 七个起播入口
+            // 最终都汇聚到本方法，统一在这里上锁，调用方各自挂接时就再也不会漏上。
+            // 来源固定 Dialogue：只冻走动，DialogueUI 的空格 / ↑↓ 推进不受它挡（见 InputLockSource）。
+            MRS.Core.World.InputLock.Lock(MRS.Core.World.InputLockSource.Dialogue);
+
             var target = string.IsNullOrWhiteSpace(graphAddress)
                 ? graph
                 : ResolveGraph(graphAddress);
@@ -342,6 +348,10 @@ namespace MRS.Core.Dialogue
                 Debug.LogError(
                     "[Dialogue] 找不到对话图：" +
                     (string.IsNullOrWhiteSpace(graphAddress) ? "(默认图 graph 为空)" : graphAddress));
+                // 【路 2 / 硬约束三】这是 StartDialogueAt 唯一不走 End() 的提前返回，
+                // 必须就地归还入口刚上的锁。漏了的话，一次 address 拼错就会把玩家
+                // 永久钉在原地 —— 不报错弹窗、不崩溃，只是「游戏突然走不动了」。
+                MRS.Core.World.InputLock.Unlock(MRS.Core.World.InputLockSource.Dialogue);
                 onComplete?.Invoke();
                 return;
             }
@@ -550,6 +560,15 @@ namespace MRS.Core.Dialogue
         {
             _current = null;
             _jumpDepth = 0;
+
+            // 【路 2】End() 是所有正常 / 降级结束路径的唯一出口（GoTo 找不到节点、
+            // Choose 无续接、Advance 到底、PerformJump 各失败分支都汇到这里），
+            // 在这里统一归还入口上的 Dialogue 锁。
+            // 位置紧贴 _onComplete 之前：改动前由交互体在 _onComplete 内部解锁，
+            // 净效果是 OnDialogueEnded 触发时锁已归还；这里保持同样的锁状态，
+            // 并严格不动「先 _onComplete 再 OnDialogueEnded」的先后顺序（c595596 白名单依赖它）。
+            // 【红线】只清 _current，绝不清 _currentGraph —— 白名单要读 CurrentGraph.GetAddress()。
+            MRS.Core.World.InputLock.Unlock(MRS.Core.World.InputLockSource.Dialogue);
             _onComplete?.Invoke();
             OnDialogueEnded?.Invoke();
             _onComplete = null;

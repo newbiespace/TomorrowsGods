@@ -10,12 +10,13 @@ namespace MRS.Core.World
     /// 【为什么锁输入用 InputLock，而不是让 PlayerController 自己判断】
     /// 对话期间玩家不该走动，但「不该走动」的原因不止对话一种（层间过渡、过场同理）。
     /// 若控制器要挨个问一遍，加一个新系统就得改控制器。
-    /// 这里只做一件事：开对话前 Lock，对话结束后 Unlock。
     ///
-    /// 【为什么解锁挂在完成回调而不是只监听 OnDialogueEnded】
-    /// StartDialogueAt 在目标图解析失败时只会回调 onComplete，不会触发 OnDialogueEnded。
-    /// 只监听事件的话，一次 address 拼错就会让玩家永久走不动 —— 这正是最坏的一类失败：
-    /// 没有报错弹窗、没有崩溃，只是「游戏坏了」。完成回调在两条路径上都会被调用。
+    /// 【路 2：锁的生命周期归 DialogueRunner】
+    /// 起播时的 Lock(Dialogue) 与结束时的 Unlock(Dialogue) 已统一收口到
+    /// DialogueRunner.StartDialogueAt / End()（图解析失败分支另有兜底解锁）。
+    /// 本类不再碰输入锁，只保留 _dialogueRunning 防重入状态位与 DialogueUI.IsReady
+    /// 入口检查。Interactable.Update:92 的 InputLock 守卫照旧拦住对话期间的二次交互。
+    /// 完成回调 OnDialogueFinished 现在只负责复位防重入状态位。
     /// </summary>
     public class NpcInteractable : Interactable
     {
@@ -86,36 +87,20 @@ namespace MRS.Core.World
                 return;
             }
 
-            // 先锁再开：反过来的话，对话框弹出的那一瞬间玩家还能挪一步
-            // 来源标明为 Dialogue：这把锁只为冻住走动，DialogueUI 的空格/↑↓ 不受它挡（见 InputLockSource）。
-            InputLock.Lock(InputLockSource.Dialogue);
+            // 【路 2】锁由 DialogueRunner.StartDialogueAt 统一上；这里只置防重入状态位。
             _dialogueRunning = true;
 
             if (string.IsNullOrWhiteSpace(graphAddress))
                 target.StartDialogue(nodeId, OnDialogueFinished);
             else
                 target.StartDialogueAt(graphAddress, nodeId, OnDialogueFinished);
-
-            // 兜底：StartDialogue 要么同步进入节点，要么同步结束（此时回调已解锁）。
-            // 两条路都走完却仍无当前节点，说明对话根本没跑起来 —— 立刻把输入还回去。
-            if (_dialogueRunning && target.CurrentNode == null)
-            {
-                _dialogueRunning = false;
-                InputLock.Unlock(InputLockSource.Dialogue);
-                // 透传空值后 nodeId 可能为空走到这里，此时病因不是「节点不存在」而是目标图没有默认入口。
-                var cause = string.IsNullOrWhiteSpace(nodeId)
-                    ? $"目标图「{graphAddress}」没有默认入口"
-                    : $"起始节点「{nodeId}」可能不存在";
-                Debug.LogError(
-                    $"[NPC] {DisplayName()} 的对话启动后立即结束（{cause}），已撤销输入锁。");
-            }
         }
 
+        /// <summary>【路 2】完成回调只复位防重入状态位；输入锁由 DialogueRunner.End() 归还。</summary>
         private void OnDialogueFinished()
         {
             if (!_dialogueRunning) return;
             _dialogueRunning = false;
-            InputLock.Unlock(InputLockSource.Dialogue);
         }
 
         private DialogueRunner ResolveRunner()
@@ -135,11 +120,10 @@ namespace MRS.Core.World
 
         protected override void OnDisable()
         {
-            // 对话进行中物体被禁用（切场景/剧情移除）：必须把输入还给玩家
+            // 【路 2】输入锁归 Runner，本类只清防重入状态位，避免物体重建后状态残留。
             if (_dialogueRunning)
             {
                 _dialogueRunning = false;
-                InputLock.Unlock(InputLockSource.Dialogue);
             }
 
             base.OnDisable();
