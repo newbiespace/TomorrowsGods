@@ -94,12 +94,12 @@
 - 依赖 `DialogueTest` 巨图开场白门槛者恰 **10 例 / 3 文件**（`DayClock` 7 例不 `LoadSceneAsync`、零依赖）：`PointerRouting_IsWiredUp_EventSystemAndUiInputModuleExist`、`Space_FirstCompletesTheLine_ThenAdvances`、`DialogueLock_LeavesDialogueKeysAlive_UnderTheSameLock`、`ArrowKeys_MoveTheHighlight_AndWrapAroundAtBothEnds`、`ConfirmKey_PicksTheHighlightedChoice`、`HoldingSpace_FastForwards_AndStopsAtTheFirstChoice`、`Click_OnDialoguePanel_AdvancesTheLine`、`Click_OnLockedChoice_ShakesExplainsAndDoesNotAdvance`（以上 8 例经共享 helper 间接依赖）、`Interact_WithGraphAddressAndBlankStartNode_StartsAtTargetGraphDefaultEntry`、`PropDialogue_LocksMovement_BlocksReInteract_AndReturnsLockOnEnd`。
 - 演进：`memory/2026-11-08.md:28-29` 记 15 例 → 新增 Npc 例 16 例 → 新增 Prop 例 17 例；故「8 例」是 11-08 之前的历史基线，现应为 **10 例**，旧文档里的「PlayMode 15 例」应为 **17 例**。
 - **本次一并更正为 10 例**：本节起，凡引用「依赖巨图开场白门槛的 PlayMode 断言数」一律以 **10 例 / 3 文件**、PlayMode 总数 **17 例 / 4 文件** 为准。
-- 过时口径的精确位置（**本批未改原文，登记为待同步项**）：
+- 已同步口径的登记位置（**三处原文已在 `8e50cd0` 物理同步为 10 例口径**；下列为同步前原文快照，保留位置与行号备查）：
   - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/QA/QaSmokeTest.cs:78-79`：「PlayMode 8 例断言依赖巨图的 a*/f* 节点 id 与原文（裁决 ④「不切换，8 例断言不动」）」。
   - `docs/60-执行/11-切换日布线交付-批次3b-2-lite.md:18`（裁决 ④ 表行）、`:139`（同句含「PlayMode 15 例中 8 例」两个过时数）、`:168`（「8 例断言未动」）。
-  - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/CsvImporter.cs:177`：「DialogueTest 的 8 例断言依赖 a*/f* 命名空间」——**第三处同口径代码注释，易漏**。
+  - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/CsvImporter.cs:177-178`：「DialogueTest 的 8 例断言依赖 a*/f* 命名空间」——**第三处同口径代码注释，易漏**。
   - 旁支（`10 号文档 :62/:98`、`03 号文档 :151`「15/15」、`BACKLOG.md`、`CHANGELOG.md:75`、`memory/*`）属历史阶段记载，按仓库惯例保留原文不改写。
-- 边界说明：上列原文分别是既有代码注释与既有交付文档；按本批裁决 3「只把这结论写进 12 号文档或新文档」与边界「不改代码 / 不改测试 / 不改既有文档原文」，本次**不物理改写**它们，只在此确立权威口径并登记位置；如需同步改写上述三处原文，需单独裁决一批。
+- 边界说明：上列原文分别是既有代码注释与既有交付文档；裁决 3 先在本节确立权威口径，随后三处原文已于提交 `8e50cd0` 物理同步为 10 例口径：`QaSmokeTest.cs:78-79`、`CsvImporter.cs:177-178`、11 号文档 `:18`/`:139`/`:168`（`:139` 的「15 例」一并更正为 17；`:168` 补「等 3 文件」，避免被读成单文件 10 例）。改写仅涉注释与文档文字，零断言、零判据、零运行期改动；本节保留上列同步前快照作变更溯源。
 
 ### 7.3 长期影响
 
