@@ -75,3 +75,34 @@
 - 前置② 盘点：全库无参 `InputLock.Unlock()` 共 **11 处** = 3 生产（`WorldStackDirector:130` / `:198`、`MRS.EditorTools/Editor/Diagnostics/DiagnoseMovement.cs:109`）+ 8 测试夹具（`DialogueInputPlayModeTests` 2 / `NpcInteractablePlayModeTests` 3 / `PropInteractablePlayModeTests` 3）。路 X（保留无参 `Unlock()` + 注释）对路 Y（新增 `ClearAll()` 并迁移）：取证已证明现行为正确，路 Y 只改 API 形态、不改语义，收益为零却把改动面扩到诊断工具与 8 处夹具。
 - 因此 C 的剩余价值只是把「为什么必须全清」固化下来：`WorldStackDirector.cs` 两处注释 + 本节文档。**不改** `InputLock.cs`、**不改** `:130` / `:198` 的调用本身、**不改** `DiagnoseMovement`、**不改** 8 处夹具、**不改** 任何资产 / 场景 / 生成器 / 测试；编译产物与运行行为完全不变。
 - 落地形态：单独一笔 docs/注释类型提交，**不推送**，等 review。
+
+## 7. DialogueTest 切换收口为「不切」（2026-11-09 用户裁决）
+
+- **裁决**：`DialogueTest` 切换收口为**不切**，永久保持巨图 `game/dialogue/ch1_intro` 作输入层回归夹具。`DialogueTest.unity`、`SetupDialogueScene.cs` 与**全部 PlayMode 断言零改动**；本节只登记结论、理由与口径更正，属纯文档变更。
+- 既有依据：`docs/60-执行/11-切换日布线交付-批次3b-2-lite.md:11` 总原则「巨图长期保留作历史稿与测试夹具，不追求退役」、`:18` 裁决 ④「DialogueTest 切换 = 不做」、`:98`（10 号文档）「切 `DialogueTest` 会直接影响 PlayMode 开场断言」；`QaSmokeTest.cs:91-92` 的 `WiringExemptScenes` 三项（Sandbox / DialogueTest / FragmentSandbox）保持原样。
+
+### 7.1 不切的理由
+
+1. **断言改写面过大**：`DialogueTest.unity:421-422` 是全库唯一 `autoStart: 1`（`startNodeId: a01`），runner 双份接线在 `:322-323`。依赖这道开场白门槛 `WaitUntil(_runner.CurrentNode != null, "开场白没自动出现…")` 的用例共 **10 例 / 3 文件**（门槛分别位于 `DialogueInputPlayModeTests.cs:278` 的共享 helper、`NpcInteractablePlayModeTests.cs:84-85`、`PropInteractablePlayModeTests.cs:117-118`）。其中 8 例硬编码巨图节点 id（`a01`/`a02`/`a03`/`a04b`/`f04`）、2 例还硬编码台词「今天来得早啊。」与提示条「勇气还不足够」；`NpcInteractablePlayModeTests.cs:91-94` 是全 PlayMode 唯一把 `ch1_intro` 写进 `Assert.That` 的用例。换图等于把存量输入层回归整体重写。
+2. **与「巨图保留作夹具」直接冲突**：夹具必须绑定某一张图，而 11 号文档 `:11` 已裁定巨图长期保留。切图后要么另建一张专用测试图（新增资产 + 生成器 + 10 例断言 + 门禁分桶），要么把断言迁到别的主线图（语义全变）；两条路都推翻裁决 ④。
+3. **收益单薄**：切图的唯一收益是「巨图将来可能物理退役」。但本节 §7.3 已确认巨图必须继续作夹具，该收益实际归零；对面却是 10 例存量回归被重置、中等等级回滚成本。
+4. **现状稳定**：现有 PlayMode `17/17`、EditMode `31/31`、门禁 `SUMMARY: PASS`（stamp `20261109-025013`）已覆盖输入层；切换属于无故障驱动的改动。
+
+### 7.2 口径更正：8 例 → 10 例（本节为权威口径）
+
+- 实测（逐文件 `[UnityTest]` grep）：PlayMode 总 **17 例 / 4 文件** = `DayClockPlayModeTests` 7 + `DialogueInputPlayModeTests` 8 + `NpcInteractablePlayModeTests` 1 + `PropInteractablePlayModeTests` 1。
+- 依赖 `DialogueTest` 巨图开场白门槛者恰 **10 例 / 3 文件**（`DayClock` 7 例不 `LoadSceneAsync`、零依赖）：`PointerRouting_IsWiredUp_EventSystemAndUiInputModuleExist`、`Space_FirstCompletesTheLine_ThenAdvances`、`DialogueLock_LeavesDialogueKeysAlive_UnderTheSameLock`、`ArrowKeys_MoveTheHighlight_AndWrapAroundAtBothEnds`、`ConfirmKey_PicksTheHighlightedChoice`、`HoldingSpace_FastForwards_AndStopsAtTheFirstChoice`、`Click_OnDialoguePanel_AdvancesTheLine`、`Click_OnLockedChoice_ShakesExplainsAndDoesNotAdvance`（以上 8 例经共享 helper 间接依赖）、`Interact_WithGraphAddressAndBlankStartNode_StartsAtTargetGraphDefaultEntry`、`PropDialogue_LocksMovement_BlocksReInteract_AndReturnsLockOnEnd`。
+- 演进：`memory/2026-11-08.md:28-29` 记 15 例 → 新增 Npc 例 16 例 → 新增 Prop 例 17 例；故「8 例」是 11-08 之前的历史基线，现应为 **10 例**，旧文档里的「PlayMode 15 例」应为 **17 例**。
+- **本次一并更正为 10 例**：本节起，凡引用「依赖巨图开场白门槛的 PlayMode 断言数」一律以 **10 例 / 3 文件**、PlayMode 总数 **17 例 / 4 文件** 为准。
+- 过时口径的精确位置（**本批未改原文，登记为待同步项**）：
+  - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/QA/QaSmokeTest.cs:78-79`：「PlayMode 8 例断言依赖巨图的 a*/f* 节点 id 与原文（裁决 ④「不切换，8 例断言不动」）」。
+  - `docs/60-执行/11-切换日布线交付-批次3b-2-lite.md:18`（裁决 ④ 表行）、`:139`（同句含「PlayMode 15 例中 8 例」两个过时数）、`:168`（「8 例断言未动」）。
+  - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/CsvImporter.cs:177`：「DialogueTest 的 8 例断言依赖 a*/f* 命名空间」——**第三处同口径代码注释，易漏**。
+  - 旁支（`10 号文档 :62/:98`、`03 号文档 :151`「15/15」、`BACKLOG.md`、`CHANGELOG.md:75`、`memory/*`）属历史阶段记载，按仓库惯例保留原文不改写。
+- 边界说明：上列原文分别是既有代码注释与既有交付文档；按本批裁决 3「只把这结论写进 12 号文档或新文档」与边界「不改代码 / 不改测试 / 不改既有文档原文」，本次**不物理改写**它们，只在此确立权威口径并登记位置；如需同步改写上述三处原文，需单独裁决一批。
+
+### 7.3 长期影响
+
+- **巨图必须作为测试夹具长期保留**：既然 `DialogueTest` 不切，`DialogueTest.unity:322-323` 与 `SetupDialogueScene.cs:46-47` 继续指向 `DialogueGraph_ch1.asset`，巨图**物理退役不在短期路径上**；「巨图退役」的可行形态收缩为「运行期解引用 + 保留资产作夹具」。
+- 与 G3 门禁的耦合：`QaSmokeTest.cs:138` 的「对话图 6 / 巨图 1 / 场景图 4 / 测试图 1」四行分类、`:91-92` 的 `WiringExemptScenes` 三项将长期保持现状；巨图退役评估里的「G3 分类里巨图 1 永远存在」属**已接受成本**，不再是待解决问题。
+- 与 ending 链迁移的关系：ending 链迁移（f01/f29/ch1_to_ch2 新家）**不依赖**本节结论，可独立推进；但即便 ending 步改指新图、巨图运行期入口全部解引用，巨图资产仍须因本节夹具而保留。巨图退役评估须在 ending 链迁移完成后，以「保留资产、仅解引用」为前提重做。
