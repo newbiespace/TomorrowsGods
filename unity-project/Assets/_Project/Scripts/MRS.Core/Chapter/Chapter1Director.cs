@@ -80,6 +80,9 @@ namespace MRS.Core.Chapter
                 // 第一章主线图（规则 ②）：ending 步收尾链
                 // f01→f29→ch1_to_ch2，跨图 Jump 到 ch2_test；支线/测试图不入集合。
                 "game/dialogue/ch1_ending",
+                // 第一章主线图（规则 ②）：fragment_c_dialogue 步 C/D/E 段（e2′ / 2026-11-09）
+                // c01→…→e17，e17 终端不跨图；OnDialogueEnded 全局事件兜底推进依赖本项。
+                "game/dialogue/ch1_c_fragment",
             };
 
         private ChapterSequenceConfig Sequence
@@ -385,9 +388,10 @@ namespace MRS.Core.Chapter
             // **三条分支一律推进** —— 这里不套 c595596 白名单，理由：
             //   · 白名单服务的是 OnDialogueEnded（全局事件，任何支线/测试图结束都会触发），
             //     必须过滤来源；而本回调是本步自己 StartDialogueAt 发起的，来源由配置声明；
-            //   · ending 步（ch1.asset 唯一 startDialogue:1 的步）是 trigger=0 +
+            //   · ending 与 fragment_c_dialogue 步（ch1.asset 仅有的两个 startDialogue:1 的步）
+            //     都是 trigger=0 +
             //     RunActions 返回 hasAsync=true（:210 不直推）+ 没有其它订阅，推进只靠这个
-            //     回调。一旦按白名单 return，流程会永久停在 ending，finale / 感谢屏 /
+            //     回调。一旦按白名单 return，流程会永久停在对话结束处，后续步 / 感谢屏 /
             //     autoSave 全不触发，而且没有任何报错 —— 比误推进更难排查。
             //   · 图解析失败时 StartDialogueAt 会 LogError 后照样回调 onComplete（见方法注释），
             //     此刻 CurrentGraph 可能还是上一张图或 null；若因此不推进，同样卡死。

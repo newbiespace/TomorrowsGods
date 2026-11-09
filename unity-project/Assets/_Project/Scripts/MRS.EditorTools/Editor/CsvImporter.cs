@@ -223,6 +223,40 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（第 1 章 · C/D/E 段 碎片世界 · e2′ 章节步配套场景图）。
+        ///
+        /// 【定位】把巨图里 c01→…→e17 的 38 逻辑节点（C 9 + D 12 + E 17，4 选项节点 / 6 选项行 /
+        /// 0 condition）迁到独立场景图 <c>game/dialogue/ch1_c_fragment</c>，入口 c01。
+        /// 共鸣胜利后由章节步 fragment_c_dialogue 起播（e2′，见 SetupChapterSequence）；
+        /// b 图 b17 保持终端不桥接（2026-11-09 裁决 e2′ + a1 + b3，b 图零改动）。
+        /// 【e17 终端化】巨图里 e17.nextNodeId=f01，但 f01 已在 ch1_ending 图命名空间，
+        /// 照搬即断链；本图内 e17 为终端节点（全段 0 跨图引用，Validate 必过）。
+        /// 巨图里的 C/D/E 段旧节点保留作对照（不删），等巨图退役批一并处理。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（ch1 C 段 碎片世界）")]
+        public static void ImportDialogueCh1CFragment()
+        {
+            const string mainFileName = "dialogue_ch1_c_fragment";
+            const string assetName = "DialogueGraph_ch1_c_fragment";
+            const string graphAddress = "game/dialogue/ch1_c_fragment";
+            const string authorNote =
+                "第1章《小猪的新房》C/D/E 段（碎片世界·执念藤）· 独立场景级图（e2′ 章节步配套）· 由 dialogue_ch1_c_fragment.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+
+            // 默认入口显式钉死为 c01：通用导入只在字段为空时取 nodes[0]，而 nodes 由
+            // Dictionary 迭代生成，顺序不构成契约。fragment_c_dialogue 步的 dialogueNodeId
+            // 写死 "c01"，两边必须一字不差，不能依赖容器顺序（生成器是这里的真源）。
+            string assetPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_c_fragment.asset";
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
+            if (graph != null && !string.Equals(graph.defaultStartNodeId, "c01", StringComparison.Ordinal))
+            {
+                graph.defaultStartNodeId = "c01";
+                EditorUtility.SetDirty(graph);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        /// <summary>
         /// 通用对话图导入：主文件 + 任意数量的额外文件（支线 / 跳转节点等），
         /// 全部合并进同一张图资产（覆盖式刷新，保留 guid）。列格式同 <see cref="ImportDialogueCh1"/> 注释。
         ///

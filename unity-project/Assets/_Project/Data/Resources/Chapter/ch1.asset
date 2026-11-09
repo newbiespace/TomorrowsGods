@@ -173,6 +173,57 @@ MonoBehaviour:
       advanceDay: 0
     trigger: 2
     triggerScene: 0
+    nextStepId: fragment_c_dialogue
+  - stepId: fragment_c_dialogue
+    scene: 2
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 1
+      dialogueNodeId: c01
+      dialogueGraphAddress: game/dialogue/ch1_c_fragment
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      dialogueGraphAddress: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    trigger: 0
+    triggerScene: 0
     nextStepId: fragment_cleared
   - stepId: fragment_cleared
     scene: 1

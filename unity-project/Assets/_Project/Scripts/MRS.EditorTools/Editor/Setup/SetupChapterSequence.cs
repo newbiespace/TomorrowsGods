@@ -49,10 +49,11 @@ namespace MRS.EditorTools.Setup
 
             Debug.Log(
                 $"[Setup] 第 1 章流程配置：{AssetPath}\n" +
-                "六个阶段：\n" +
+                "七个阶段：\n" +
                 "  surface_chat     现实对话 → 映界\n" +
                 "  reflectia        映界寻入口 → 进入碎片世界\n" +
                 "  fragment         碎片内对决 → 胜利开门\n" +
+                "  fragment_c_dialogue 共鸣胜利后 → C 段对话\n" +
                 "  fragment_cleared 回到现实 → 时间跳跃\n" +
                 "  ending           传送猪圈 → 收尾对话\n" +
                 "  finale           通关 Toast → 存档 → 感谢屏\n\n" +
@@ -61,13 +62,14 @@ namespace MRS.EditorTools.Setup
             EditorUtility.DisplayDialog(
                 "第 1 章流程配置已生成",
                 "路径：Assets/_Project/Data/Resources/Chapter/ch1.asset\n\n" +
-                "流程线（六个阶段）：\n" +
+                "流程线（七个阶段）：\n" +
                 "1. 去后山看看小满　→ 对话结束\n" +
                 "2. 寻找碎片入口　　→ 进入碎片世界\n" +
                 "3. 面对执念　　　　→ 共鸣对决胜利（失败不推进，可重来）\n" +
-                "4. 时间跳跃　　　　→「第二天清晨」\n" +
-                "5. 猪圈收尾　　　　→ 播「明天见」\n" +
-                "6. 通关　　　　　　→ Toast + 存档 + 感谢屏\n\n" +
+                "4. 碎片世界对话　　→ 共鸣胜利后播出 C 段（e2′）\n" +
+                "5. 时间跳跃　　　　→「第二天清晨」\n" +
+                "6. 猪圈收尾　　　　→ 播「明天见」\n" +
+                "7. 通关　　　　　　→ Toast + 存档 + 感谢屏\n\n" +
                 "今后调整主线只需改这份资产，Chapter1Director 不用动。",
                 "知道了");
         }
@@ -202,10 +204,31 @@ namespace MRS.EditorTools.Setup
                     },
                     // 失败（梦境崩塌）不推进：玩家原地重来，无惩罚
                     trigger = ChapterTriggerKind.ResonanceWon,
+                    nextStepId = "fragment_c_dialogue",
+                },
+
+                // ---- 4. 碎片世界的 C 段对话（e2′ / 2026-11-09）：共鸣胜利后播出 ----
+                // 结构与 ending 步同构：trigger=None + startDialogue（hasAsync → :210 不直推），
+                // 推进只靠 onComplete 自证来源回调。不能把 startDialogue 塞进 fragment 步：
+                // ResonanceWon 胜利瞬间 Advance 同步执行，与 onEnter 起播时序错位且双推进源
+                // 会在跨步时重入（_advanced 每进新步就复位）—— 调研结论见 12 号文档。
+                new ChapterStepConfig
+                {
+                    stepId = "fragment_c_dialogue",
+                    scene = ChapterSceneFilter.FragmentWorld,
+                    onEnter = new ChapterStepActions
+                    {
+                        startDialogue = true,
+                        dialogueNodeId = "c01",
+                        // 必须写死图地址，不能留空（同 ending 步的理由）：留空 = 用 DialogueRunner
+                        // 的默认图，c01 不在默认图命名空间 → `GoTo` 打「找不到节点」并静默 End。
+                        dialogueGraphAddress = "game/dialogue/ch1_c_fragment",
+                    },
+                    trigger = ChapterTriggerKind.None, // 由对话结束回调推进
                     nextStepId = "fragment_cleared",
                 },
 
-                // ---- 4. 回到现实：立刻复位层 + 播时间跳跃 ----
+                // ---- 5. 回到现实：立刻复位层 + 播时间跳跃 ----
                 // 注意 scene 必须是 LayerWorld：这些动作在碎片世界内部执行会掀翻表现层。
                 new ChapterStepConfig
                 {
@@ -223,7 +246,7 @@ namespace MRS.EditorTools.Setup
                     nextStepId = "ending",
                 },
 
-                // ---- 5. 猪圈的清晨 ----
+                // ---- 6. 猪圈的清晨 ----
                 new ChapterStepConfig
                 {
                     stepId = "ending",
@@ -247,7 +270,7 @@ namespace MRS.EditorTools.Setup
                     nextStepId = "finale",
                 },
 
-                // ---- 6. 通关：Toast 是这一章的句号，读完再落感谢屏 ----
+                // ---- 7. 通关：Toast 是这一章的句号，读完再落感谢屏 ----
                 new ChapterStepConfig
                 {
                     stepId = "finale",
