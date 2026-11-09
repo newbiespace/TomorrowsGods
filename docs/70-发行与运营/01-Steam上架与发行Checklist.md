@@ -71,6 +71,12 @@
 - [ ] 在 Steamworks「AI Content Disclosure」据实勾选。本项目**推荐口径**：
   > "AI-assisted tools are used only in pre-production drafts (concept art sketches, music demos) that are **not shipped**. All final in-game artwork is hand-painted/color-unified by humans, and music is human-composed/licensed. No AI-generated content appears in the released game."
 - [ ] 若任一 AI 生成资产/音乐**最终进游戏**，必须改为"是"并说明范围（不可隐瞒，违反 Valve 政策有下架风险）。
+- [ ] **（2026-11-10 补充口径：覆盖商店页营销素材）** 上方英文口径只约束「随游戏发布的美术」，**未覆盖商店页营销素材**。按 `40-开发/03 §4.6`（「商店页营销素材使用 AI → 需要披露」「商店页主视觉 → 人工基于概念图重制、需谨慎评估」），本项目准确表述为：
+  > "AI-assisted tools are used only for internal pre-production drafts that are neither shipped in-game nor published as-is. Store-page marketing assets (capsules, Library assets, logo, screenshots) that start from an AI draft must be hand-painted / significantly reworked by humans and pass the no-text-watermark and hand-color-unification checks in `20-美术/03:315`. If any final marketing asset still bears visible AI-generated characteristics, it must be declared in Steamworks AI Content Disclosure."
+  >
+  > 中文等价：**商店素材中若使用 AI 辅助生成的草稿，终稿须经人工手绘重绘或显著修改；若终稿仍保留明显 AI 生成痕迹，须在商店页按 Steam AI 披露要求如实申报。**
+  >
+  > 依据与三方案取证见 `07-商店素材缺口与最小发布集.md` §2.4。本条只补口径，不改动上方英文原文、不代填后台。
 
 ---
 
