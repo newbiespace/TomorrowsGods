@@ -729,8 +729,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f1300ca9f9745f418de03cac69d5633, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.DialogueRunner
-  graphAddress: game/dialogue/ch1_intro
-  graph: {fileID: 11400000, guid: 12739a37b5cd7da4ca3d8f8b39461b3f, type: 2}
+  graphAddress: game/dialogue/ch1_c_fragment
+  graph: {fileID: 11400000, guid: e0fc0e48bc4f900428e81341696c6eac, type: 2}
   graphLibrary: []
   saveSystem: {fileID: 469624588}
   worldDirector: {fileID: 1813089880}
@@ -2604,7 +2604,7 @@ MonoBehaviour:
   typeBlip: {fileID: 0}
   runner: {fileID: 469030530}
   saveSystem: {fileID: 469624588}
-  startNodeId: a01
+  startNodeId: c01
   autoStart: 0
   fallbackPanelSettings: {fileID: 0}
   typeSpeed: 0.035

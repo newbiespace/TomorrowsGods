@@ -35,8 +35,13 @@ namespace MRS.EditorTools.Setup
         private const string ArtFolder = "Assets/_Project/Art/Graybox";
 
         private const string SquareSpritePath = ArtFolder + "/GrayboxSquare.png";
-        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1.asset";
-        private const string Ch1StartNodeId = "a01";
+        // C 段（碎片世界）场景级对话图：2026-11-09 起碎片世界不再吃巨图。
+        // 地址与场景里 DialogueRunner 的 graphAddress 必须一致；两者同改，否则
+        // DialogueRunner.Awake 会先按旧地址解析成功、静默覆盖 graph 引用。
+        private const string GraphPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_c_fragment.asset";
+        private const string GraphAddress = "game/dialogue/ch1_c_fragment";
+        // DialogueUI 的手动起播入口（autoStart=false，仅调试/兜底用）：C 段首节点。
+        private const string Ch1StartNodeId = "c01";
         private const int SpritePixels = 32;
 
         /// <summary>菜单路径不能有斜杠（会被拆成子菜单），用「与」保持扁平。</summary>
@@ -245,6 +250,9 @@ namespace MRS.EditorTools.Setup
 
             so = new SerializedObject(runner);
             SetupDialogueScene.SetRef(so, "graph", graph);
+            // 地址也要写：DialogueRunner.Awake 里 graphAddress 优先于 graph 字段，
+            // 只写 graph 会让重跑生成器后的场景带着旧地址启动（旧地址解析成功即覆盖新图）。
+            SetString(so, "graphAddress", GraphAddress);
             SetupDialogueScene.SetRef(so, "saveSystem", save);
             SetupDialogueScene.SetRef(so, "worldDirector", world);
             so.ApplyModifiedPropertiesWithoutUndo();
