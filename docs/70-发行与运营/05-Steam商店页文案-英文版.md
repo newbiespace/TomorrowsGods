@@ -2,7 +2,7 @@
 
 | 字段 | 内容 |
 |---|---|
-| 文档编号 | **STEAM-05**（新建；`docs/00-文档地图.md` 70 段待补登，见 §6） |
+| 文档编号 | **STEAM-05**（`docs/00-文档地图.md` 70 段已补登，见 §6） |
 | 版本 / 状态 | **v0.1 英文草案**，待 review；只产 en，ja 另批；不含任何发布动作 |
 | 日期 | 2026-11-10 |
 | 性质 | **对外可发布英文文案 + 翻译原则与自检**；不生成图片、不填 Steamworks 后台、不定价 |
@@ -23,7 +23,7 @@
 1. **短描述优先保情感钩子，字数超限时删修饰、不删核心意象。** 核心意象锁定为：游戏名、双界（现实 × 梦境）、类型（生活冒险 RPG）、青禾镇、不是拯救世界、蹲下来听、九岁女孩、纸板屋、没敢问出口的那句话。
 2. **长描述不逐字直译**，按英文商店页习惯重组句式与标点，但**信息量与中文版一一对应**，不增不减场景、意象与情绪落点。
 3. **Features 严格直译，不改写、不加不减。** 标题与展开句逐句对应中文 §3；中文 §3 各条下的 `> 游戏内证据【已落盘】` 括注属内部工作稿（03 §6 明确「不建议随商店页发布」），**不进入英文对外文案**。
-4. **不出现中文版「七个章节步骤」这类第一章配置事实之外的数值。** 释义：允许保留中文原有的**人物设定数值**（九岁）与**第一章配置事实**（七个章节步骤 / 38 个节点）；**不写任何内容规模数值**（全作章数、总时长、结局数、售价、平台数）。数值白名单与核查见 §5.3。
+4. **不出现中文版「七个章节步骤」这类第一章配置事实之外的数值。** 释义：允许保留中文原有的**人物设定数值**（九岁）与**第一章配置事实**（七个章节步骤）；`38 个节点` 等工程证据数值已于 2026-11-10 移入 §5.3 内部登记区，不再进入对外文案。**不写任何内容规模数值**（全作章数、总时长、结局数、售价、平台数）。数值白名单与核查见 §5.3。
 
 ### 0.2 时态映射（中文 → 英文）
 
@@ -95,7 +95,7 @@
 
 ## 3. Features（4 条，严格直译）
 
-> 中文 §3 各条下的 `> 游戏内证据【已落盘】` 括注按 03 §6 不随商店页发布，故本文不译；四条标题 + 展开句逐句对应，不改写、不加不减。
+> 中文 §3 各条下的 `> 游戏内证据【已落盘】` 括注按 03 §6 不随商店页发布，故本文不译；四条标题 + 展开句逐句对应，不改写、不加不减。**2026-11-10 双语改写**：Features 4 展开句按用户裁决与中文 03 号**同步**改为玩家可读表述（去掉工程内部标识），仍逐句一一对应；标题与事实陈述不变，详见该条下的改写记录。
 
 **1. You are not the chosen one.**
 The protagonist is only an ordinary young man who works the night shift at a convenience store after returning home; the story belongs to Xiaoman, crouching by the pigpen.
@@ -107,9 +107,9 @@ The daylight of the everyday world, the night of the reflected world, the fragme
 In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 
 **4. The first chapter is made up of seven chapter steps.**
-`ch1.asset` strings the seven steps into a chapter sequence; the C-section dialogue graph holds 38 nodes and reaches `fragment_cleared` in mcp Play.
+From the night shift at the convenience store, to dusk at the house of paper, to morning in the fragment world — the seven chapter steps of the first chapter are linked into one complete sequence.
 
-> **发布前提示（登记，不擅改）**：Features 4 含 `ch1.asset` / `fragment_cleared` / `mcp Play` 等**工程内部标识**，是中文 §3 Features 4 收敛为「纯落盘事实」后严格直译的结果。对 Steam 玩家可读性偏低，正式上架前是否改写为玩家可读表述，属另批裁决；本批按原则 3「严格直译、不加不减」原样保留。
+> **双语改写记录（2026-11-10）**：按用户裁决，Features 4 展开句已去掉工程内部标识，改为玩家可读的场景串述，与中文 03 号 §3 Features 4 一一对应；标题 `The first chapter is made up of seven chapter steps` 与 `seven chapter steps` 事实陈述保留。工程证据信息按 §0.1 原则 3 不进入对外文案，已集中登记于 **§5.3 内部登记区**。原「发布前是否改写」待裁项至此已裁并落地。
 
 ---
 
@@ -131,7 +131,7 @@ In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 
 **明确排除**（沿用 03 §4，英文标签名）：`Pixel Art`、`Choices Matter`、`Multiple Endings`、`Open World`、`Multiplayer`、`Roguelike`、`Full Controller Support`、`Cloud Saves`。
 
-> **计数差异登记（待点选，本批不代裁）**：03 号 `:109` 与 `:171` 两处文字写「**10 个建议标签**」，但 §4 表格只有 **9 行**，属中文版既有计数笔误。本文按表格实际 9 个译出，**不自造第 10 个**（03 §4 明定「按实际美术风格与玩法选，不臆造」）。若确需第 10 个，候选（按 Steam 现行词表、且中文版无对应依据，须先补中文依据）：`Cute` / `Cozy` / `Colorful` / `Casual`。按「不轻易删标签、也不轻易加标签」原则，登记为上架前待裁项。
+> **计数差异（已消除，2026-11-10）**：原 03 号 `:109` / `:171` 两处文字写「10 个建议标签」而 §4 表格只有 9 行，属中文版计数笔误；**本批已按裁决把两处统一修正为「9 个建议标签」**，与实际表格一致，**不补第 10 个**（03 §4「不臆造」）。本文标签表一直是 9 个，**未改动**。若上架前确需第 10 个，候选仍为 `Cute` / `Cozy` / `Colorful` / `Casual`（中文版无对应依据，须先补中文依据），按「不轻易删、也不轻易加」原则留作上架前待裁项。
 
 ---
 
@@ -152,7 +152,7 @@ In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 | §2.3 `Every leap of time takes something…` | 通过 | 通过 | 剧本既有诗意表述，英译未新增、未写成系统 |
 | Features 1 / 3 | 通过 | 通过 | 一般现在时已落盘事实（人物表 / 选项节点 / C 段实测） |
 | Features 2 | 通过 | 通过 | 四张场景图 + 两 Demo 已落盘；无演出承诺词 |
-| Features 4 | 通过 | 通过 | 第一章配置事实，无体验承诺；英文 `is made up of` 已用 `The first chapter` 限定范围 |
+| Features 4 | 通过 | 通过 | 第一章配置事实，无体验承诺；英文 `is made up of` 已用 `The first chapter` 限定范围。**双语改写后**：展开句为玩家可读场景串述，`seven chapter steps` 事实陈述保留，无工程内部标识、无端到端体验承诺 |
 | §4 标签 | 通过 | 通过 | 排除表保持，无无依据标签 |
 
 ### 5.2 语言差异是否让哪条 Features 比中文更像承诺
@@ -170,7 +170,8 @@ In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 
 ### 5.3 数值与 C 档词核查
 
-- **数值白名单**（均为中文原有、允许保留）：`nine-year-old`（§1 人物设定）、`seven chapter steps` / `38 nodes`（§3 Features 4 第一章配置事实）。全文**无**全作章数、总时长、结局数、售价、平台数等规模数值。
+- **数值白名单**（均为中文原有、允许保留）：`nine-year-old`（§1 人物设定）、`seven chapter steps`（§3 Features 4 标题，第一章配置事实）。`38 nodes` 已随工程内部标识从对外文案移出，仅作内部证据登记（见下）。全文**无**全作章数、总时长、结局数、售价、平台数等规模数值。
+- **Features 4 工程证据（内部登记，不随商店页发布；2026-11-10 双语改写后从 Features 正文移入）**：`ch1.asset` 七步序列 `surface_chat → reflectia → fragment → fragment_c_dialogue → fragment_cleared → ending → finale`；C 段对话图 38 节点链已由 mcp Play 走通至 `fragment_cleared`；门禁 G1/G3/G4 全绿（对话图 8、EditMode 31/31、PlayMode 17/17）。对应中文 03 号 §3 证据括注与 §5.2 自检表。
 - **C 档子宣称**（水彩交叉淡入 / 心墙 / 回合制 / 次日再来 / 温柔模式 / 日记写入 / 芽到果 / 换模型 / 老人离世 / 打工 / 送礼 / 委托 / 映界导航解谜 / 储蓄罐 / 共用一套地理坐标 / 共鸣对决）：对外文案区（§1 短描述 / §2 三段 / §3 Features / §4 建议标签表）**零命中**，中文对应词亦未回译；完整清单仅在**本节登记区**列名，与 03 号 §5.2 的做法一致。
 - **功能承诺词**：`achievements` / `cloud saves` / `controller` / `multiple endings` / `voice acting` / `localization` / `hours of` / `X endings` —— **对外文案区零命中**；仅作为「明确排除项」出现在 §4 排除表与 §5 自检表中，属内部工作稿，不随商店页发布。
 
@@ -187,7 +188,7 @@ In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 | 翻译原则 / 证据依据 / 自检 | 中文（内部工作稿） | 待办 | **不建议随商店页发布** |
 
 - **ja 版待办（本批登记、不启动）**：`01` §0 / `01` Checklist `:26` 要求首发同步 ja；本批只做 en，ja 另批。ja 版应复用本文 §0 四条原则 + 时态映射（日语无将来时，需单独定映射规则），并重新过一遍 §5 自检。
-- **文档地图待补登（本批按边界未动）**：`docs/00-文档地图.md` 70 段现有 01–04，新增 05 号需补登一行；本批边界为「除章数修正与英文版外不改任何文档」，故**未改文档地图**，登记为下一批可点选项。
+- **文档地图已补登（2026-11-10）**：`docs/00-文档地图.md` 70 段已在 04 号之后补登 05 号一行（编号与路径一致）；v0.1 因边界未动的待办至此关闭。
 - **落点选择理由（新建 05，不追加为 03 的 §9）**：
   1. **性质不同**：03 是「中文定调 + 游戏内证据括注 + 红线自检 + 待裁清单」的**内部工作稿**（其 §6 明写证据括注/自检「不建议随商店页发布」）；英文版是**对外可发布文案**。混在同一文件会让「哪段能上架、哪段是内部稿」边界模糊。
   2. **语言版本解耦**：03 已 232 行且含 8 节；追加 §9 后 ja 版还要再追加，en/ja 会与中文定调互相耦合。独立文件让 en / ja 各自 review、各自定版、各自演进。
@@ -199,7 +200,8 @@ In dialogue, silence is not skipping — it makes Xiaoman inch a little closer.
 ## 7. 版本与边界记录
 
 - **v0.1 en（`本批`，2026-11-10）**：只新建本文一篇。内容 = §0 翻译原则与映射 / §1 短描述（273 字符）/ §2 三段长描述 / §3 Features 4 条严格直译 / §4 标签 9 个 + 排除表 + 计数差异登记 / §5 红线 5 与 W5 自检 / §6 语言版本与落点理由。
-- **未改**：`03-Steam商店页文案框架.md`（一个字未动）、`AGENTS.md`、文档地图、核心设计文档、`00-提案/00`、代码 / 资产 / 场景 / 生成器 / 测试、`.github/` 与 `workflows-disabled/`（零 diff）。
+- **Features 4 双语改写（2026-11-10）**：与中文 03 号同步，展开句去掉 `ch1.asset` / `fragment_cleared` / `mcp Play` / 38 节点等工程内部标识，改为玩家可读表述；标题与 `seven chapter steps` 事实陈述保留；证据信息移入 §5.3 内部登记；§4 计数差异登记更新为「已消除」（中文 03 号两处 10→9，本文标签表 9 个**未改动**）；文档地图 05 号已补登。仅改本文与 03 号 / 文档地图三份文档，零代码 / 资产 / 场景 / 生成器 / 测试改动，`.github/` 零 diff；ja 版未启动。
+- **v0.1 新建批未改**：`03-Steam商店页文案框架.md`（一个字未动）、`AGENTS.md`、文档地图、核心设计文档、`00-提案/00`、代码 / 资产 / 场景 / 生成器 / 测试、`.github/` 与 `workflows-disabled/`（零 diff）。（2026-11-10 双语改写批已按裁决改动 03 号与文档地图，见上方记录；两批边界互不覆盖。）
 - **未启动**：ja 版文案、第一章剧本自检、技术债、测试增强、选项 2 增强、b17→C 段桥接。
 - **不发布动作**：未生成图片、未选底稿、未填 Steamworks、未定价；本文为草案，待 review。
 - 文档格式：worktree CRLF、索引 LF、无 BOM（沿用 `docs/00-项目规则规范.md`）。
