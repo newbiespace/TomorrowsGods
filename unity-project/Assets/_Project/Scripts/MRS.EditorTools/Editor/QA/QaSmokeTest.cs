@@ -74,11 +74,15 @@ namespace MRS.EditorTools.QualityAssurance
         /// <summary>
         /// 接线校验豁免名单（2026-11-07 裁决，**按场景名精确匹配，不是前缀/通配**）。
         ///
-        /// 【为什么豁免】这三个场景按裁决永久留在巨图 `game/dialogue/ch1_intro` 上，不随切换日迁移：
+        /// 【为什么豁免】这两个场景按裁决永久留在巨图 `game/dialogue/ch1_intro` 上，不随切换日迁移：
         /// · `DialogueTest` —— 输入层回归夹具，依赖开场白门槛的 PlayMode 10 例 / 3 文件（DialogueInput 8 + Npc 1 + Prop 1）绑巨图 a*/f* 节点 id 与原文
         ///   （裁决 ④「不切换，10 例断言不动」）。给它换图等于把存量回归一起改掉。
         /// · `Sandbox` —— 旧灰盒沙盒，已在 `BuildScript.ExcludedSceneNames` 里，不进 Demo 包。
-        /// · `FragmentSandbox` —— 进 Demo 包但还没有自己的场景图（裁决 ③「不铺图，继续吃巨图」）。
+        ///
+        /// 【2026-11-09 移出】`FragmentSandbox` 已从本名单移除：它自 `4ac57c0` 起改指自己的场景图
+        /// `game/dialogue/ch1_c_fragment`（runner 的 graphAddress 与 graph 直接引用同改，DialogueUI
+        /// 的 `c01` 也存在于该图），不再吃巨图，故按「新场景默认不豁免」的边界回归受检。
+        /// 移除前已只读取证三项：地址在图库、双份接线同指一图、入口节点存在。
         ///
         /// 【豁免的范围】只豁免**对话接线**校验；SkinAnchor / SceneAnchor 那套照常跑，
         /// 锚点计数与既有判据一字不变。豁免场景在报告里记 `接线·{名}：0`，并计入 `接线豁免场景`，
@@ -89,7 +93,7 @@ namespace MRS.EditorTools.QualityAssurance
         /// 失败一律记 Error（跑红），不降级为 Warning。
         /// </summary>
         private static readonly HashSet<string> WiringExemptScenes =
-            new HashSet<string> { "Sandbox", "DialogueTest", "FragmentSandbox" };
+            new HashSet<string> { "Sandbox", "DialogueTest" };
 
         private static readonly Regex GuidRef = new Regex(@"guid: ([0-9a-f]{32})");
         private static readonly Regex FileIdRef = new Regex(@"fileID: (-?\d+)");

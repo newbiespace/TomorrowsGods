@@ -80,6 +80,7 @@
 
 - **裁决**：`DialogueTest` 切换收口为**不切**，永久保持巨图 `game/dialogue/ch1_intro` 作输入层回归夹具。`DialogueTest.unity`、`SetupDialogueScene.cs` 与**全部 PlayMode 断言零改动**；本节只登记结论、理由与口径更正，属纯文档变更。
 - 既有依据：`docs/60-执行/11-切换日布线交付-批次3b-2-lite.md:11` 总原则「巨图长期保留作历史稿与测试夹具，不追求退役」、`:18` 裁决 ④「DialogueTest 切换 = 不做」、`:98`（10 号文档）「切 `DialogueTest` 会直接影响 PlayMode 开场断言」；`QaSmokeTest.cs:91-92` 的 `WiringExemptScenes` 三项（Sandbox / DialogueTest / FragmentSandbox）保持原样。
+  > 更正（2026-11-09）：本节登记时豁免名单为三项。其后 `FragmentSandbox` 自 `4ac57c0` 起改指自己的场景图 `game/dialogue/ch1_c_fragment`，已从 `WiringExemptScenes` 移除（本批，未推送），名单现为 **两项（Sandbox / DialogueTest）**，报告行 `接线豁免场景 3→2`、新增 `接线·FragmentSandbox` 计数。§7「DialogueTest 不切」的结论不受影响 —— 与 `FragmentSandbox` 是否豁免无关。
 
 ### 7.1 不切的理由
 
@@ -105,4 +106,5 @@
 
 - **巨图必须作为测试夹具长期保留**：既然 `DialogueTest` 不切，`DialogueTest.unity:322-323` 与 `SetupDialogueScene.cs:46-47` 继续指向 `DialogueGraph_ch1.asset`，巨图**物理退役不在短期路径上**；「巨图退役」的可行形态收缩为「运行期解引用 + 保留资产作夹具」。
 - 与 G3 门禁的耦合：`QaSmokeTest.cs:138` 的「对话图 6 / 巨图 1 / 场景图 4 / 测试图 1」四行分类、`:91-92` 的 `WiringExemptScenes` 三项将长期保持现状；巨图退役评估里的「G3 分类里巨图 1 永远存在」属**已接受成本**，不再是待解决问题。
+  > 更正（2026-11-09）：本行记录时的数字已随 C 段落地演进 —— 分类现为 **对话图 8 / 巨图 1 / 场景图 6 / 测试图 1 / 未归类 0**（`ch1_c_fragment` 自动落「场景图」桶，分桶判据未改）；`WiringExemptScenes` 现为**两项**（`FragmentSandbox` 已移出）。「巨图 1 永远存在属已接受成本」这句仍然成立。
 - 与 ending 链迁移的关系：ending 链迁移（f01/f29/ch1_to_ch2 新家）**不依赖**本节结论，可独立推进；但即便 ending 步改指新图、巨图运行期入口全部解引用，巨图资产仍须因本节夹具而保留。巨图退役评估须在 ending 链迁移完成后，以「保留资产、仅解引用」为前提重做。
