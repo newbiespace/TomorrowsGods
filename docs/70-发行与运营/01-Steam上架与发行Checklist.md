@@ -101,9 +101,36 @@
 
 ## 4. 商店页物料清单
 
-> ⚠️ 尺寸以 **Steamworks 后台当前要求**为准（官方会调整），提交前务必复核官方文档。下表为已知标准。
+> ⚠️ 尺寸以 **Steamworks 后台当前要求**为准（官方会调整），提交前务必复核官方文档。下表为 **Steamworks《Graphical Assets》官方现行值（2024-08 尺寸更新）**，逐项取证见 `07-商店素材缺口与最小发布集.md` §1。
+> **（2026-11-10 修正：按 Steam 官方现行规格更新，旧尺寸已不被接受；历史原文保留以存溯源）** 旧表整体移入 §4.1.2，仅作溯源；名称 / 尺寸对应关系见 §4.1.1 表下注。
 
 ### 4.1 图像资产
+
+#### 4.1.1 官方现行规格（Required / Optional）
+
+| 资产类型 | 官方现行尺寸 (px) | 判定 | 数量/说明 |
+|---|---|---|---|
+| Header Capsule（页头胶囊） | **920 × 430** | Required | 1 张；与 Library Header Capsule 同尺寸，可同图复用 |
+| Small Capsule（小胶囊） | **462 × 174** | Required | 1 张；≈2.66:1 超扁，必须单独构图 |
+| Main Capsule（主胶囊） | **1232 × 706** | Required | 1 张；商店页主视觉（旧表误记为 Library Capsule 616×353） |
+| Vertical Capsule（竖版胶囊） | **748 × 896** | Required | 1 张；竖构图，角色向 |
+| Library Capsule（库封面，竖版） | **600 × 900** | Required | 1 张 PNG；旧表「Portrait Capsule」实为此项 |
+| Library Hero | **3840 × 1240** | Required | 1 张 .png；中心 860×380 安全区不可裁，禁含文字；旧表误记为「Page Background / Hero」 |
+| Library Logo | **1280 宽 或 720 高**，透明 .png | Required | 1 张纯 LOGO 字标；旧表「Small Capsule / Logo 320×150」并非官方资产位 |
+| Library Header Capsule | **920 × 430** | Required | 1 张 PNG；可复用 Header Capsule |
+| App Icon | **184 × 184**，.jpg | Required | 1 张；由 LOGO 派生 |
+| Shortcut Icon | **256 × 256**，.ico / .png | Required | 1 张；由 LOGO 派生 |
+| 截图 Screenshots | **最低 1920 × 1080，16:9** | Required | **至少 5 张**，至多 20 张；**必须真实游戏画面**，禁概念图 / 预渲染图 / 奖项 / 营销文案；含现实/映界对比、对话、手账、共鸣演出 |
+| Event Cover（活动封面） | **800 × 450** | Required（条件） | 1 张；仅发公告 / 活动时需要，不计入首发静态集 |
+| Page Background（页背景） | 1438 × 810 | Optional | 1 张；低调不抢文字 |
+| Event Header | 1920 × 622 | Optional | 1 张；旧表「Community / Library Hero 1920×620」近似此已废弃项 |
+| Bundle Images / Artwork Overrides | 无官方固定位 | Optional | 仅建 Bundle / 限时换图时需要 |
+| 成就图标 | 64 × 64 | 非商店页资产 | 按 §1.3 成就数，随成就实装 |
+
+> **名称 / 尺寸对应关系（旧 → 新）**：`Library Capsule 616×353` → **Main Capsule 1232×706**（616×353 为 2024-08 前旧显示尺寸，官方已停止接受）；`Portrait Capsule 600×900` → **Library Capsule 600×900**（尺寸正确、名称归位）；`Page Background / Hero 3840×1240` → **Library Hero 3840×1240**，Page Background 另为 Optional 1438×810；`Community / Library Hero 1920×620` → **Event Header 1920×622（Optional）**；`Small Capsule / Logo 320×150` → **Small Capsule 462×174** + 独立的 **Library Logo**；截图下限 `1280×720` → **1920×1080**。`Header Capsule 920×430` 尺寸正确，保持不变并补 Library Header Capsule。
+> **首发最小图像集**：10 类 Required 单图 + 5 张截图 = 15 个文件位 / 约 7 组独立构图，见 `07` §4.2。
+
+#### 4.1.2 历史原文（2026-11-10 修正前，已废弃，仅存溯源）
 
 | 资产类型 | 推荐尺寸 (px) | 数量/说明 |
 |---|---|---|
@@ -125,9 +152,11 @@
 | 格式 | **MP4（H.264）** |
 | 比例 / 分辨率 | **16:9，1920×1080**（最低 1280×720，最高 3840×2160） |
 | 时长 | 精选预告 60–120s；可附 30s 短版 |
-| 必须有 | **Featured Trailer**（商店页主预告，必填） |
+| 必须有 | **Featured Trailer**（商店页主预告）—— **项目自定发行标准（高于 Steam 最低要求；Steam 官方 Required 清单不含预告片）**；项目内仍按必填执行，不得跳过 |
 | 内容 | 现实/映界切换、对话演出、共鸣高潮、手账/图鉴一瞥；**配乐即情感引擎**，用原创曲 |
 | 字幕 | en/ja 版配对应语种字幕或纯视觉叙事 |
+
+> **口径裁决（2026-11-10）**：Valve 规则层面预告片**不是上架硬必需** —— Steamworks《Graphical Assets》的 Required 清单全为静态图像（4 store capsule + 截图 + 2 icon + 4 library asset + 条件 Event Cover），《Coming Soon》用词为 "ideally a gameplay trailer"。本章「必须有」是**本项目自定的更严发行标准**：执行者不应误以为不交预告片会被 Steam 驳回，也不应据此跳过项目内要求。取证见 `07` §1.3；若维持项目必填，MVP 需追加预告片，且它同样被 `07` §3 的实机画面阻塞卡住。
 
 ---
 
