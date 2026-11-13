@@ -66,17 +66,21 @@
 - [ ] 游戏内无真实人物姓名、无宗教内容（红线 Ⅴ），评级材料如实填写。
 
 ### 2.3 AI 内容披露（口径）
-> 对齐 `20-美术/03 §9` 与 `80-体验设计/02 §6`：玩家实际看到的 AI 生成内容须披露；后台效率工具豁免。
 
-- [ ] 在 Steamworks「AI Content Disclosure」据实勾选。本项目**推荐口径**：
-  > "AI-assisted tools are used only in pre-production drafts (concept art sketches, music demos) that are **not shipped**. All final in-game artwork is hand-painted/color-unified by humans, and music is human-composed/licensed. No AI-generated content appears in the released game."
-- [ ] 若任一 AI 生成资产/音乐**最终进游戏**，必须改为"是"并说明范围（不可隐瞒，违反 Valve 政策有下架风险）。
-- [ ] **（2026-11-10 补充口径：覆盖商店页营销素材）** 上方英文口径只约束「随游戏发布的美术」，**未覆盖商店页营销素材**。按 `40-开发/03 §4.6`（「商店页营销素材使用 AI → 需要披露」「商店页主视觉 → 人工基于概念图重制、需谨慎评估」），本项目准确表述为：
-  > "AI-assisted tools are used only for internal pre-production drafts that are neither shipped in-game nor published as-is. Store-page marketing assets (capsules, Library assets, logo, screenshots) that start from an AI draft must be hand-painted / significantly reworked by humans and pass the no-text-watermark and hand-color-unification checks in `20-美术/03:315`. If any final marketing asset still bears visible AI-generated characteristics, it must be declared in Steamworks AI Content Disclosure."
+> **⚠️ 2026-11-14 口径反转（用户裁决：走「AI 终稿」路线）**：用户不会手绘，游戏内终稿
+> 改由 WorkBuddy 生成 + 后处理产出（管线见 `20-美术/03 §9.1`），本节原「不披露」推荐口径
+> **作废**，按下述「是」口径执行。对齐 `20-美术/03 §9`；`80-体验设计/02 §6` 待改（见
+> `20-美术/03 §9.2`）。
+
+- [ ] 在 Steamworks「AI Content Disclosure」**勾选「是」→ Pre-Generated AI Content**（2026-11-14 起的推荐口径）：
+  > "In-game 2D artwork assets are AI-generated and AI-refined (watermark removal, background extraction), reviewed and curated by humans."
   >
-  > 中文等价：**商店素材中若使用 AI 辅助生成的草稿，终稿须经人工手绘重绘或显著修改；若终稿仍保留明显 AI 生成痕迹，须在商店页按 Steam AI 披露要求如实申报。**
+  > 中文等价：**游戏内 2D 美术资产由 AI 生成并经 AI 精修（去水印、背景抠除），经人工审校与筛选。**
+- [ ] 申报范围勾选与说明按 Steamworks 表单实际项填写（Pre-Generated AI Content 一栏逐项对应美术/音频/文本），**不代填**，以用户在后台的实际操作为准。
+- [ ] 若后续管线再次变化（如恢复人工重绘、或引入 AI 生成音乐/文本），**必须同步更新本申报**（不可隐瞒，违反 Valve 政策有下架风险）。
+- [ ] **（2026-11-10 补充口径：覆盖商店页营销素材；2026-11-14 部分修订）** 商店页营销素材（capsules / Library 资产 / logo / 截图）若起点为 AI 草稿：在「AI 终稿」路线下，**终稿仍为 AI 生成 + AI 精修的，统一并入上方 Pre-Generated AI Content 申报范围**；若营销素材经人工显著修改，可按 Steam 规则评估后据实申报。原「必须 hand-painted / significantly reworked」表述在 AI 终稿路线下仅适用于「选择人工重制」的资产。
   >
-  > 依据与三方案取证见 `07-商店素材缺口与最小发布集.md` §2.4。本条只补口径，不改动上方英文原文、不代填后台。
+  > 依据与三方案取证见 `07-商店素材缺口与最小发布集.md` §2.4。本条不代填后台。
 
 ---
 
