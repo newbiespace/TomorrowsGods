@@ -211,6 +211,25 @@ snow, a discarded matchstick lies like a fallen log. Warm amber and soft cream
 palette with cool blue shadows. Magical, tender, nostalgic. No text, no watermark.
 ```
 
+**D. UI 层**  🆕 *草案待确认（2026-11-14）*
+```
+Hand-painted 2D game UI icon, watercolor and gouache texture on visible paper
+grain, soft wet edges, no harsh black outlines, no pure black, no pure white.
+Muted low-saturation palette of cream, moss green, warm grey and faded terracotta.
+Simple bold readable silhouette at small size, single centered subject, plain warm
+cream paper background, even soft light, no cast shadow. Icon for a game menu.
+No text, no watermark, no letters, no numbers.
+```
+> **状态**：草案，**待用户确认后定版**。UI 层此前无独立风格前缀，导致 UI 图只能套用 A/B/C 三条
+> 概念图前缀 —— 概念图前缀带「场景 / 大气 / 视差」语义，与图标所需的「单主体 / 小尺寸可读 /
+> 均匀光 / 无投影」相冲突。
+>
+> **UI 层专用注意事项**（本节前缀不适用 §8 检查清单的第 3、6、7 条，详见 `06` 文档 §6.3）：
+> - 第 3 条「生成尺寸 ≥ 1536×1024」→ UI 图改为**终稿 128×128**（源稿 512×512）；
+> - 第 6 条「命名符合 §4.3」→ UI 图走 §4.3「图标」行 `ui_{category}_{name}`，**不带 `_S/_R`**；
+> - 第 7 条「物件类资产已切成透明背景」→ UI 图需抠成**透明背景 + RGBA**；
+> - 另需 `Extrude Edges ≥ 4` 与 `Padding 8`（见 `04-UI美术切图与九宫格规范.md`）。
+
 ### 6.2 关键内容模板
 
 **场景（背景层）**
