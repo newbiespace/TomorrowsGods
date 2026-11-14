@@ -54,9 +54,12 @@ namespace MRS.Core.World
             float camDelta = _camTransform.position.x - _lastCamPos.x;
             _lastCamPos = _camTransform.position;
 
-            // 只改 X，保持 Y/Z 不动，避免层漂移
+            // 只改 X，保持 Y/Z 不动，避免层漂移。
+            // 层跟随摄像机同向补偿：屏幕位移 = camDelta*(1-f) - camDelta = -camDelta*f，
+            // f=0 时层在屏幕上几乎不动（无限远），f=1 与角色同速，与字段注释一致。
+            // （2026-11-14 修复：原写法为 -=，导致远景反而移动最快，视差倒置）
             var pos = transform.localPosition;
-            pos.x -= camDelta * (1f - factor);
+            pos.x += camDelta * (1f - factor);
             transform.localPosition = pos;
         }
 
