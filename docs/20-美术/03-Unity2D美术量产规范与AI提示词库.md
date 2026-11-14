@@ -153,6 +153,8 @@ Sorting Layer 顺序（必须在 Project Settings 里配好，不要用 Order in
 
 > **UI 不走本节规则**：UI 图集（Padding 8 / Rotation 关 / 全局一张）与九宫格切图阈值，见 **`20-美术/04-UI美术切图与九宫格规范.md`**。
 
+> **换皮接入实测经验（2026-11-14 立面接入后固化）**：scale 换算公式、SpriteRenderer 遮罩同步、Atlas 级 MipMaps 手动开启三条，见 **`07` §9.9**；后续每个 SkinAnchor 换皮接入前先过一遍。
+
 ---
 
 ## 5. 60% 资产复用策略（本项目最重要的成本杠杆）

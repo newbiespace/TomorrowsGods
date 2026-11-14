@@ -20,6 +20,10 @@
 # Recordings can get excessive in size
 [Rr]ecordings/
 
+# Play 目检验证截图（运行期产物，非美术资产，不入库）
+[Aa]ssets/Screenshots/
+[Aa]ssets/Screenshots.meta
+
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # [Aa]ssets/AssetStoreTools*
 
