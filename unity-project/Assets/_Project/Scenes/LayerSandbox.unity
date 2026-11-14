@@ -4429,7 +4429,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.5, y: 0.1, z: 0}
-  m_LocalScale: {x: 1.4, y: 3.4, z: 1}
+  m_LocalScale: {x: 0.21875, y: 0.21879, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1692702227}
@@ -4449,10 +4449,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: MRS.Core::MRS.Core.World.SkinAnchor
   anchorId: oldstreet_tree
   kind: 1
-  surfaceSprite: {fileID: 21300000, guid: 10cfe7cd7c16e784fb466edf6f7f3460, type: 3}
-  reflectiaSprite: {fileID: 21300000, guid: bfc0630c9ceba5440975d632d35aa731, type: 3}
+  surfaceSprite: {fileID: 21300000, guid: 74eab221f351df94d92aefb9c747ecc6, type: 3}
+  reflectiaSprite: {fileID: 21300000, guid: c7474ad0db5f6ec48af06485d2efd15e, type: 3}
   surfaceExtra: {fileID: 0}
-  reflectiaExtra: {fileID: 1692702226}
+  reflectiaExtra: {fileID: 0}
   breatheEnabled: 1
   breatheAmplitude: 0.018
   breatheSpeed: 0.35
@@ -4506,7 +4506,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 10cfe7cd7c16e784fb466edf6f7f3460, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 74eab221f351df94d92aefb9c747ecc6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
