@@ -125,7 +125,7 @@ namespace MRS.EditorTools.Setup
             BuildGate(soft);
             BuildFragmentEntry(soft);
             // 猪圈：时间跳跃过场结束后，玩家被送到这里，接上"明天见"的收尾剧情。
-            BuildPigsty(soft);
+            BuildPigsty(soft, surface, reflectia, skinMaterial);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
 
             // 【P1】存档 UI：菜单 + 右上角提示 + 实时状态桥接
@@ -679,31 +679,67 @@ namespace MRS.EditorTools.Setup
         ///
         /// 【传送落点用锚点而不是坐标常量】
         /// 见 <see cref="SceneAnchor"/>：位置属于场景，剧情只按 id 取。
+        ///
+        /// 【为什么视觉体是子物体 Pigsty_Skin，而不是 Anchor_猪圈 自己挂贴图】
+        /// Anchor_猪圈.transform.position 是剧情「传送落点」（Chapter1Director 按 id 取位置）。
+        /// 视觉体的 pivot 要另行对齐地面线，两者挤在同一个 transform 上，
+        /// 往后挪一次美术就会把玩家传送到空气里 —— 这类 bug 只在过场结束后才暴露。
+        ///
+        /// 【为什么猪圈 + 纸板屋 + 小猪合成一张图】
+        /// 剧本 §2.2 的镜头是「夕阳斜穿木栅栏 / 稻草上一个小小的纸板屋 / 一头小猪趴在门口」，
+        /// 三个元素共享同一束光和同一组投影，拆开换皮会先得到三套互不匹配的光影。
+        /// 代价是小猪不再是独立对象：若后续要给小猪做动画或交互，
+        /// 再把它拆成独立的 Character 锚点（已登记在 07 交接卡）。
         /// </summary>
-        private static void BuildPigsty(Sprite soft)
+        private static void BuildPigsty(
+            Sprite soft, Sprite surface, Sprite reflectia, Material skinMaterial)
         {
-            var fence = new Color(0.52f, 0.45f, 0.36f);      // 旧木栅栏
-            var pigBody = new Color(0.78f, 0.64f, 0.60f);    // 小猪：低饱和暖粉
-            var pigHead = new Color(0.86f, 0.73f, 0.68f);
-
-            // 栅栏：两根立柱 + 一道横梁，围出一个一眼可读的"圈"
-            GrayboxVisual.MakeProp("Pigsty_Post1", soft, fence,
-                new Vector2(0.16f, 1.2f), new Vector3(8.8f, -1.3f, 0f), 5, null);
-            GrayboxVisual.MakeProp("Pigsty_Post2", soft, fence,
-                new Vector2(0.16f, 1.2f), new Vector3(11.2f, -1.3f, 0f), 5, null);
-            GrayboxVisual.MakeProp("Pigsty_Rail", soft, fence,
-                new Vector2(2.6f, 0.14f), new Vector3(10f, -0.78f, 0f), 5, null);
-
-            // 小猪"新房"
-            GrayboxVisual.MakeCharacter("Pig_新房", soft, pigBody, pigHead,
-                new Vector2(0.9f, 0.6f), new Vector3(10.4f, -1.35f, 0f), 10, null);
-
             var anchorGo = new GameObject("Anchor_猪圈");
             anchorGo.transform.position = new Vector3(10f, -0.9f, 0f);
             var anchor = anchorGo.AddComponent<SceneAnchor>();
             var so = new SerializedObject(anchor);
             SetString(so, "anchorId", "pigsty");
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var skinGo = new GameObject("Pigsty_Skin");
+            skinGo.transform.SetParent(anchorGo.transform, false);
+            skinGo.transform.localPosition = Vector3.zero;
+
+            // 先停用再加组件：AddComponent 立刻触发 OnEnable，那时 anchorId 还是空的，
+            // 呼吸相位会算成 0 —— 与 BuildAnchors 同一个坑。
+            skinGo.SetActive(false);
+
+            var sr = skinGo.AddComponent<SpriteRenderer>();
+            sr.sprite = surface;
+            sr.sortingOrder = 6;
+            if (skinMaterial != null) sr.sharedMaterial = skinMaterial;
+
+            var skin = skinGo.AddComponent<SkinAnchor>();
+            skin.anchorId = "oldstreet_pigsty";
+            skin.kind = AnchorKind.Prop;
+            skin.surfaceSprite = surface;
+            skin.reflectiaSprite = reflectia;
+            skin.breatheEnabled = true;
+            skin.breatheAmplitude = 0.010f;   // 静物：只给一丝呼吸，幅度大了像晃动
+            skin.breatheSpeed = 0.30f;
+            skin.parallaxFactor = 1f;
+
+            skinGo.SetActive(true);
+
+            // 灰盒四件保留但停用 —— 真图未接入时把 Pigsty_Skin 停用、这四件启用即可回退。
+            var fence = new Color(0.52f, 0.45f, 0.36f);      // 旧木栅栏
+            var pigBody = new Color(0.78f, 0.64f, 0.60f);    // 小猪：低饱和暖粉
+            var pigHead = new Color(0.86f, 0.73f, 0.68f);
+
+            GrayboxVisual.MakeProp("Pigsty_Post1", soft, fence,
+                new Vector2(0.16f, 1.2f), new Vector3(8.8f, -1.3f, 0f), 5, null).SetActive(false);
+            GrayboxVisual.MakeProp("Pigsty_Post2", soft, fence,
+                new Vector2(0.16f, 1.2f), new Vector3(11.2f, -1.3f, 0f), 5, null).SetActive(false);
+            GrayboxVisual.MakeProp("Pigsty_Rail", soft, fence,
+                new Vector2(2.6f, 0.14f), new Vector3(10f, -0.78f, 0f), 5, null).SetActive(false);
+
+            GrayboxVisual.MakeCharacter("Pig_新房", soft, pigBody, pigHead,
+                new Vector2(0.9f, 0.6f), new Vector3(10.4f, -1.35f, 0f), 10, null).SetActive(false);
         }
 
         private static void BuildDialogueUi(
