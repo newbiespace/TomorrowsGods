@@ -27,6 +27,7 @@
 - **禁止删除资产**：需删除由人类手动执行。
 - **C# 必过编译**（零容忍）；改动走分支便于 review 与回滚。
 - **unity-mcp（CoplayDev, MIT）是工具无关的桥**：任何 MCP 客户端可接入，让 AI 直接操作 Unity 编辑器（场景 / 脚本 / 测试 / 构建）。各工具的 MCP 配置文件位置不同（如 WorkBuddy 的 `~/.workbuddy/mcp.json`、Cursor 的 `.cursor/mcp.json`），但 server 地址均为 `http://127.0.0.1:8080`。
+- **涉及 Unity 操作先按 `tools/unity-channel-runbook.md` 探测通道**：先 mcp、不可用即转 unity-cli（batchmode），两者都不可用才上报阻塞，不得直接判"环境阻塞"。详见该 runbook。
 - **五维心灵键名唯一正确**：`courage / tenderness / knowledge / protection / childlike`，禁用 `warmth / guardian / gentle`。
 - **文档格式红线**：所有 `.md`/`.csv`/`.cs` 必须 CRLF（`git config core.autocrlf=true` 已设，详见 `docs/00-项目规则规范.md`）。
 
