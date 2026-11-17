@@ -568,10 +568,17 @@ namespace MRS.Core.Dialogue
             // 净效果是 OnDialogueEnded 触发时锁已归还；这里保持同样的锁状态，
             // 并严格不动「先 _onComplete 再 OnDialogueEnded」的先后顺序（c595596 白名单依赖它）。
             // 【红线】只清 _current，绝不清 _currentGraph —— 白名单要读 CurrentGraph.GetAddress()。
+            // 【2026-11-17 修】必须先存 cb → 清空 _onComplete → 再调 cb：
+            // cb 里可能启动新对话（如 ch0 的 startDialogue 步），StartDialogueAt 会设置新的
+            // _onComplete；若等 cb 返回后再清空，新回调会被 End() 一并抹掉，下一段对话
+            // 结束时 Director 收不到完成通知，流程静默停住（ch0 幕②→幕③即此症状）。
+            // OnDialogueEnded 仍在 cb 之后触发，白名单步（如 ch1 surface_chat 的
+            // trigger=DialogueEnded）不启动新对话，CurrentGraph 不会被覆盖，判断不受影响。
             MRS.Core.World.InputLock.Unlock(MRS.Core.World.InputLockSource.Dialogue);
-            _onComplete?.Invoke();
-            OnDialogueEnded?.Invoke();
+            var cb = _onComplete;
             _onComplete = null;
+            cb?.Invoke();
+            OnDialogueEnded?.Invoke();
         }
 
         // ===== 跨文件跳转（T-03） =====
