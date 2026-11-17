@@ -33,6 +33,24 @@ namespace MRS.EditorTools.Setup
         private const string ScenesFolder = "Assets/_Project/Scenes";
         private const string ScenePath = ScenesFolder + "/FragmentSandbox.unity";
         private const string ArtFolder = "Assets/_Project/Art/Graybox";
+        // 背景层（B）：碎片世界是罐内微缩空间，不照搬老街六层视差；
+        // 第一批只接一张静态基底，承载"弧形罐壁 + 投币口 + 远景纸做小镇"。
+        private const string BackgroundSpritePath =
+            "Assets/_Project/Art/Fragment/Backgrounds/fragment_bg_sky_far_S.png";
+
+        // 第二批：核心物件换皮（碎片世界无昼夜，单图复用，不做 _S/_R）。
+        // 路径集中在此，重建与一次性 batchmode 接入器都走 ApplyFragmentPropSkins 单一真源。
+        private const string PropsFolder = "Assets/_Project/Art/Fragment/Props";
+        private const string HouseSpritePath = PropsFolder + "/fragment_prop_house.png";
+        private const string MemorySpritePath = PropsFolder + "/fragment_prop_memory.png";
+        private const string BossSpritePath = PropsFolder + "/fragment_prop_boss.png";
+        private const string ExitSpritePath = PropsFolder + "/fragment_prop_exit.png";
+        private const string GroundSpritePath = PropsFolder + "/fragment_ground_paper.png";
+        // 第三批装饰件收尾：Zone2_BlockA/B/C 三处共用的谜题块图。
+        private const string PuzzleSpritePath = PropsFolder + "/fragment_prop_puzzle.png";
+        private const string SignSpritePath = PropsFolder + "/fragment_prop_sign.png";
+        private const string ArenaSpritePath = PropsFolder + "/fragment_prop_arena.png";
+        private const string Zone4HouseSpritePath = PropsFolder + "/fragment_prop_zone4_house.png";
 
         private const string SquareSpritePath = ArtFolder + "/GrayboxSquare.png";
         // C 段（碎片世界）场景级对话图：2026-11-09 起碎片世界不再吃巨图。
@@ -76,11 +94,16 @@ namespace MRS.EditorTools.Setup
             var systems = BuildSystems(overexposure);
 
             var worldRoot = new GameObject("World").transform;
+            BuildBackground(AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundSpritePath), square, worldRoot);
             BuildFragmentTerrain(soft, worldRoot);
             BuildFragmentExit(soft);
 
             // 第四区共鸣对决台：走近按 E 触发共鸣对决（维度取自玩家存档）
             BuildFragmentBoss(soft);
+
+            // 第二批核心物件换皮：重建后立刻把灰盒换成美术贴图（单一真源）。
+            ApplyFragmentPropSkins();
+
             // 共鸣对决 UI：碎片场景里必须存在，Chapter1Director 才能监听胜利并自动开门
             BuildResonanceUi(panelSettings);
 
@@ -258,6 +281,210 @@ namespace MRS.EditorTools.Setup
             so.ApplyModifiedPropertiesWithoutUndo();
 
             return new FragmentSystems(save, runner);
+        }
+
+        /// <summary>
+        /// 第一批背景层：一张静态基底，不挂 ParallaxLayer / SkinAnchor。
+        /// 碎片世界发生在"罐内"，没有老街那种天穹+地平线的世界尺度；
+        /// 相机只在 x=-5~11 的四个分区间平移，用一张够宽的基底比六层视差更贴语义。
+        /// 高度取 17.5 世界单位（相机 orthoSize=3.2 的 2.7 倍），宽高比由贴图决定，
+        /// 换算后约 35×17.5，覆盖相机沿全场跟随时的左右边界。
+        /// </summary>
+        private static void BuildBackground(Sprite sprite, Sprite fallback, Transform parent)
+        {
+            if (sprite == null)
+            {
+                Debug.LogWarning($"[Setup] 没找到背景贴图 {BackgroundSpritePath}，本批背景层回退为灰盒底色。");
+                sprite = fallback;
+            }
+
+            var go = new GameObject("Layer_00_Background");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(3f, 0f, 0f);
+
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.color = Color.white;
+            renderer.sortingOrder = -100; // 在 FragGround(0) 与所有物件(4~11) 之后，绝不抢前景
+
+            // importer PPU=100；2048×1024 → 20.48×10.24。等比放大到 35×17.5。
+            float worldH = sprite.rect.height / Mathf.Max(1f, sprite.pixelsPerUnit);
+            float scale = 17.5f / Mathf.Max(0.01f, worldH);
+            go.transform.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        /// <summary>
+        /// 第二批核心物件换皮的单一真源：CreateFragmentScene 重建后调用，
+        /// 一次性 batchmode 接入器也调用它，防止重建把美术覆盖回灰盒。
+        ///
+        /// 【不变量】只改 SpriteRenderer.sprite 与 localScale，绝不改：
+        /// · 物件 root 的 localPosition（交互半径按距离算，动位置=改交互点）
+        /// · 交互组件（FragmentExitInteractable / FragmentResonanceTrigger）
+        /// · 任何 collider（FragGround 的 BoxCollider2D 保留，仅关它的 SpriteRenderer）
+        /// 【碎片世界无昼夜】没有 SkinAnchor / BlendTint，一物件一图，不做 _S/_R。
+        /// </summary>
+        internal static void ApplyFragmentPropSkins()
+        {
+            var house = AssetDatabase.LoadAssetAtPath<Sprite>(HouseSpritePath);
+            var memory = AssetDatabase.LoadAssetAtPath<Sprite>(MemorySpritePath);
+            var boss = AssetDatabase.LoadAssetAtPath<Sprite>(BossSpritePath);
+            var exit = AssetDatabase.LoadAssetAtPath<Sprite>(ExitSpritePath);
+            var ground = AssetDatabase.LoadAssetAtPath<Sprite>(GroundSpritePath);
+
+            if (house == null || memory == null || boss == null || exit == null || ground == null)
+            {
+                Debug.LogWarning("[FragmentProps] 核心物件贴图不全，跳过换皮（保持灰盒）。" +
+                    $" house={house != null} memory={memory != null} boss={boss != null}" +
+                    $" exit={exit != null} ground={ground != null}");
+                return;
+            }
+
+            // 剧情核心：纸房子 / 记忆残片 / 共鸣台 / 出口纸门。
+            // localScale 由 sprite 实际像素与 PPU 反推，等比 contain 进灰盒占位，避免拉伸与重叠。
+            ApplySkinByName("Zone1_House", house, 1.4f, 1.4f, false);
+            ApplySkinByName("Zone3_Memory", memory, 2.4f, 1.8f, false);
+            ApplySkinByComponent<FragmentResonanceTrigger>(boss, 1.0f, 1.6f, false);
+            ApplySkinByComponent<FragmentExitInteractable>(exit, 0.8f, 1.8f, true);
+
+            // FragGround：碰撞体不动，关原 SpriteRenderer，另建三张镜像瓦片铺满 60×1。
+            ApplyGroundTiles(ground);
+
+            // 第三批装饰件收尾：Sign / Arena / Zone4_House + Zone2 三块复用图。
+            // 装饰件是可选增量，单独判空——缺任何一张只警告，不阻断上面核心物件与地面。
+            ApplyDecorationSkins();
+        }
+
+        /// <summary>
+        /// 第三批装饰件换皮：Zone1_Sign、Zone4_Arena、Zone4_House，以及
+        /// Zone2_BlockA/B/C 三处共用 fragment_prop_puzzle。
+        /// 【Zone2 三处 scale 不一致】取证：A=0.8×0.8、B=0.8×1.2、C=1.0×0.6，
+        /// 所以不套用同一个 localScale，而是逐块按各自灰盒占位做等比 contain（保持视觉比例、不拉伸）。
+        /// 【不变量】只改 sprite 与 localScale；root 位置、sortingOrder、组件、collider 全部不动。
+        /// </summary>
+        internal static void ApplyDecorationSkins()
+        {
+            var puzzle = AssetDatabase.LoadAssetAtPath<Sprite>(PuzzleSpritePath);
+            var sign = AssetDatabase.LoadAssetAtPath<Sprite>(SignSpritePath);
+            var arena = AssetDatabase.LoadAssetAtPath<Sprite>(ArenaSpritePath);
+            var zone4House = AssetDatabase.LoadAssetAtPath<Sprite>(Zone4HouseSpritePath);
+
+            if (puzzle == null || sign == null || arena == null || zone4House == null)
+            {
+                Debug.LogWarning("[FragmentProps] 装饰件贴图不全，跳过装饰件换皮（保持灰盒）。" +
+                    $" puzzle={puzzle != null} sign={sign != null} arena={arena != null} zone4House={zone4House != null}");
+                return;
+            }
+
+            // 一区入口提示牌：无字纸板牌，contain 进 1.2×1.6。
+            ApplySkinByName("Zone1_Sign", sign, 1.2f, 1.6f, false);
+
+            // 第二区谜题块：三处同图复用，各自按灰盒占位等比 contain（scale 不一致）。
+            ApplySkinByName("Zone2_BlockA", puzzle, 0.8f, 0.8f, false);
+            ApplySkinByName("Zone2_BlockB", puzzle, 0.8f, 1.2f, false);
+            ApplySkinByName("Zone2_BlockC", puzzle, 1.0f, 0.6f, false);
+
+            // 第四区对决台地面：6×0.4 横条，地面压纹横向拉伸不明显，非等比铺满占位。
+            ApplySkinStretch("Zone4_Arena", arena, 6f, 0.4f);
+
+            // 第四区对决场大纸房子：与 Zone1_House（小满家）不同图，contain 进 1.6×1.8。
+            ApplySkinByName("Zone4_House", zone4House, 1.6f, 1.8f, false);
+        }
+
+        /// <summary>地面/横条类专用：非等比铺满占位（纹理拉伸不明显），与 FitScale 的等比 contain 区分。</summary>
+        private static void ApplySkinStretch(string name, Sprite sprite, float footW, float footH)
+        {
+            var go = GameObject.Find(name);
+            if (go == null) { Debug.LogWarning("[FragmentProps] 找不到物件 " + name); return; }
+            var r = go.GetComponent<SpriteRenderer>();
+            if (r == null) { Debug.LogWarning("[FragmentProps] 物件无 SpriteRenderer: " + go.name); return; }
+            r.sprite = sprite;
+            r.color = Color.white;
+            float ppu = Mathf.Max(1f, sprite.pixelsPerUnit);
+            go.transform.localScale = new Vector3(
+                footW / Mathf.Max(0.01f, sprite.rect.width / ppu),
+                footH / Mathf.Max(0.01f, sprite.rect.height / ppu), 1f);
+        }
+
+        private static void ApplySkinByName(string name, Sprite sprite, float footW, float footH, bool fitHeight)
+        {
+            var go = GameObject.Find(name);
+            if (go == null) { Debug.LogWarning("[FragmentProps] 找不到物件 " + name); return; }
+            ApplySkin(go, sprite, footW, footH, fitHeight);
+        }
+
+        private static void ApplySkinByComponent<T>(Sprite sprite, float footW, float footH, bool fitHeight)
+            where T : Component
+        {
+            var comp = Object.FindFirstObjectByType<T>();
+            if (comp == null) { Debug.LogWarning("[FragmentProps] 找不到交互组件 " + typeof(T).Name); return; }
+            ApplySkin(comp.gameObject, sprite, footW, footH, fitHeight);
+        }
+
+        private static void ApplySkin(GameObject go, Sprite sprite, float footW, float footH, bool fitHeight)
+        {
+            var r = go.GetComponent<SpriteRenderer>();
+            if (r == null) { Debug.LogWarning("[FragmentProps] 物件无 SpriteRenderer: " + go.name); return; }
+            r.sprite = sprite;                 // 只换图
+            r.color = Color.white;             // 不染色，显纹理本色
+            go.transform.localScale = FitScale(sprite, footW, footH, fitHeight);
+            // localPosition / sortingOrder / 组件 / collider 全部保持原样
+        }
+
+        private static Vector3 FitScale(Sprite sprite, float footW, float footH, bool fitHeight)
+        {
+            float ppu = Mathf.Max(1f, sprite.pixelsPerUnit);
+            float w = sprite.rect.width / ppu;
+            float h = sprite.rect.height / ppu;
+            float s = fitHeight
+                ? footH / Mathf.Max(0.01f, h)
+                : Mathf.Min(footW / Mathf.Max(0.01f, w), footH / Mathf.Max(0.01f, h));
+            return new Vector3(s, s, 1f);
+        }
+
+        private static void ApplyGroundTiles(Sprite ground)
+        {
+            var frag = GameObject.Find("FragGround");
+            if (frag == null) { Debug.LogWarning("[FragmentProps] 找不到 FragGround"); return; }
+
+            // 原碰撞体与 Transform 一律不动；只关它的灰盒 SpriteRenderer。
+            var baseRenderer = frag.GetComponent<SpriteRenderer>();
+            if (baseRenderer != null) baseRenderer.enabled = false;
+
+            var collider = frag.GetComponent<BoxCollider2D>();
+            if (collider == null || !Mathf.Approximately(collider.size.x, 1f))
+                Debug.LogWarning("[FragmentProps] FragGround 碰撞体尺寸异常，请人工复核。");
+
+            Transform parent = frag.transform.parent;
+            // 幂等：先清掉旧的美术瓦片，避免重建/重复接入叠加。
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                var child = parent.GetChild(i);
+                if (child.name.StartsWith("FragGround_Tile_"))
+                    Object.DestroyImmediate(child.gameObject);
+            }
+
+            // 60 宽 ÷ 3 = 每片 20 世界单位；PPU=100 的 2048×256 → 20.48×2.56。
+            const float tileW = 20f;
+            const float tileH = 1f;
+            float ppu = Mathf.Max(1f, ground.pixelsPerUnit);
+            var scale = new Vector3(
+                tileW / Mathf.Max(0.01f, ground.rect.width / ppu),
+                tileH / Mathf.Max(0.01f, ground.rect.height / ppu), 1f);
+            float baseX = frag.transform.localPosition.x;
+            float y = frag.transform.localPosition.y;
+            var centers = new[] { baseX - tileW, baseX, baseX + tileW };
+            for (int i = 0; i < centers.Length; i++)
+            {
+                var go = new GameObject("FragGround_Tile_" + (char)('A' + i));
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = new Vector3(centers[i], y, 0f);
+                go.transform.localScale = scale;
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = ground;
+                r.color = Color.white;
+                r.sortingOrder = 0;
+                r.flipX = (i == 1);  // 中片镜像，接缝连续
+            }
         }
 
         private static void BuildFragmentTerrain(Sprite soft, Transform parent)

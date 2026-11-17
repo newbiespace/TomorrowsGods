@@ -483,3 +483,65 @@ ImageGen 会在成图**右下角强制叠加**「AI生成 / WORKBUDDY」水印�
 - **_R 内"内容被移走"的区域**（如塌栏露出的纸底）：不要用邻域填充硬补（只会推出浅糊色），改用 **_S 颜色 × 夜色线性映射**（`r*0.40+8, g*0.50+16, b*0.58+30` 起步，按图层色相微调）填充，读作"该物在夜里的残影"，与周边 _R 笔触色调一致。
 - **IoU 口径补充**：_R 草稿里的游离元素（悬浮光珠、飘散叶）会拉低全画布 IoU，但它们在 _S 遮罩外**游戏内不可见**——验收报两个数：全画布 IoU + `_S 遮罩内覆盖率`（后者才是有效口径，门槛 0.95 适用后者）。
 - **白底生成图的水印意外之喜**：白水印叠白底不可见，物体类素材（白底出图）无需修补水印；只有铺满型素材（天空/背景层）才需要克隆修补。
+
+### 11.7 角色立绘：双规格与 batchmode 截图红线（2026-11-14 落地补充）
+
+- **一个定稿出两套规格**：① 场景精灵按灰盒 `renderer.bounds` 反推 —— `目标像素 = 世界占位 × PPU / scale`，例 `0.7×1.3 @ PPU100, scale 0.25 → 280×520`；② 对话立绘按 UI 槽位比例出半身 —— `110×150` 槽位 → `440×600`（4× 超采样），主体顶部 58% 裁切 + 上下 9% 透明留白 + 透明 padding 到 **0.7333**，与槽位比例严格一致，`StyleBackground` 默认缩放才不会拉伸/裁人。
+- **白底角色抠图必须走连通域，不能用亮度键**：小满的白校服衬衫、粉色储蓄罐高光都是浅色，亮度键会连主体一起抠穿；与画布边缘连通的近白区才算背景。乱发/水彩边缘残留白晕用 **unpremultiply** `C_fg=(C_obs-(1-a)·255)/a` 反解，再对实色区做 `[20,248]` 纯黑纯白钳制，最后 2px alpha 收缩 + 0.5px 软化。
+- **表情派生用同一底图 img2img + `input_fidelity=high`**，只改表情、其余逐字要求不变；验收报 alpha IoU（派生 vs neutral，门槛 **0.95**）。同一姿势下 IoU 通常 0.98–0.995；若不达标可仿 §10.5 直接复用 neutral 的 alpha 遮罩。
+- **委托式接入不改 UI**：`DialogueUI.PortraitResolver` 是 `Func<string, Sprite>` 且实参只有 `node.speaker`（中文名），**不是 portraitId**；`DialogueNode` 也没有 emotion 字段。用静态寻址器 + `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]` 赋值即可零改动，情绪用显式 `SetEmotion` 驱动。未知 speaker 返回 null → 槽位隐藏、排版零排挤。
+- **⚠️ batchmode 截图红线（2026-11-15 修订，见 §11.8 / 07 §9.19）**：URP 工程在 `-batchmode -nographics` 下调 `Camera.Render()` 会在 `ScriptableRenderContext.Submit` 触发 **native crash（Segmentation fault / EXIT=139）**，managed `try/catch` 无效（登记见 07 §9.18）。**`-nographics` 是禁用项，但 batchmode 本身不是**：去掉 `-nographics` 后同一段 `Camera.Render()` 实测 EXIT=0 并成功出 1920×1080 实拍。验收一律取 `renderer.bounds` 数值，实拍只作观感辅助。
+
+### 11.8 Ground 实体地面换皮与镜像瓦片补遗（2026-11-15 落地补充）
+
+- **实体地面 ≠ 视差层**：Ground 带 `BoxCollider2D`，是**碰撞真值**且顶边即角色脚底基线。换皮**绝不改原物体 scale**（collider `size=1×1` 会随 scale 缩，玩家会掉下去）；标准做法是**保留原物体、只停用 `SpriteRenderer` 作灰盒回退**，另建兄弟瓦片。碰撞与视觉体分离后，两者都要单独验收。
+- **`ParallaxLayer` 系数必须 = 1.0**：地面世界静止，`camDelta×(1-factor)=0` 才不会与留在原地的碰撞体脱节、脚底基线才不漂移。沿用背景层 0.x 系数会穿帮。覆盖宽仍用 `W=2×(视野半宽 14.22 + 相机最大位移×(1-factor))`，Ground 取 `2×(14.22+40×1)=108.44`。
+- **高度按「灰盒真值」反锁，不按图片比例**：Ground 灰盒世界占位 `80×1`、顶 `-1.60` / 底 `-2.60`。瓦片 PNG `2048×128 @ PPU100`（`20.48×1.28`），`scale=(W/3/20.48, 1/1.28)=(1.764974, 0.78125)`，严格保持世界高 1.0；若按图片高比做 6+ 单位会盖住 NearTown 下半部。
+- **`surfaceColor` 必须改白**：灰盒 Ground 的 `BlendTint.surfaceColor` 是深紫 `(0.21,0.20,0.25)`（给纯色条上色用），直接换真图会把石板染黑；真图接入一律 white + 保留 `reflectiaColor` 夜色深靛。
+- **可平铺纹理的出图口径**：横版地面**不能要强单点透视**，石板向中心汇聚时镜像平铺会把「假消失点」重复 N 次；提示词锁「正交/低透视、等大石板、左右均匀、无消失点」，裁切避开右下角水印并保留顶部连续路沿/排水格栅带，色感按 §2.1 `#B4AFA6` 增益、钳制 `[20,248]`。
+- **镜像接缝的「V 形对称纹」治理**：镜像平铺天然 C0 连续（接缝两侧同一列像素），但**斜向砖缝**会在接缝收成 V 形尖角（同 §9.15 FG 树冠蝴蝶纹）。大幅高斯模糊会糊掉纹理；正解是**边缘镜像对称混合**——左右两端 `m≈180` 列按 `w=(1-i/m)^1.4×0.9` 与「左右对称平均」渐变混合，接缝处仅留 ~12px 轻模糊，拉平 V 形同时保住石板清晰度。
+- **重建场景防覆盖**：凡把视觉体做成「兄弟物体 + 停用原灰盒 renderer」的换皮，都要同步扩场景构建器（本批 `SetupLayerScene.BuildGround`），否则 `CreateLayerScene` 重建后换皮会被灰盒覆盖——与 §9.16 同类隐患。
+- **batchmode 实拍通道（替代方案①，已验证）**：`-batchmode` **不带 `-nographics`**，`cam.targetTexture=RenderTexture(1920,1080)` → `cam.Render()` → `RenderTexture.active` → `Texture2D.ReadPixels` → `EncodeToPNG`。截图前按视差公式给所有背景层施加位移，但**只改内存、绝不 `SaveScene`**（否则污染场景 x 基准）。本批产出昼/夜 x0 与昼 x±39 共 4 张，地面带列梯度 `p99≈9–10` 证明无接缝级突变。方案② `ScreenCapture.CaptureScreenshot` 未执行（①已成功）。
+- **临时灰盒的处置惯例**：`GrayboxVisual.BuildTownSilhouette` 的 `Town_0~5` 源码注释已自定性「临时柔边色块」，且无碰撞/无视差/无昼夜染色、`order=2/3` 压在真实建筑层之上。补齐六层背景 + Ground 真图后它们成为纯噪音，建议**停用保留可回退**（0 调用、可逆），而不是直接删除或贸然换皮；换皮需连带裁决视差与排序层级。
+
+### 11.9 角色场景精灵与小物件：立绘派生、合并替身与停用验收（2026-11-15 落地补充）
+
+- **「对话立绘 → 场景精灵」三结论（本批实证）**：半身对话立绘（440×600、主体 299×502、腰以下截断）**不能纯裁切 + 缩放复用**（缩放后只是悬空半身，脚底贴不到 Ground 顶）；**也不必从零 txt2img**；最优是 **img2img + `input_fidelity=high` 身份派生** —— 以 `chr_xiaoman_neutral.png` 作 `image1`，提示词只要求「把半身向下补成全身」，并**逐字锁身份特征**（同一张脸 / 乱发 / 白衬衫 / 绿领带 / 粉色储蓄罐），一次即得到同人全身，再补绿裙、双腿、白袜、黑鞋；派生图再按 §11.7 双规格口径出 `280×520` 场景精灵。
+- **场景精灵与对话立绘是两条独立链路**：前者按灰盒 Body 的 `renderer.bounds` 反推尺寸、接场景 SpriteRenderer；后者按 UI 槽位比例出半身、由 `DialogueUI.PortraitResolver` 寻址。同一角色两套 PNG、两种画幅，**不要试图用一张图兼顾**（比例与裁切需求互斥）。
+- **只读取证先看「根物体 `m_IsActive`」**：本批踩过一次误判 —— `Pig_新房` 的 Body/Head 灰盒随 root `m_IsActive=0` **一并不可见**，只数子物体会把「可见灰盒」算多。取证脚本必须沿父链累乘激活状态，且 `world_transform` 要**从根到当前逐级累乘**（`world = parent_pos + parent_scale × local_pos`），反向累加会把层级与坐标全算错。
+- **警惕「世界坐标造子物体」的历史写法**：`GrayboxVisual.MakeQuadSoft` 先用 `transform.position`（世界坐标）赋值、再把子物体挂到有偏移的父物体下，导致 `Gate_界域之门` 交互点在 x=5.5、四个视觉子物体却画在 x≈0（**错位 5.5 世界单位**），且与 x=0.5 的 NPC 几乎重合。换皮前必须把「交互触发点」与「视觉并集 bounds」分开量，不一致时先裁决再接入。
+- **多子物体灰盒 → 单张合并 sprite 的定尺口径**：取子物体**并集 bounds** 作目标世界占位（Gate 四件并集 `0.952×1.92`），`PNG 尺寸 = 世界占位 × PPU / scale`，例 `0.952×1.92 @ PPU100, scale 0.2 → 476×960`。接入用 1 张 sprite 替换全部灰盒子物体，避免逐件对齐。此类物件**往往没有 SkinAnchor**（Gate 只有 `LayerSwitchInteractable`），`_S/_R` 切换要在「加 SkinAnchor 组件（anchorId 需过 AnchorValidator）」与「BlendTint 染色」之间先裁决。
+- **上屏尺寸决定画面复杂度**：`Prop_窗台` 世界宽 0.64 → 上屏仅约 43 px，多而小的元素（铁皮罐、纸条、多肉）会糊成一团；选片应取**元素更少、剪影更大**的草稿。小物件别追求细节精度，先按目标上屏像素数看裁片。
+- **纹理纸底抠图的 ramp 参数化（补 §11.7）**：米白纸底不是纯白，且带纹理与浅色投影，固定阈值会留下浅色矩形/雾状拖尾。把 `bg_mask` 与 `soft_alpha` 都参数化为 `(tol, lo, hi)`：`tol` 决定哪些像素算「与边界连通的外部背景」，`lo/hi` 决定边缘 alpha 的渐变坡道。实测小猪趴姿 `tol=70, lo=20, hi=78`、站姿 `tol=58, lo=12, hi=56`、窗台 `tol=64, lo=17, hi=68` —— **素材越浅、纸底越脏，三个值都要抬高**。
+- **`_R` 走 img2img 派生时的构图漂移**：即便 `input_fidelity=high`，派生图结构 bbox 仍可能整体放大（本批 `766×1219 → 1023×1377`）。可先按结构 bbox **仿射校正**（`scale=(0.749,0.885)`）再强制复用 `_S` 的 alpha（§10.5），但笔画位置仍会错位；**纯本地夜色映射（`_S` 颜色 × 线性映射 + alpha 同源）通常更干净**，img2img 派生图只留作气氛/配色参考。门洞这类大面积发光区别用草稿原纸纹（放大会显脏），改成**平滑渐变光核**（`_S` 暖米白→柔琥珀 / `_R` 冷青），两版共用 alpha 保证切层不跳形。
+- **「停用保留可回退」的验收清单**（Town_0~5，本批 58/58 PASS）：不能只验 `m_IsActive=0`，要逐件确认 ①仍存在 ②sprite 仍为灰盒 ③`SpriteRenderer.enabled` 未改 ④父级与 localPos 未改 ⑤`sortingOrder` 未改；同时确认**其余真图层全部仍可见**、原碰撞体尺寸未变。回退 = 仅把 6 个 `m_IsActive` 改回 1。
+- **实拍的客观证据用像素统计，不靠目测**：以同机位「停用前 vs 停用后」两张 1920×1080 实拍，按 `renderer.bounds` 换算出的中景带 `y∈[470,700)` 统计深紫纯色块像素 `111437 (25.23%) → 3774 (0.85%)`（减少 96.6%）。**Y 区间必须按世界坐标反推选取**，凭截图目测挑区间会得到 0 而误判「本来就没有紫块」。截图沿用 §11.8 方案①（`-batchmode` 不带 `-nographics`），且只改内存、绝不 `SaveScene`。
+
+### 11.10 四物件接入：局部坐标红线、SkinAnchor 扩法与双图验收（2026-11-15 落地补充）
+
+- **⚠️ `SetParent(parent,false)` + `transform.position` 是反模式**：`SetParent(..., false)` 本意是「保持局部变换」，紧接着写 `transform.position`（世界坐标）会把调用方写下的**局部偏移重新解释成世界坐标**，父级一有偏移子物体就被拽回原点附近。`GrayboxVisual.MakeQuadSoft` 因此让 `MakeGate` 的视觉门落在 x≈0、交互点却在 x=5.5（错 5.5 世界单位）。**统一写 `transform.localPosition`**：parent==null 时等价世界坐标，parent!=null 时才是本意。改前必须**逐个调用点复核 parent 是否在原点**，本批复核出 `BuildTownSilhouette`(parent=原点 World) 与 `MakeProp`(parent=null) 改后逐位不变，只有 `MakeGate` 被修正。
+- **改构建器代码 ≠ 修好已落盘场景**：场景 YAML 已经把错误的 `m_LocalPosition` 序列化了，改 `MakeQuadSoft` 只影响**下次 `CreateLayerScene` 重建**。凡是「停用保留可回退」的灰盒，接入脚本必须**显式补写一次正确的 `localPosition`**，否则回退启用灰盒时 bug 会原样复活。
+- **`SkinAnchor` 扩法的三个易错认知**：① `surfaceExtra`/`reflectiaExtra` 是 `GameObject` 交叉显隐（`blend<0.5` 开关），**不是双图机制**；② 双图是 `surfaceSprite` + `reflectiaSprite` 主字段，`MRS/SkinAnchor` shader 用 `SpriteRenderer.sprite` 的 `_MainTex` 当 **alpha 遮罩**、`_SurfaceTex`/`_ReflectiaTex` 当 RGB，**三图共用同一 UV**，故 `_S/_R` 必须同尺寸同构图、逐像素同源 alpha；③ `AnchorValidator.ValidateAllScenes` 与 `QaSmokeTest.CheckSkinAnchor` 只查 `anchorId` 非空+唯一、两图非空，**不按 kind 分支**，所以新增锚点类别不用改 Validator 代码，只要两图齐全、id 不撞即过。
+- **扩 `AnchorKind` 必须追加在末尾**：枚举按 int 序列化，插在中间会改变 `Other` 及之后的值，已入库场景的 `kind` 静默串位且无报错。落盘后要 grep 一遍 `kind:` 复核旧值未变（本批旧值仍 0/1/2，新值 Gate=6）。
+- **多子物体灰盒 → 单张合并 sprite 的完整定尺**：取子物体并集 `renderer.bounds` 中心作锚点（Gate 世界中心 `(5.5,-0.144)`），`PNG 尺寸 = 世界占位 × PPU / scale`（`0.952×1.92 @PPU100, scale 0.2 → 476×960`），`localPosition = 并集中心 - root 位置`（`(0,0.256)`）；四个灰盒 `SetActive(false)` 保留回退，新建 `Gate_Skin` 子物体挂 `SpriteRenderer(sprite=_S)` + `SkinAnchor`。四件各挂一个锚点需要 4 个 id，且整门构图无法拆分，故合并是唯一干净解。
+- **换皮逻辑要收进场景构建器作单一真源**：`CreateLayerScene` 会重建整个场景，只改落盘场景会在重跑菜单时被灰盒覆盖（同 §9.16 / `BuildGround`）。把 `Apply*Skin` 做成 `internal static`，构建器与一次性 batchmode 脚本都调它；素材缺失时 `LogWarning` 后回退灰盒，不阻断 clone 后建场景。
+- **交互范围与换皮完全无关**：`Interactable.interactRadius=2.2` 按 `transform.position` 与玩家距离判定，与 sprite / scale / bounds 无关；换图不动 root 即范围逐位不变。`PropInteractable` 是纯逻辑组件、**不持有 sprite 字段**，可以直接和 `SkinAnchor` 共存 —— 「只支持单图就退回 BlendTint」这个判断在动手前必须读组件源码确认，不要凭名字猜。
+- **真图接入的三条渲染红线**：① `SpriteRenderer.color` 必须从灰盒染色改回 `Color.white`（灰盒藕紫 / 暗棕会把真图压暗）；② 挂 `SkinAnchor` 的物体**不要再挂 `BlendTint`** —— shader 把顶点色乘进 `col.rgb`，两者会双重染色；③ importer `wrapMode=Clamp`，因为呼吸波纹会偏移 UV，Repeat 会在精灵边缘采到对侧像素形成接缝。另需验收 `sprite.texture.width/height == PNG 尺寸`，确认新图没被 `SpriteAtlas` 的 `bindAsDefault` 图集化（图集化后 shader 三图 UV 不再对应）。
+- **batchmode 实拍昼夜要绕开 `[ExecuteAlways]`**：`ParallaxLayer` / `BlendTint` / `SkinAnchor` 在编辑模式都会跑 `Update`，且 `WorldStateDirector.Instance==null` 时会把画面推回白天。截图脚本应**临时 `enabled=false` 三者**，再手动按 `Lerp(surfaceFactor, reflectiaFactor, blend)` 施加视差位移、按 `Color.Lerp` 写 `renderer.color`、按 `MaterialPropertyBlock` 给每个锚点写 `_Blend`（连同 `_MainTex`/`_SurfaceTex`/`_ReflectiaTex`）。只改内存、绝不 `SaveScene`。
+- **昼夜换图的验收要证「换图」而不是「变暗」**：只在目标物件的 bounds 区域内统计昼/夜 mean RGB 与色相方向。本批 Gate 区域 `(163.3,158.8,144.8)`（R>B 暖）→ `(32.9,35.4,53.2)`（B>R 冷）、`|Δ|=115.8`，可判定 `_R` 生效；而纯灰盒碎片入口 `(183.4,172.8,129.6)` → `(162.8,150.9,108.7)` 仅整体暗 20、**色相不变**，反证它没有昼夜表现。
+- **⚠️ 灰盒尺寸口径更正**：`Graybox/SoftBlock.png` 是 `64×64 @PPU64`（`GrayboxVisual.EnsureSoftBlockSprite` 里 `spritePixelsPerUnit = SoftSize`），即 1 sprite = **1×1 世界单位**，不是 PPU100。此前按 PPU100 推算的「Body 实际 0.448×0.832」「Gate 并集 0.952×1.92」都偏小；`renderer.bounds` 真值分别是 `0.7×1.3` 与 `1.100×2.370`。**今后取证一律直接读 `renderer.bounds`，不要由 PNG/PPU 假设反推**。合并 sprite 则按自身 PNG 宽高比定尺、不为凑灰盒数字拉伸。
+
+### 11.11 椭圆光门、UI 徽标导入与 Play 焦点仲裁（2026-11-15 落地补充）
+
+- **`Texture2D[]` 不是 `Sprite[]`**：`DialogueUI.dimensionIcons` 的类型决定导入器必须 `TextureImporterType.Default`；误设 `Sprite` 会让 `AssetDatabase.LoadAssetAtPath<Texture2D>` 静默返回 null，而 UI 侧又「缺图不报错、退回文字徽标」，结果是最难查的那种「接入报告全绿但画面没图标」。**验收必须同时查槽位非空 + 运行时 `style.backgroundImage.value.texture` 非空**。
+- **徽标出现在选项行、不在对话正文**：`BuildDimensionBadge(dimIndex, met)` 只在带 `condition` 的 choice 右侧画 24×24 图标，并用 `opacity 1 / 0.38` 表达达标与否（色觉友好，不只靠颜色）。想验证「对话时图标显示」，要起播**带维度门槛的节点**（本批用 `ch1 f04` 的 `courage:ge:1`），只播普通台词永远看不到徽标。
+- **椭圆 / 圆形光门的抠图用解析遮罩，不要用洪泛**：`FragmentEntry` 这类「外围纸底 + 内部发光椭圆」的图，四边洪泛 BFS 会把椭圆内部的浅色天空也判成背景挖空。改用**解析椭圆软遮罩**：按投影 bbox 求中心与半轴，叠加 3/7/11 次谐波扰动（<2%）模拟手绘边缘，边缘 10% 羽化，内部 `r<0.90` 强制全实心。`_S/_R` 共用同一 alpha，直接得到 `IoU=1.0000`，且切层绝不跳形。
+- **`_R` 优先本地夜色映射**：与 §11.9 一致，img2img 派生对「内部还有房子、树、纸片、储蓄罐」这种多元素构图漂移更明显；本地映射保住逐像素同构图，昼夜 mean RGB 差 91.7、色相方向翻转（暖金 `R>B` → 冷青 `B>R`）。**验收要证「换图」而不是「变暗」**：只在目标 `renderer.bounds` 换算的区域内统计，纯压暗不会翻转 R/B 大小关系。
+- **主色可分性要分「裁决色」与「终稿实测色」两套口径**：裁决 hex 两两 `ΔE76` 最小 22.3 PASS，但水彩纸底会把终稿 all-mean/median RGB 拉向同一个米色，实测最近对降到 13.3（courage vs childlike）、19.3（tenderness vs protection）。**不要用一个数字冒充两个结论**；此时应如实登记「严格色差未达标、靠剪影区分」，并用 64px 主体连通域数 + 目视剪影作实用可分性证据。
+- **`AnchorKind` 能复用就别扩**：碎片入口与界域之门同为「切层阈门」，复用 `AnchorKind.Gate` 即可，扩枚举会增大 int 序列化面、给所有已落盘场景增加一次串位风险。Validator 只查 id 唯一 + 两图非空，不按 kind 分支（§11.10）。
+- **Unity 6000.3 importer 迁移**：`TextureImporter.spriteMeshType` / `spriteExtrude` 不再存在，要 `var s = new TextureImporterSettings(); imp.ReadTextureSettings(s); s.spriteMeshType = SpriteMeshType.FullRect; s.spriteExtrude = 4; imp.SetTextureSettings(s); imp.SaveAndReimport();`。
+- **batchmode 编译失败会「沿用旧报告」**：`-executeMethod` 因编译错误没跑起来时，Unity 退出码可能仍是 0，而报告文件保留上一次内容 —— 本批就出现过「改了断言但报告仍是旧 FAIL 文本」的假象。**每次重跑前先删旧报告，并同时 `grep error CS` 检查日志**。
+- **`SceneAnchor.anchorId` 是私有字段，公开只读属性叫 `AnchorId`**（首字母大写）；`QaSmokeTest` 报的「锚点数」是 `SkinAnchor + SceneAnchor` 合计，不是 `FindObjectsByType<SkinAnchor>` 的数量。本批正确口径：`8 SkinAnchor + 1 SceneAnchor = 9`，而两个 `Extra_Surface` 用的是 `Facade_Surface` **立面真图**、属设计内 `surfaceExtra`，灰盒白名单只能认 `SoftBlock` / `GrayboxSquare`。
+- **Play 取证交互仲裁要先查「剧情有没有把组件关掉」**：`Chapter1Director` 的 `surface_chat.onEnter` 会 `SetEnabled<FragmentEntryInteractable>(false)`，直到 `reflectia` 步骤才放开。不查这一步就会把「组件 disabled 导致永不抢焦点」误读成「仲裁算法坏了」。探针应在内存里 `enabled=true` 复现解锁态，且**不落盘、不进正式测试集**（用 `-testFilter` 只跑探针，跑完删除以保住门禁 `20/20` 基线）。
+- **同一场景实例内连续按 E，别在中间重载场景**：重载会让 `Chapter1Director` 从内存存档重新施加映界层并启动过渡，`Interactable.CanInteract()` 的 `!IsTransitioning` 会把按键挡掉，测出的「没触发」是夹具假象。两次交互之间应等 `!InputLock.IsLocked && !director.IsTransitioning`，并**用 `OnInteract()` 的日志行**（`[层切换]` / `[碎片入口]`）作为「E 落到了谁」的直接证据 —— 只看层状态会被上一个用例的状态污染。
+- **焦距 / 分界的数值口径**：`Interactable.Focus` 严格 `distance < s_FocusDistance`，两个同 y、同 `interactRadius=2.2` 的交互体位于 5.5 / 6.8 时，理论分界 `6.15`；实测 `6.10 → 左`、`6.20 → 右`，精确等距由 MonoBehaviour 更新顺序决定（本批归左）。`InteractPromptUI` 只读 Focus，所以「提示写什么」天然等于「按 E 会触发什么」，不需要第二套判定。

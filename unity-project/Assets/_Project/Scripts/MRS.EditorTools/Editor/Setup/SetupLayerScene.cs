@@ -67,6 +67,33 @@ namespace MRS.EditorTools.Setup
         /// </summary>
         private const string BranchGraphAddress = "game/dialogue/ch1_branch";
 
+        // ---- 老街四物件换皮素材（2026-11-15 接入；缺图时回退灰盒，不阻断建场景）----
+        private const string NpcXiaomanBodyPath =
+            "Assets/_Project/Art/Characters/chr_xiaoman_body.png";
+        private const string GateSurfacePath =
+            "Assets/_Project/Art/Oldstreet/oldstreet_gate_S.png";
+        private const string GateReflectiaPath =
+            "Assets/_Project/Art/Oldstreet/oldstreet_gate_R.png";
+        private const string WindowsillSurfacePath =
+            "Assets/_Project/Art/Oldstreet/prop_windowsill_S.png";
+        private const string WindowsillReflectiaPath =
+            "Assets/_Project/Art/Oldstreet/prop_windowsill_R.png";
+        // 碎片入口：剧本 B 段「储蓄罐投影边缘的圆形轮廓」，L3 切层阈门（与 Gate 同 kind）。
+        private const string FragmentSurfacePath =
+            "Assets/_Project/Art/Oldstreet/oldstreet_fragment_entry_S.png";
+        private const string FragmentReflectiaPath =
+            "Assets/_Project/Art/Oldstreet/oldstreet_fragment_entry_R.png";
+
+        // 五维徽标：DialogueUI.dimensionIcons[5] 顺序 courage/tenderness/knowledge/protection/childlike。
+        private static readonly string[] DimensionIconPaths =
+        {
+            "Assets/_Project/Art/UI/ui_codex_courage.png",
+            "Assets/_Project/Art/UI/ui_codex_tenderness.png",
+            "Assets/_Project/Art/UI/ui_codex_knowledge.png",
+            "Assets/_Project/Art/UI/ui_codex_protection.png",
+            "Assets/_Project/Art/UI/ui_codex_childlike.png",
+        };
+
         /// <summary>立面贴图边长。PPU 取同值，于是精灵正好是 1×1 世界单位，缩放即尺寸。</summary>
         private const int FacadePixels = 64;
 
@@ -121,9 +148,9 @@ namespace MRS.EditorTools.Setup
             var systems = BuildSystems(mist, overexposure);
 
             BuildNpc(soft, systems.runner);
-            BuildProp(soft, systems.runner);
-            BuildGate(soft);
-            BuildFragmentEntry(soft);
+            BuildProp(soft, systems.runner, skinMaterial);
+            BuildGate(soft, skinMaterial);
+            BuildFragmentEntry(soft, skinMaterial);
             // 猪圈：时间跳跃过场结束后，玩家被送到这里，接上"明天见"的收尾剧情。
             BuildPigsty(soft, surface, reflectia, skinMaterial);
             BuildDialogueUi(panelSettings, systems.runner, systems.save);
@@ -400,6 +427,25 @@ namespace MRS.EditorTools.Setup
             }
         }
 
+        /// <summary>老街地面瓦片（湿石板，可镜像平铺）。缺图时回退纯灰盒，不阻断建场景。</summary>
+        private const string GroundTilePath =
+            "Assets/_Project/Art/Oldstreet/Backgrounds/oldstreet_ground_S.png";
+
+        /// <summary>
+        /// 地面 = 碰撞真值（原 Ground，80×1）+ 视觉（三块镜像瓦片，兄弟物体）。
+        ///
+        /// 【为什么绝不能改原 Ground 的 scale】
+        /// BoxCollider2D.size=1×1 依赖 scale=80×1 才是 80×1 世界单位。玩家踩的就是它。
+        /// 换皮若直接把 scale 缩到瓦片尺寸，碰撞会跟着缩到 3 单位宽，玩家走出 3 米就掉下去。
+        /// 所以原物体只停用 SpriteRenderer，保留 BoxCollider2D / BlendTint 作回退开关。
+        ///
+        /// 【为什么 factor = 1.0】
+        /// 地面必须与角色同速（世界静止），否则 ParallaxLayer 会把瓦片拉走，
+        /// 与留在原地的碰撞体错位、脚底基线漂移。1.0 时位移恒为 0。
+        ///
+        /// 【覆盖宽】W = 2×(半屏 14.22 + 相机最大位移 40×factor) = 108.44，
+        /// 三瓦片各 36.1467 宽，等价 PPU = 2048×3/108.44 = 56.7。
+        /// </summary>
         private static void BuildGround(Sprite square, Transform parent)
         {
             var ground = MakeQuad("Ground", square,
@@ -413,6 +459,45 @@ namespace MRS.EditorTools.Setup
             SetColor(so, "surfaceColor", new Color(0.21f, 0.20f, 0.25f));
             SetColor(so, "reflectiaColor", new Color(0.12f, 0.11f, 0.21f));
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var tile = AssetDatabase.LoadAssetAtPath<Sprite>(GroundTilePath);
+            if (tile == null)
+            {
+                Debug.LogWarning("[Setup] 未找到地面瓦片 " + GroundTilePath + "，保持灰盒地面。");
+                return;
+            }
+
+            ground.GetComponent<SpriteRenderer>().enabled = false;
+
+            const float tileWidth = 108.44f / 3f;
+            var centers = new[] { -tileWidth, 0f, tileWidth };
+            for (int i = 0; i < centers.Length; i++)
+            {
+                var go = new GameObject("Ground_Tile_" + (char)('A' + i));
+                go.transform.SetParent(parent, false);
+                go.transform.localPosition = new Vector3(centers[i], -2.1f, 0f);
+                // PNG 2048×128 @ PPU100 -> 世界 20.48×1.28；压到 36.1467×1.0
+                go.transform.localScale = new Vector3(
+                    tileWidth / (2048f / 100f), 1f / (128f / 100f), 1f);
+
+                var r = go.AddComponent<SpriteRenderer>();
+                r.sprite = tile;
+                r.color = Color.white;          // 显纹理本色；夜色由 BlendTint 染
+                r.sortingOrder = 0;
+                r.flipX = (i == 1);             // A(0) | B(flip) | C(0) 镜像平铺，接缝天然连续
+
+                var pl = go.AddComponent<ParallaxLayer>();
+                so = new SerializedObject(pl);
+                SetFloat(so, "surfaceFactor", 1f);
+                SetFloat(so, "reflectiaFactor", 1f);
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                var bt = go.AddComponent<BlendTint>();
+                so = new SerializedObject(bt);
+                SetColor(so, "surfaceColor", Color.white);
+                SetColor(so, "reflectiaColor", new Color(0.12f, 0.11f, 0.21f));
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         private static void BuildAnchors(
@@ -612,9 +697,11 @@ namespace MRS.EditorTools.Setup
             SetString(so, "graphAddress", GraphAddress);
             SetString(so, "npcName", "小满");
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            ApplyNpcXiaomanSkin(go);
         }
 
-        private static void BuildProp(Sprite soft, DialogueRunner runner)
+        private static void BuildProp(Sprite soft, DialogueRunner runner, Material skinMaterial)
         {
             var go = GrayboxVisual.MakeProp("Prop_窗台", soft,
                 VisualStyle.PropBody,
@@ -636,10 +723,12 @@ namespace MRS.EditorTools.Setup
             SetString(so, "startNodeId", "br_shelf_01");
             SetString(so, "graphAddress", BranchGraphAddress);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            ApplyWindowsillSkin(go, skinMaterial);
         }
 
         /// <summary>界域之门：走到这里按 E 也能切层（比按 T 更像玩法）。</summary>
-        private static void BuildGate(Sprite soft)
+        private static void BuildGate(Sprite soft, Material skinMaterial)
         {
             var go = GrayboxVisual.MakeGate("Gate_界域之门", soft,
                 VisualStyle.GatePillar, VisualStyle.GateGlow,
@@ -650,10 +739,12 @@ namespace MRS.EditorTools.Setup
             SetString(so, "pointName", "界域之门");
             SetString(so, "hintText", "按 E 穿越");
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            ApplyGateSkin(go, skinMaterial);
         }
 
         /// <summary>碎片入口：走到这里按 E 触发缩小穿越，进入小猪的储蓄罐内部。</summary>
-        private static void BuildFragmentEntry(Sprite soft)
+        private static void BuildFragmentEntry(Sprite soft, Material skinMaterial)
         {
             var go = GrayboxVisual.MakeProp("FragmentEntry_碎片入口", soft,
                 new Color(0.80f, 0.74f, 0.52f),  // 暖金提示色，与界域之门区分
@@ -667,6 +758,12 @@ namespace MRS.EditorTools.Setup
             SetString(so, "hintText", "按 E 进入碎片世界");
             SetBool(so, "requestSave", true);
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // 锁定态浮动提示：独立组件，永远 enabled，只观察兄弟 FragmentEntryInteractable
+            // 的 enabled + 玩家距离。解锁后由 InteractPromptUI 接管，不重复显示。
+            go.AddComponent<LockedFragmentHint>();
+
+            ApplyFragmentEntrySkin(go, skinMaterial);
         }
 
         /// <summary>
@@ -763,6 +860,251 @@ namespace MRS.EditorTools.Setup
             SetString(so, "startNodeId", SceneStartNodeId);
             SetBool(so, "autoStart", false);
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ============ 老街四物件换皮（2026-11-15）============
+        //
+        // 【为什么换皮逻辑收在这里，而不是只写在一次性接入脚本里】
+        // CreateLayerScene 会重建整个场景。若换皮只改落盘场景，重跑菜单就会被
+        // 灰盒覆盖 —— 与 BuildGround / §9.16 同一类隐患。
+        // 因此接入必须是构建器可调用的单一真源：
+        //   · CreateLayerScene 由 BuildNpc / BuildProp / BuildGate 调用；
+        //   · batchmode 一次性脚本对已落盘场景调用同一批方法。
+        // 素材缺失时一律回退灰盒（只打 warning），保证 clone 下来仍能建场景。
+
+        /// <summary>载入锚点共用材质；资产不存在返回 null，SkinAnchor 运行时会自建兜底材质。</summary>
+        internal static Material LoadSkinMaterial() =>
+            AssetDatabase.LoadAssetAtPath<Material>(SkinMaterialPath);
+
+        /// <summary>
+        /// 小满：Body 换全身水彩立绘派生图、Head 灰盒停用保留。
+        /// 280×520 @PPU100 → 2.80×5.20，scale 0.25 → bounds 0.7×1.30；
+        /// root y=-0.9、pivot 居中 → 底边 -1.55，与 Ground 顶 -1.60 差 0.05。
+        /// </summary>
+        internal static bool ApplyNpcXiaomanSkin(GameObject root)
+        {
+            if (root == null) return false;
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(NpcXiaomanBodyPath);
+            if (sprite == null)
+            {
+                Debug.LogWarning("[Setup] 未找到 " + NpcXiaomanBodyPath + "，NPC_小满 保持灰盒。");
+                return false;
+            }
+
+            var body = root.transform.Find("Body");
+            if (body == null) return false;
+            var r = body.GetComponent<SpriteRenderer>();
+            if (r == null) return false;
+
+            r.sprite = sprite;
+            r.color = Color.white;   // 真图自带颜色；灰盒藕紫会把它染暗
+            body.localScale = new Vector3(0.25f, 0.25f, 1f);
+
+            var head = root.transform.Find("Head");
+            if (head != null) head.gameObject.SetActive(false);  // 停用保留可回退
+            return true;
+        }
+
+        /// <summary>
+        /// 界域之门：一张合并 sprite 替换四件灰盒，并挂 SkinAnchor 走 _S/_R 交叉淡入。
+        ///
+        /// 【为什么是单张合并图】四件灰盒各挂一个 SkinAnchor 需要 4 个 anchorId，
+        /// 而 oldstreet_gate_S/_R 是整扇门的完整构图，无法拆给四个子物体。
+        /// 【尺寸对齐灰盒】四件灰盒子物体并集（世界）实测为
+        /// x∈[4.95,6.05]、y∈[-1.90,0.47]，宽 1.10、高 2.37，中心 (5.5,-0.715)；
+        /// root 在 (5.5,-0.4) → 灰盒中心局部 (0,-0.315)。
+        /// 2026-11-15 裁决：门重出以严格匹配该灰盒信封，避免此前 0.952×1.92 又窄又短。
+        /// 880×1896 @PPU100 → 8.80×18.96，scale 0.125 → bounds 1.100×2.370，逐位对齐灰盒。
+        /// 皮肤局部 y = -0.315，使其几何中心恰好落在灰盒并集中心（与灰盒同高同宽）。
+        /// 【遮罩】SpriteRenderer.sprite = _S，着色器借它的 alpha 当遮罩；
+        /// _R 只提供遮罩内 RGB，两版必须同尺寸同构图（管线已保证 alpha 同源）。
+        /// </summary>
+        internal static bool ApplyGateSkin(GameObject root, Material skinMaterial)
+        {
+            if (root == null) return false;
+            var surface = AssetDatabase.LoadAssetAtPath<Sprite>(GateSurfacePath);
+            var reflectia = AssetDatabase.LoadAssetAtPath<Sprite>(GateReflectiaPath);
+            if (surface == null || reflectia == null)
+            {
+                Debug.LogWarning("[Setup] 未找到界域之门 _S/_R，保持四件灰盒。");
+                return false;
+            }
+
+            // 灰盒四件停用保留：真图出问题时逐个 SetActive(true) 即可回退。
+            //
+            // 【为什么还要显式补写 localPosition】MakeQuadSoft 改成 localPosition
+            // 只影响**将来** CreateLayerScene 重建的场景；已落盘场景里这四个子物体
+            // 还带着旧 bug 留下的局部坐标（-5.88 / -5.12 / -5.50，即
+            // 世界坐标 -0.38/0.38/0 减去父级 5.5）。不修的话回退启用灰盒时，
+            // 门会重新跳回 x≈0，与交互点再次错开。
+            // 下面这组值就是 MakeGate 写下的设计局部偏移，与修复后的构建器逐位一致。
+            var grayNames = new[] { "PillarL", "PillarR", "Lintel", "Glow" };
+            var grayLocals = new[]
+            {
+                new Vector3(-0.38f, -0.40f, 0f),
+                new Vector3( 0.38f, -0.40f, 0f),
+                new Vector3( 0f,     0.72f, 0f),
+                new Vector3( 0f,    -0.25f, 0f),
+            };
+            for (int i = 0; i < grayNames.Length; i++)
+            {
+                var t = root.transform.Find(grayNames[i]);
+                if (t == null) continue;
+                t.localPosition = grayLocals[i];
+                t.gameObject.SetActive(false);   // 停用保留可回退
+            }
+
+            var skinGo = root.transform.Find("Gate_Skin")?.gameObject;
+            if (skinGo == null)
+            {
+                skinGo = new GameObject("Gate_Skin");
+                skinGo.transform.SetParent(root.transform, false);
+            }
+            skinGo.transform.localPosition = new Vector3(0f, -0.315f, 0f);
+            skinGo.transform.localScale = new Vector3(0.125f, 0.125f, 1f);
+
+            // 先停用再加组件：AddComponent 立刻触发 OnEnable，那时 anchorId 还是空的，
+            // 呼吸相位偏移会算成 0（BuildAnchors / BuildPigsty 踩过的同一个坑）。
+            skinGo.SetActive(false);
+            var r = skinGo.GetComponent<SpriteRenderer>();
+            if (r == null) r = skinGo.AddComponent<SpriteRenderer>();
+            r.sprite = surface;
+            r.color = Color.white;
+            r.sortingOrder = 8;
+            if (skinMaterial != null) r.sharedMaterial = skinMaterial;
+
+            var anchor = skinGo.GetComponent<SkinAnchor>();
+            if (anchor == null) anchor = skinGo.AddComponent<SkinAnchor>();
+            ConfigureAnchor(anchor, "oldstreet_gate", AnchorKind.Gate,
+                surface, reflectia, 0.010f);
+            EditorUtility.SetDirty(anchor);
+            skinGo.SetActive(true);
+            return true;
+        }
+
+        /// <summary>
+        /// 窗台：换真图 + 挂 SkinAnchor。PropInteractable 是纯逻辑组件、不持有 sprite 字段，
+        /// 因此「只支持单图就退回 BlendTint」的前提不成立，_R 本地夜色映射版可直接生效。
+        /// 320×192 @PPU100 → 3.20×1.92，scale 0.2 → bounds 0.64×0.384，与灰盒逐位一致。
+        /// 挂 SkinAnchor 后不再挂 BlendTint：后者会写 renderer.color，
+        /// 而着色器把顶点色乘进 RGB，双重染色会把真图压暗。
+        /// </summary>
+        internal static bool ApplyWindowsillSkin(GameObject go, Material skinMaterial)
+        {
+            if (go == null) return false;
+            var surface = AssetDatabase.LoadAssetAtPath<Sprite>(WindowsillSurfacePath);
+            var reflectia = AssetDatabase.LoadAssetAtPath<Sprite>(WindowsillReflectiaPath);
+            if (surface == null || reflectia == null)
+            {
+                Debug.LogWarning("[Setup] 未找到窗台 _S/_R，保持灰盒。");
+                return false;
+            }
+
+            var r = go.GetComponent<SpriteRenderer>();
+            if (r == null) return false;
+            r.sprite = surface;
+            r.color = Color.white;       // 灰盒的 (0.56,0.50,0.43) 会把真图染暗
+            go.transform.localScale = new Vector3(0.2f, 0.2f, 1f);
+            if (skinMaterial != null) r.sharedMaterial = skinMaterial;
+
+            go.SetActive(false);
+            var anchor = go.GetComponent<SkinAnchor>();
+            if (anchor == null) anchor = go.AddComponent<SkinAnchor>();
+            ConfigureAnchor(anchor, "oldstreet_windowsill", AnchorKind.Prop,
+                surface, reflectia, 0.010f);
+            EditorUtility.SetDirty(anchor);
+            go.SetActive(true);
+            return true;
+        }
+
+        private static void ConfigureAnchor(SkinAnchor anchor, string id, AnchorKind kind,
+            Sprite surface, Sprite reflectia, float breatheAmplitude)
+        {
+            anchor.anchorId = id;
+            anchor.kind = kind;
+            anchor.surfaceSprite = surface;
+            anchor.reflectiaSprite = reflectia;
+            // 门洞半透明光核已合并进 PNG（本批裁决不拆 Glow 层），无需昼夜附加物。
+            anchor.surfaceExtra = null;
+            anchor.reflectiaExtra = null;
+            anchor.breatheEnabled = true;
+            anchor.breatheAmplitude = breatheAmplitude;   // 静物：只给一丝呼吸
+            anchor.breatheSpeed = 0.30f;
+            anchor.parallaxFactor = 1f;
+        }
+
+        /// <summary>
+        /// 碎片入口：换椭圆光门真图 + 挂 SkinAnchor 走 _S/_R 交叉淡入。
+        ///
+        /// 【语义】剧本 §3 B 段「储蓄罐（投影边缘的圆形轮廓）」、C 段「一整个纸做的
+        /// 小镇铺在储蓄罐内壁上」，所以是发光的圆形/椭圆轮廓，不是实体门 —— 与
+        /// 瓦顶界域之门明确区分。世界观 L3「一花一世界 / 入口只有几毫米到几十厘米」。
+        /// 【kind 复用 Gate】AnchorKind.Gate 的注释即「阈门 / 切层入口」，碎片入口
+        /// 是 L1→L3 的切层阈门，同属一类；追加新枚举值没有必要且会扩大序列化面。
+        /// 【定尺】400×1000 @PPU100 → 4.00×10.00，scale 0.2 → bounds 0.8×2.0，
+        /// 与 SoftBlock 灰盒（1×1 单位 × scale(0.8,2)）逐位一致；root 不动，
+        /// 故 interactRadius=2.2 与 HintWorldPosition 完全不变。
+        /// 【遮罩】SpriteRenderer.sprite = _S，着色器借它的 alpha 当遮罩；两版
+        /// alpha 逐像素同源（管线 IoU=1.0），昼夜切换不跳形。
+        /// </summary>
+        internal static bool ApplyFragmentEntrySkin(GameObject go, Material skinMaterial)
+        {
+            if (go == null) return false;
+            var surface = AssetDatabase.LoadAssetAtPath<Sprite>(FragmentSurfacePath);
+            var reflectia = AssetDatabase.LoadAssetAtPath<Sprite>(FragmentReflectiaPath);
+            if (surface == null || reflectia == null)
+            {
+                Debug.LogWarning("[Setup] 未找到碎片入口 _S/_R，保持灰盒。");
+                return false;
+            }
+
+            var r = go.GetComponent<SpriteRenderer>();
+            if (r == null) return false;
+            r.sprite = surface;
+            r.color = Color.white;      // 灰盒暖金 (0.80,0.74,0.52) 会把真图染黄
+            go.transform.localScale = new Vector3(0.2f, 0.2f, 1f);
+            if (skinMaterial != null) r.sharedMaterial = skinMaterial;
+            // 挂 SkinAnchor 后不挂 BlendTint：后者写 renderer.color，会与 shader 双重染色。
+
+            go.SetActive(false);        // 先停用再加组件，避免 OnEnable 时空 anchorId 算错呼吸相位
+            var anchor = go.GetComponent<SkinAnchor>();
+            if (anchor == null) anchor = go.AddComponent<SkinAnchor>();
+            ConfigureAnchor(anchor, "oldstreet_fragment_entry", AnchorKind.Gate,
+                surface, reflectia, 0.012f);
+            EditorUtility.SetDirty(anchor);
+            go.SetActive(true);
+            return true;
+        }
+
+        /// <summary>
+        /// 五维徽标：把 5 张 128×128 图标写进 DialogueUI.dimensionIcons[5]。
+        /// 图标按 TextureImporterType.Default 导入（不是 Sprite），否则
+        /// LoadAssetAtPath&lt;Texture2D&gt; 返回 null。缺图只打 warning、保持该槽为空，
+        /// 运行时 BuildDimensionBadge 会退回文字徽标，功能不中断。
+        /// </summary>
+        internal static int ApplyDimensionIcons(DialogueUI ui)
+        {
+            if (ui == null) return 0;
+            var so = new SerializedObject(ui);
+            var prop = so.FindProperty("dimensionIcons");
+            if (prop == null || !prop.isArray) return 0;
+            if (prop.arraySize != 5) prop.arraySize = 5;
+
+            int bound = 0;
+            for (int i = 0; i < 5; i++)
+            {
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(DimensionIconPaths[i]);
+                if (tex == null)
+                {
+                    Debug.LogWarning("[Setup] 未找到 " + DimensionIconPaths[i] + "，该维度槽保持文字兜底。");
+                    continue;
+                }
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = tex;
+                bound++;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(ui);
+            return bound;
         }
 
         // ============ 工具 ============
@@ -946,21 +1288,26 @@ namespace MRS.EditorTools.Setup
         /// 四栋建筑锚点。刻意分散在 x = -7 ~ 8，
         /// 这样走动时它们依次进入视野，过渡能被"分段看到"而不是一屏全变。
         /// 呼吸幅度各不相同：同步呼吸是最廉价的假。
+        ///
+        /// 【Extra 全 None】附加物是灰盒期用的 surfaceExtra / reflectiaExtra，
+        /// 手绘 _S/_R 落地后变成无 alpha 的窄色条残留（§9.12 tree 口径已停用并清引用）。
+        /// 这里一并归零，保证 CreateLayerScene 重建时不再复活这些灰盒遗留；
+        /// 主 surface/reflectia 贴图与交叉淡入不受影响（Extras 只是可选子物体）。
         /// </summary>
         private static readonly AnchorDef[] Anchors =
         {
             new AnchorDef("Anchor_便利店", "oldstreet_shopA", AnchorKind.Building,
                 new Vector2(3.2f, 2.6f), new Vector3(-6.5f, -0.2f, 0f), 5,
-                0.9f, 0.012f, ExtraKind.Surface, ExtraKind.None),
+                0.9f, 0.012f, ExtraKind.None, ExtraKind.None),
             new AnchorDef("Anchor_老槐树", "oldstreet_tree", AnchorKind.Plant,
                 new Vector2(1.4f, 3.4f), new Vector3(-1.5f, 0.1f, 0f), 6,
-                0.95f, 0.018f, ExtraKind.None, ExtraKind.Reflectia),
+                0.95f, 0.018f, ExtraKind.None, ExtraKind.None),
             new AnchorDef("Anchor_电话亭", "oldstreet_booth", AnchorKind.Prop,
                 new Vector2(1.0f, 2.0f), new Vector3(3.6f, -0.5f, 0f), 7,
                 1.0f, 0.010f, ExtraKind.None, ExtraKind.None),
             new AnchorDef("Anchor_神社", "oldstreet_shrine", AnchorKind.Building,
                 new Vector2(2.6f, 3.0f), new Vector3(8.2f, -0.1f, 0f), 5,
-                0.88f, 0.014f, ExtraKind.Surface, ExtraKind.Reflectia),
+                0.88f, 0.014f, ExtraKind.None, ExtraKind.None),
         };
 
         private readonly struct AnchorDef

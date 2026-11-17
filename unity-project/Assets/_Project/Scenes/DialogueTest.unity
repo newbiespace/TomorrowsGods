@@ -427,11 +427,11 @@ MonoBehaviour:
   autoAdvanceDelay: 1.5
   skipTypingOnReplay: 1
   dimensionIcons:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 2800000, guid: db9590e7bcf80dd478a0b2b885525688, type: 3}
+  - {fileID: 2800000, guid: 352369bae69d4d941a4a1c5beffcf9a3, type: 3}
+  - {fileID: 2800000, guid: 073bee9a8e279eb4a9c0ca77e9cf08e9, type: 3}
+  - {fileID: 2800000, guid: 3c83644fdedc20549b859403e97955dd, type: 3}
+  - {fileID: 2800000, guid: b4c32efa43c9dad479722d76b9be468b, type: 3}
   dustMax: 20
 --- !u!114 &1603999419
 MonoBehaviour:

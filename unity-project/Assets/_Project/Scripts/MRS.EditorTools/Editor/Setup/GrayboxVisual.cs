@@ -112,7 +112,10 @@ namespace MRS.EditorTools.Setup
         {
             var root = new GameObject(name);
             if (parent != null) root.transform.SetParent(parent, false);
-            root.transform.position = position;
+            // 【2026-11-15 同类隐患治理】原写 transform.position（世界坐标）。
+            // 当前所有调用的 parent 都是 null，故未暴露问题；但和 MakeQuadSoft
+            // 是同一个坑，一旦将来把角色挂到有偏移的父级下就会整体漂移。
+            root.transform.localPosition = position;
 
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform, false);
@@ -180,7 +183,15 @@ namespace MRS.EditorTools.Setup
         {
             var go = new GameObject(name);
             if (parent != null) go.transform.SetParent(parent, false);
-            go.transform.position = position;
+            // 【2026-11-15 修复】原写 transform.position（世界坐标）。父级带偏移时，
+            // 子物体会被拽回世界原点附近：MakeGate 的 root 在 x=5.5，四个子物体的
+            // 局部偏移（±0.38 / 0）被当成世界坐标，视觉门实际画在 x≈0，与
+            // LayerSwitchInteractable 的交互点错开 5.5 世界单位。
+            // 一律改用 localPosition：parent==null 时等价世界坐标，
+            // parent!=null 时才是调用方写下这些偏移量的本意。
+            // 影响面复核：BuildTownSilhouette 的 parent 是原点的 World、
+            // MakeProp 的全部调用 parent=null，改后行为逐位不变；只有 MakeGate 被修正。
+            go.transform.localPosition = position;
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
 
             var r = go.AddComponent<SpriteRenderer>();
