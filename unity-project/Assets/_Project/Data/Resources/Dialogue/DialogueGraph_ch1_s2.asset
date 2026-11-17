@@ -124,8 +124,7 @@ MonoBehaviour:
       collectCodexId: 
   - nodeId: s2_08a
     speaker: "\u5C0F\u6EE1"
-    text: "\u771F\u7684\uFF1F\u4F60\u4E5F\u89C9\u5F97\u597D\uFF1F\u522B\u4EBA\u90FD\u8BF4
-      pigs \u4E0D\u914D\u6709\u623F\u5B50\u3002"
+    text: "\u771F\u7684\uFF1F\u4F60\u4E5F\u89C9\u5F97\u597D\uFF1F\u522B\u4EBA\u90FD\u8BF4\u732A\u4E0D\u914D\u6709\u623F\u5B50\u3002"
     portraitId: npc_xiaoman
     nextNodeId: s2_09
     jumpToGraphAddress: 

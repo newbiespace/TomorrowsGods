@@ -251,6 +251,47 @@ namespace MRS.Tests.PlayMode
             Assert.That(_runner.CurrentNode.nodeId, Is.EqualTo("f04"), "灰显项不许被选中，也不该顺手推进对话");
         }
 
+        // ============ 长文本台词显示（S10-A f13 回归闸门） ============
+
+        /// <summary>
+        /// f13 科普台词从缩写扩写为完整条目后，必须在对话框里整句显示、不被打字机截断、
+        /// 不溢出面板/屏幕。这里量的是玩家真正看到的 Label 元素树（worldBound），
+        /// 不是读 CSV 或 .asset —— 后者证明不了「画面上没被裁掉」。
+        /// 对应 S10-A：`dialogue_ch1.csv:125`（巨图）与 `dialogue_ch1_ending.csv:22` 两处同步。
+        /// </summary>
+        [UnityTest]
+        public IEnumerator F13LongLine_DisplaysFully_WithoutClippingOrOverflow()
+        {
+            const string expected =
+                "它闻不出味道，但鼻子灵得很——嗅觉神经元是人类的好几倍，靠鼻子找食物、认同类。" +
+                "它也怕生，福利养殖建议给猪留个能躲的地方，再铺点垫料。";
+
+            yield return OpenDialogueScene();
+            yield return ShowLineFully("f13");
+
+            // 1) 文本本身：图节点与玩家可见 Label 都必须是扩写后的整句（防「只改 CSV 没重导」的静默不生效）
+            Assert.That(_runner.CurrentNode.text, Is.EqualTo(expected),
+                "f13 图节点文本未更新：CSV 改了但 .asset 没重导，运行时读的是旧图");
+            Label label = ContentLabel();
+            Assert.That(label.text, Is.EqualTo(expected),
+                "f13 正文 Label 未显示扩写后的整句（打字机截断/补全分支异常）");
+
+            // 2) 布局：Label 已排版，且没有横向/纵向溢出屏幕，也没被父容器裁切
+            Rect root = Root().worldBound;
+            Rect bound = label.worldBound;
+            Assert.That(bound.width > 1f && bound.height > 1f,
+                $"f13 正文没有排版（{bound}）—— 玩家看不到文字");
+            Assert.That(bound.x >= root.x - 1f && bound.xMax <= root.xMax + 1f,
+                $"f13 正文横向溢出面板：label={bound}, root={root}");
+            Assert.That(bound.y >= root.y - 1f,
+                $"f13 正文把面板顶出屏幕顶部（长文本纵向溢出）：label={bound}, root={root}");
+
+            VisualElement textColumn = label.parent;
+            Rect parent = textColumn.worldBound;
+            Assert.That(bound.height <= parent.height + 1f,
+                $"f13 正文高度超过文本列，可能被裁切：label={bound.height}, parent={parent.height}");
+        }
+
         // ============ 场景与输入驱动 ============
 
         /// <summary>
