@@ -8,14 +8,17 @@ namespace MRS.Core.UI
     ///
     /// 【为什么按节点区间而不是按幕】
     /// 幕①内部还要再分：p01–p13 长途车车厢 → p14–p29 镇口老街/修鞋铺门口（卷帘门段）。
-    /// 幕② p30–p49 便利店。幕③ p60 起不挂背景（映界保持纯色底 + 小灯，
-    /// 避免碰已验证的小灯显隐与 setLayer 逻辑）。所以用 nodeId 数字区间最直观。
+    /// 幕② p30–p49 便利店。幕③ p60 起复用老街四层（同一条老街染成映界色，见区间表），
+    /// 与小灯显隐、setLayer 各司其职互不冲突。所以用 nodeId 数字区间最直观。
     ///
     /// 【区间表】（含首不含尾）
     ///   p01–p14 : 长途车车厢（新出 prologue_bus_bg）
     ///   p14–p30 : 青禾镇老街（引用 LayerSandbox 六层视差素材中的 sky/farhills/midtown/neartown）
     ///   p30–p50 : 便利店（新出 prologue_convenience_bg）
-    ///   其余    : 全部隐藏（幕③映界纯色底）
+    ///   p50–p60 : 设计空号，无背景
+    ///   p60–    : 复用到老街四层（幕③映界），与幕①同一组物体，
+    ///             靠各层 BlendTint 随 WorldStateDirector.Blend 自动染成映界蓝紫
+    ///             ——呼应剧本「同一条老街，但世界变了一下」。
     ///
     /// 【与立绘/小灯的关系】
     /// 背景是 world 层 SpriteRenderer，sortingOrder 为负（最底）；
@@ -35,7 +38,8 @@ namespace MRS.Core.UI
         [SerializeField] private int busFrom = 1;
         [SerializeField] private int streetFrom = 14;
         [SerializeField] private int storeFrom = 30;
-        [SerializeField] private int storeUntil = 50; // p50 起（幕③）隐藏全部
+        [SerializeField] private int storeUntil = 50;  // p50–p59 是设计空号
+        [SerializeField] private int reflectiaFrom = 60; // 幕③起：复用老街四层，靠 BlendTint 染成映界色
 
         private void OnEnable()
         {
@@ -69,7 +73,8 @@ namespace MRS.Core.UI
             if (n >= busFrom && n < streetFrom) g = BackgroundGroup.Bus;
             else if (n >= streetFrom && n < storeFrom) g = BackgroundGroup.Street;
             else if (n >= storeFrom && n < storeUntil) g = BackgroundGroup.Store;
-            else g = BackgroundGroup.None; // 幕③（p60+）无背景
+            else if (n >= reflectiaFrom) g = BackgroundGroup.Street; // 幕③：同一条老街，BlendTint 随 setLayer 染成映界色
+            else g = BackgroundGroup.None; // p50–p59 设计空号，无背景
             ShowGroup(g);
         }
 
