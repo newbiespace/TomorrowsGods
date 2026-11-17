@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8bc14999fb21041bf5d1c2d0df482a, type: 3}
+  m_Name: ch0
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Chapter.ChapterSequenceConfig
+  chapterId: ch0
+  displayName: "\u5E8F\u7AE0 \xB7 \u56DE\u6765\u7684\u4EBA"
+  timeJumpTotal: 4
+  timeJumpFadeRatio: 0.35
+  timeJumpTitle: 
+  timeJumpAmbient: {fileID: 0}
+  showEndScreen: 0
+  endScreenDelay: 2.6
+  steps:
+  - stepId: prologue_arrive
+    scene: 0
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 1
+      dialogueNodeId: p01
+      dialogueGraphAddress: game/dialogue/prologue
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      dialogueGraphAddress: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: prologue_shop
+  - stepId: prologue_shop
+    scene: 0
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 1
+      dialogueNodeId: p30
+      dialogueGraphAddress: game/dialogue/prologue
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      dialogueGraphAddress: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: prologue_reflectia
+  - stepId: prologue_reflectia
+    scene: 0
+    onEnter:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 1
+      layerValue: 1
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 1
+      dialogueNodeId: p60
+      dialogueGraphAddress: game/dialogue/prologue
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    onComplete:
+      setObjective: 0
+      objectiveText: 
+      clearObjective: 0
+      setFragmentEntry: 0
+      fragmentEntryEnabled: 0
+      setFragmentExit: 0
+      fragmentExitEnabled: 0
+      setLayer: 0
+      layerValue: 0
+      layerImmediate: 0
+      teleportToAnchor: 0
+      anchorId: 
+      startDialogue: 0
+      dialogueNodeId: 
+      dialogueGraphAddress: 
+      playTimeJump: 0
+      showToast: 0
+      toastText: 
+      toastDuration: 2.2
+      autoSave: 0
+      showEndScreen: 0
+      advanceDay: 0
+    trigger: 0
+    triggerScene: 0
+    nextStepId: 

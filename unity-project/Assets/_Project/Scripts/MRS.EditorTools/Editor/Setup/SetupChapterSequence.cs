@@ -27,6 +27,9 @@ namespace MRS.EditorTools.Setup
         /// <summary>放在 Resources 下：Inspector 引用万一丢失，运行时能自愈。</summary>
         public const string AssetPath = Dir + "/ch1.asset";
 
+        /// <summary>序章 ch0 流程配置。chapterId=ch0，AssetProvider 按该 address 自动索引。</summary>
+        public const string PrologueAssetPath = Dir + "/ch0.asset";
+
         [MenuItem(MenuRoot + "生成第 1 章流程配置资产", priority = 1050)]
         public static void CreateMenu()
         {
@@ -285,6 +288,117 @@ namespace MRS.EditorTools.Setup
                         showEndScreen = true,
                     },
                     trigger = ChapterTriggerKind.None,
+                    nextStepId = "", // 终态
+                },
+            };
+        }
+
+        // ============================================================
+        //  序章 ch0 流程线（独立序列，不并入 ch1 七步链）
+        //
+        //  三步对应序章三幕：返乡到镇 / 便利店 / 离体初见映界。
+        //  与 ch1 一样采用"覆盖式写法"：FillChapter0 是内容真源，
+        //  任何只在 ch0.asset Inspector 上手改的值下次生成都会被冲掉。
+        // ============================================================
+
+        [MenuItem(MenuRoot + "生成序章流程配置资产", priority = 1051)]
+        public static void CreatePrologueMenu()
+        {
+            var asset = BuildPrologue();
+            if (asset == null) return;
+
+            var issues = asset.Validate();
+            if (issues.Count > 0)
+            {
+                Debug.LogError("[Setup] 序章流程配置自检未通过：\n· " + string.Join("\n· ", issues));
+                EditorUtility.DisplayDialog(
+                    "流程配置自检未通过",
+                    "配置已生成，但存在以下问题：\n\n· " + string.Join("\n· ", issues),
+                    "知道了");
+                return;
+            }
+
+            EditorUtility.FocusProjectWindow();
+            Selection.activeObject = asset;
+            Debug.Log($"[Setup] 序章流程配置：{PrologueAssetPath}（3 步：prologue_arrive → prologue_shop → prologue_reflectia）");
+        }
+
+        /// <summary>确保序章资产存在并填好流程，幂等覆盖。batchmode 也可直接调用（无对话框）。</summary>
+        public static ChapterSequenceConfig BuildPrologue()
+        {
+            EnsureFolder();
+
+            var asset = AssetDatabase.LoadAssetAtPath<ChapterSequenceConfig>(PrologueAssetPath);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<ChapterSequenceConfig>();
+                AssetDatabase.CreateAsset(asset, PrologueAssetPath);
+            }
+
+            FillChapter0(asset);
+
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        private static void FillChapter0(ChapterSequenceConfig c)
+        {
+            c.chapterId = "ch0";
+            c.displayName = "序章 · 回来的人";
+
+            // 序章引子：无时间跳跃过场、无结尾感谢屏、不自动存档。
+            // （autoSave 是 ChapterStepActions 的逐阶段字段，三步均不勾选 = 不自动存档。）
+            c.timeJumpTitle = "";
+            c.timeJumpAmbient = null;
+            c.showEndScreen = false;
+
+            c.steps = new List<ChapterStepConfig>
+            {
+                // ---- 幕① 返乡到镇：p01 起播 ----
+                new ChapterStepConfig
+                {
+                    stepId = "prologue_arrive",
+                    scene = ChapterSceneFilter.Any,
+                    onEnter = new ChapterStepActions
+                    {
+                        startDialogue = true,
+                        dialogueNodeId = "p01",
+                        dialogueGraphAddress = "game/dialogue/prologue",
+                    },
+                    trigger = ChapterTriggerKind.None, // 由对话结束回调推进
+                    nextStepId = "prologue_shop",
+                },
+
+                // ---- 幕② 便利店：p30 ----
+                new ChapterStepConfig
+                {
+                    stepId = "prologue_shop",
+                    scene = ChapterSceneFilter.Any,
+                    onEnter = new ChapterStepActions
+                    {
+                        startDialogue = true,
+                        dialogueNodeId = "p30",
+                        dialogueGraphAddress = "game/dialogue/prologue",
+                    },
+                    trigger = ChapterTriggerKind.None, // 由对话结束回调推进
+                    nextStepId = "prologue_reflectia",
+                },
+
+                // ---- 幕③ 离体初见映界：切到映界层 + p60 ----
+                new ChapterStepConfig
+                {
+                    stepId = "prologue_reflectia",
+                    scene = ChapterSceneFilter.Any,
+                    onEnter = new ChapterStepActions
+                    {
+                        setLayer = true,
+                        layerValue = (int)WorldLayer.Reflectia, // 1
+                        startDialogue = true,
+                        dialogueNodeId = "p60",
+                        dialogueGraphAddress = "game/dialogue/prologue",
+                    },
+                    trigger = ChapterTriggerKind.None, // 由对话结束回调推进
                     nextStepId = "", // 终态
                 },
             };

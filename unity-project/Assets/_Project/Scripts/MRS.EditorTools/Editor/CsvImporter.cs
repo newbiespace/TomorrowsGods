@@ -223,6 +223,37 @@ namespace MRS.EditorTools
         }
 
         /// <summary>
+        /// CSV → DialogueGraph 一键导入（序章 · 回来的人）。
+        ///
+        /// 【定位】序章独立 ch0 的数据层：三幕 69 节点，三段各自以 End 收束，
+        /// 由 ch0 的三步分别起播（p01 / p30 / p60，见 SetupChapterSequence.FillChapter0）。
+        /// 图地址 game/dialogue/prologue；序章无 condition / reward / diaryNote
+        /// （引子，不写日记、不给五维获得），立绘走 speaker 中文名解析。
+        /// </summary>
+        [MenuItem("MRS/工具/从 CSV 导入对话图（序章）")]
+        public static void ImportDialoguePrologue()
+        {
+            const string mainFileName = "dialogue_prologue";
+            const string assetName = "DialogueGraph_prologue";
+            const string graphAddress = "game/dialogue/prologue";
+            const string authorNote =
+                "序章《回来的人》三幕对话图（p01→p79）· 独立图 · 由 dialogue_prologue.csv 生成";
+            ImportDialogue(mainFileName, assetName, authorNote, graphAddress);
+
+            // 默认入口显式钉死为 p01：通用导入只在字段为空时取 nodes[0]，而 nodes 由
+            // Dictionary 迭代生成，顺序不构成契约。prologue_arrive 步的 dialogueNodeId
+            // 写死 "p01"，两边必须一字不差（同 ending / c_fragment 步的处理）。
+            string assetPath = "Assets/_Project/Data/Resources/Dialogue/DialogueGraph_prologue.asset";
+            var graph = AssetDatabase.LoadAssetAtPath<DialogueGraphAsset>(assetPath);
+            if (graph != null && !string.Equals(graph.defaultStartNodeId, "p01", StringComparison.Ordinal))
+            {
+                graph.defaultStartNodeId = "p01";
+                EditorUtility.SetDirty(graph);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        /// <summary>
         /// CSV → DialogueGraph 一键导入（第 1 章 · C/D/E 段 碎片世界 · e2′ 章节步配套场景图）。
         ///
         /// 【定位】把巨图里 c01→…→e17 的 38 逻辑节点（C 9 + D 12 + E 17，4 选项节点 / 6 选项行 /
