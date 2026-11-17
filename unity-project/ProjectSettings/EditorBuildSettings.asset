@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Sandbox.unity
     guid: f91dd9f5ba0507044bd3654d443e92ae
+  - enabled: 1
+    path: Assets/_Project/Scenes/PrologueScene.unity
+    guid: a4b9c27bb95c4c62ac06b67a1dc44f15
   - enabled: 0
     path: Packages/com.unity.addressables/Tests/Editor/Expected/~GroupEditorTests_Group.unity
     guid: c066f683ae7d4fe44ab920a22865e4a9
