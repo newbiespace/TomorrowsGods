@@ -12,7 +12,7 @@ namespace MRS.Core.UI
     /// 返回 null 时槽位隐藏、排版回退到纯文本，与接入前逐像素一致（零回归）。
     ///
     /// 【资源命名】Assets/_Project/Data/Resources/Portraits/chr_{character}_{emotion}.png
-    /// character: protagonist / xiaoman / xiaodeng / laozhou；emotion: neutral / sad / happy
+    /// character: protagonist / xiaoman / xiaodeng / laozhou / mother / boss / aying；emotion: neutral / sad / happy
     ///
     /// 【表情来源（只读取证结论）】
     /// DialogueNode 只有 portraitId，没有 emotion 字段；DialogueUI.RefreshPortrait 传的也只有
@@ -34,11 +34,16 @@ namespace MRS.Core.UI
         private const string CharXiaoman = "xiaoman";
         private const string CharXiaodeng = "xiaodeng";
         private const string CharLaozhou = "laozhou";
+        private const string CharMother = "mother";
+        private const string CharBoss = "boss";
+        private const string CharAying = "aying";
 
         /// <summary>speaker（中文名）与数据里既有 portraitId 口径的并集映射。</summary>
         /// 第一章 CSV 有台词的 9 类 speaker 中：主角/小满/小灯/老周 有立绘；
-        /// 旁白、空 speaker 本就无名无脸；小李/执念藤/阿萤/老板按剧情权重列为后续候选。
+        /// 旁白、空 speaker 本就无名无脸；小李/执念藤仍列为后续候选。
         /// 小灯、老周于 2026-11-15 补齐三表情（440×600，手绘淡彩绘本风，对齐小满立绘）。
+        /// 母亲/老板/阿萤于 2026-11-18 补齐 neutral 立绘（同规格同画风）；阿萤/老板在第一章也有台词，
+        /// 同一 speaker 名两章通用。邻座（长途车一次性问话、无设定）不立绘，纯文本回退。
         /// 未知 speaker 返回 null → 槽位隐藏，排版回退纯文本（零回归）。
         private static readonly Dictionary<string, string> SpeakerMap =
             new Dictionary<string, string>(System.StringComparer.Ordinal)
@@ -49,6 +54,9 @@ namespace MRS.Core.UI
                 { "小灯", CharXiaodeng },
                 { "老周", CharLaozhou },
                 { "npc_laoyi", CharLaozhou },   // CSV 里老周行的 portraitId，兼容 ResolvePortrait 显式调用
+                { "母亲", CharMother },
+                { "老板", CharBoss },
+                { "阿萤", CharAying },
             };
 
         private static readonly Dictionary<string, string> CurrentEmotion =
