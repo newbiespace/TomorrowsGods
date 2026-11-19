@@ -4,6 +4,7 @@
 > 未来配置远程并启用 GitHub Issues 后，真源切换为 GitHub Issues，本文件转为索引快照，每次合并 PR 时同步。
 
 ## 进行中
+- **T05 — 阶段 B 扫描器第一版缺陷修正**：修复 `tools/guard-public-memory-readonly.ps1` 第一版已确认缺陷，补齐合成测试并形成修正报告。主执行 AI：WorkBuddy。分支：`chore/unified-public-memory-governance`（本轮获准沿用的现有分支）。状态：进行中。
 （无。T-04 已于 2026-11-04 关闭并移入「近期已完成」；剩余复测与推送均已完成，详见该条目与 CHANGELOG Unreleased。）
 
 ## 待办（按优先级分组）

@@ -7,6 +7,11 @@ and this project adheres to semantic versioning.
 
 ## [Unreleased]
 
+### Changed
+- **阶段B第一阶段 C1+C3 验收缺陷独立最小修正**（2026-11-20，分支 `chore/unified-public-memory-governance`）：仅 `tools/guard-public-memory-readonly.ps1` 改动，最终 SHA256 `1d9e1558315ba3c8dd1e4892860c190ef89abc5c0db34f8594a3e6f072e3d151`。C1 类型化知识阈值修正（知识证据与规则元描述解耦，阈值不变）；C3-A JSON 兼容字段与降级去重修正；C3-B 基线完整性与双侧方法适用性、覆盖率修正。最终验收 93/93 项断言通过，裁定“有条件通过”；验收范围仅限 C1+C3 独立最小修正实施轮，阶段B整体未关闭，不宣布全部通过。详见 `memory/2026-11-19.md` B-14。
+- **AI 私有项目记忆全面禁用（用户正式裁定，覆盖此前保留例外）**（2026-11-19，分支 `chore/unified-public-memory-governance`）：用户裁定项目仓库内所有 AI 私有项目记忆完全禁止，取代此前"保留 `.workbuddy/memory/`"的例外。`AGENTS.md` §1.2 修订该例外表述，新增 §1.2.1 强制条款（10 条，基于实际用途判定、防目录变体绕过、新工具接入核验、盲区保留）。执行：盘点确认 `.workbuddy/memory/`（10 文件）与 `.workbuddy-ai/memory/`（1 文件）为私有记忆；从前者迁移 1 条独有长期协作约定（推送习惯：fetch 优先 / 目标哈希已对齐则跳过 push / 非分叉拒绝则 fetch 后继续）进 `memory/2026-11-19.md`，其余经锚点核对均在公共 docs/memory 中，不重复迁移；删除 11 个私有记忆文件及 `.workbuddy/memory/`、`.workbuddy-ai/memory/`、`.workbuddy-ai/` 空目录，`.workbuddy/` 空壳保留（不删工具目录）。未改扫描器代码（其白名单绕过问题待单独最小修正轮）。详见 `memory/2026-11-19.md` B-12。
+- **项目宪法修订：公共记忆唯一化 + 禁止 AI 工具私有记忆**（2026-11-19，分支 `chore/unified-public-memory-governance`）：`AGENTS.md` §1 升级为最高级别治理规则，明确 `AGENTS.md`/`BACKLOG.md`/`CHANGELOG.md`/`README.md`/`memory/` 为唯一公共知识管理体系；禁止任何 AI 工具在项目目录内创建/写入/更新私有记忆或规则副本（含 `.workbuddy/`、`.qoder/`、`.claude/`、`.codex/`、`.cursor/` 等，按实际用途判定）；规定公共记忆写入规则、工具运行配置与私有记忆的区分、启动强制检查与违规处理。适用于所有现有及后续新增 AI 工具。核查仅 `.workbuddy/memory/` 为真实私有记忆（已被 .gitignore 排除、未入库，无独有知识需迁移），未删除任何文件、未新建私有记忆。详见 `memory/2026-11-19.md`。
+
 ### Added
 - **切换日批次 3b-2-lite 笔二 · 冒烟补场景对话接线校验 + DayClock PlayMode 覆盖（门禁盲区收口）**（2026-11-07，分支 `feat/P0-switch-b3-2-lite`，**本批未推送**）：
   - `QaSmokeTest.CheckSceneAnchors` 改收 `CheckDialogueGraphs` 的 `byAddress`，在同一次 `.unity` 文本扫描里追加四件套（`DialogueRunner` / `NpcInteractable` / `DialogueUI` / `PropInteractable`，GUID 由 `AssetPathToGUID` 现取）的接线校验，补上 3b-1 交付文档 §5 那条「图合法但场景接错也全绿」的盲区。判据：runner 地址必须存在于图库、`graph` 直接引用 guid 必须是图库里的图、**两者都填时必须指向同一张图**（`Awake:265-269` 解析失败会静默沿用引用）、两者皆无即 Error；消费者的 `startNodeId` 必须存在于**它实际会吃的那张图**（自己地址非空则用它，否则回落 runner —— `DialogueUI` 无地址字段永远走回落）。**全部 Error（跑红），不降级 Warning**；合法留空按运行期语义逐条放行（调查物空 = 纯文本、`DialogueUI` 空 = `autoStart` 不成立、NPC 空 = 取默认入口且要求该图确有入口）。每场景 YAML 块一次收全再查（runner 可能排在消费者之后），`YamlBlock` 新增 `FileId` 使报错可直接定位。
