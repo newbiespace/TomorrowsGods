@@ -1,0 +1,276 @@
+{
+  "total": 21,
+  "executed": 21,
+  "passed": 21,
+  "failed": 0,
+  "not_executed": 0,
+  "results": [
+    {
+      "id": "T01",
+      "name": "白名单正常文件",
+      "status": "PASS",
+      "detail": {
+        "risk": "INFO",
+        "class": "public-governance",
+        "scan": "full",
+        "summary": "SUMMARY: scan=complete P0=0 P1=0 P2=0 INFO=6 | files=6 full=6 meta=0 notscanned=0 unparseable=0 oversize=0 overDepthDirs=0 excludedDirs=1 errors=0 degraded=0 methodFailures=0 verdicts[confirmed=0 nomatch=0 indet=0 notEval=0] unscannedRanges=1 | elapsed=0.7s"
+      }
+    },
+    {
+      "id": "T02",
+      "name": "白名单超限文件",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "over-size",
+        "summary": "SUMMARY: scan=partial P0=0 P1=0 P2=1 INFO=0 | files=1 full=0 meta=1 notscanned=0 unparseable=0 oversize=1 overDepthDirs=0 excludedDirs=1 errors=5 degraded=0 methodFailures=0 verdicts[confirmed=0 nomatch=0 indet=0 notEval=0] unscannedRanges=1 | elapsed=0.75s"
+      }
+    },
+    {
+      "id": "T03",
+      "name": "白名单无法解析",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "unparseable",
+        "errors": [
+          "baseline-decode-failed",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "file-parse-failed"
+        ]
+      }
+    },
+    {
+      "id": "T04",
+      "name": "第二类正常文件",
+      "status": "PASS",
+      "detail": {
+        "risk": "INFO",
+        "class": "verified-project-file",
+        "scan": "full"
+      }
+    },
+    {
+      "id": "T05",
+      "name": "第二类超限文件",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "over-size"
+      }
+    },
+    {
+      "id": "T06",
+      "name": "第二类无法解析",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "unparseable"
+      }
+    },
+    {
+      "id": "T07",
+      "name": "文件数量限制",
+      "status": "PASS",
+      "detail": {
+        "totalFiles": 3,
+        "scan": "partial",
+        "unscanned": 2
+      }
+    },
+    {
+      "id": "T08",
+      "name": "执行时间限制",
+      "status": "PASS",
+      "detail": {
+        "scan": "partial",
+        "time": true,
+        "unscanned": 1
+      }
+    },
+    {
+      "id": "T09",
+      "name": "目录枚举异常",
+      "status": "PASS",
+      "detail": {
+        "scan": "failed",
+        "errors": [
+          "git-info-unavailable",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "directory-enumeration-failed"
+        ]
+      }
+    },
+    {
+      "id": "T10",
+      "name": "精确排除路径",
+      "status": "PASS",
+      "detail": {
+        "excluded": [
+          ".git (依据：Git 元数据目录，不读取内容，仅轻量文件名检测)",
+          "unity-project/Library (依据：Unity 生成缓存目录，不读取大资源内容)"
+        ],
+        "scanned_same_names": [
+          "docs/Library/MEMORY_context.md",
+          "docs/Logs/MEMORY_context.md",
+          "tools/Temp/MEMORY_context.md",
+          "unity-project/Library/MEMORY_context.md"
+        ]
+      }
+    },
+    {
+      "id": "T11a",
+      "name": "普通深度上限关闭额外深入",
+      "status": "PASS",
+      "detail": {
+        "deep_finding": false,
+        "overDepth": [
+          ".claude/a/b/c/d/e/f",
+          "normal/a/b/c/d/e/f"
+        ]
+      }
+    },
+    {
+      "id": "T11b",
+      "name": "高风险深度开关生效",
+      "status": "PASS",
+      "detail": {
+        "deep_finding": true,
+        "overDepth": [
+          ".claude/a/b/c/d/e/f/g/h",
+          "normal/a/b/c/d/e/f"
+        ]
+      }
+    },
+    {
+      "id": "T12",
+      "name": "嵌套高风险与大小写",
+      "status": "PASS",
+      "detail": {
+        "claude": "P1",
+        "qoder": "P1",
+        "filename_only": "INFO"
+      }
+    },
+    {
+      "id": "T13",
+      "name": "正常扩展名不得单独判安全",
+      "status": "PASS",
+      "detail": {
+        "docs/normal.md": "INFO",
+        "docs/bad.md": "P2",
+        "tools/config.json": "INFO",
+        "config.json": "P2",
+        "notes.txt": "P2",
+        "unity-project/ProjectSettings/ProjectVersion.txt": "INFO"
+      }
+    },
+    {
+      "id": "T14",
+      "name": "环境变量恢复",
+      "status": "PASS",
+      "detail": [
+        {
+          "case": "unset",
+          "restored": true
+        },
+        {
+          "case": "zero",
+          "restored": true
+        },
+        {
+          "case": "other",
+          "restored": true
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "name": "Git 命令失败结构化记录",
+      "status": "PASS",
+      "detail": {
+        "errors": [
+          "git-info-unavailable",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing"
+        ]
+      }
+    },
+    {
+      "id": "T16",
+      "name": "文件读取异常",
+      "status": "PASS",
+      "detail": {
+        "errors": [
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "baseline-missing",
+          "file-read-failed"
+        ],
+        "finding": "unparseable"
+      }
+    },
+    {
+      "id": "T17",
+      "name": "Git 重命名解析",
+      "status": "PASS",
+      "detail": {
+        "gitState": "tracked+renamed-new+renamed-to=old name.txt+staged"
+      }
+    },
+    {
+      "id": "T18",
+      "name": "公共副本编码一致性",
+      "status": "PASS",
+      "detail": {
+        "copy": "P1",
+        "match": "normalized-identical",
+        "invalid": "unparseable"
+      }
+    },
+    {
+      "id": "T19",
+      "name": "扫描完整性完整状态",
+      "status": "PASS",
+      "detail": {
+        "scan": "complete",
+        "complete": true,
+        "summary": "SUMMARY: scan=complete P0=0 P1=0 P2=0 INFO=7 | files=7 full=7 meta=0 notscanned=0 unparseable=0 oversize=0 overDepthDirs=0 excludedDirs=1 errors=0 degraded=0 methodFailures=0 verdicts[confirmed=0 nomatch=1 indet=0 notEval=0] unscannedRanges=1 | elapsed=0.8s"
+      }
+    },
+    {
+      "id": "T20",
+      "name": "未扫描范围记录",
+      "status": "PASS",
+      "detail": {
+        "count": 2,
+        "sample": [
+          {
+            "target": ".git",
+            "reason": "按精确路径排除完整内容读取：Git 元数据目录，不读取内容，仅轻量文件名检测",
+            "kind": "excluded-dir"
+          },
+          {
+            "target": "目录 f03.txt",
+            "reason": "达到 MaxFileCount=3，停止扫描：目录 f03.txt",
+            "kind": "file-count-limit"
+          }
+        ]
+      }
+    }
+  ]
+}

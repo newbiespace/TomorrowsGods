@@ -1,0 +1,267 @@
+{
+  "phase": "C3",
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "results": [
+    {
+      "id": "C3-1",
+      "name": "三方法结构化状态均存在",
+      "status": "PASS",
+      "detail": {
+        "targetMethods": {
+          "sha256": "ok",
+          "normHash": "ok",
+          "paragraphHashes": "ok"
+        }
+      }
+    },
+    {
+      "id": "C3-2",
+      "name": "每基线每方法状态记录(methods/comparisons)",
+      "status": "PASS",
+      "detail": {
+        "methods": [
+          "normHash",
+          "paragraphHashes",
+          "sha256"
+        ],
+        "cmp0": {
+          "baseline": "AGENTS.md",
+          "methods": {
+            "sha256": "match",
+            "normHash": "match",
+            "paragraphHashes": "no-match"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": null
+          },
+          "type": "sha256-identical",
+          "ratio": 1,
+          "range": "whole-file"
+        }
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "状态取值合法(ok/failed/not-applicable/not-evaluated)",
+      "status": "PASS",
+      "detail": {
+        "v": {
+          "sha256": "ok",
+          "normHash": "ok",
+          "paragraphHashes": "ok"
+        }
+      }
+    },
+    {
+      "id": "C3-4",
+      "name": "SHA256相同→confirmed-copy且P1",
+      "status": "PASS",
+      "detail": {
+        "verdict": "confirmed-copy",
+        "matchType": "sha256-identical",
+        "risk": "P1"
+      }
+    },
+    {
+      "id": "C3-5",
+      "name": "规范化相同→confirmed-copy",
+      "status": "PASS",
+      "detail": {
+        "verdict": "confirmed-copy",
+        "matchType": "normalized-identical"
+      }
+    },
+    {
+      "id": "C3-6",
+      "name": "无匹配+基线齐备→no-match-complete",
+      "status": "PASS",
+      "detail": {
+        "verdict": "no-match-complete",
+        "reason": "方法级覆盖 12/12 基线=6 全部适用组合完成有效比较且无匹配"
+      }
+    },
+    {
+      "id": "C3-7",
+      "name": "无基线→not-evaluated",
+      "status": "PASS",
+      "detail": {
+        "verdict": "not-evaluated"
+      }
+    },
+    {
+      "id": "C3-8",
+      "name": "norm方法失败结构化标记",
+      "status": "PASS",
+      "detail": {
+        "tm": {
+          "sha256": "ok",
+          "normHash": "failed",
+          "paragraphHashes": "not-applicable"
+        },
+        "inj": true
+      }
+    },
+    {
+      "id": "C3-9",
+      "name": "para方法失败结构化标记",
+      "status": "PASS",
+      "detail": {
+        "tm": {
+          "sha256": "ok",
+          "normHash": "ok",
+          "paragraphHashes": "failed"
+        }
+      }
+    },
+    {
+      "id": "C3-10",
+      "name": "方法失败→indeterminate",
+      "status": "PASS",
+      "detail": {
+        "verdict": "indeterminate",
+        "failedMethods": 2
+      }
+    },
+    {
+      "id": "C3-11",
+      "name": "indeterminate→P2",
+      "status": "PASS",
+      "detail": {
+        "verdict": "indeterminate",
+        "risk": "P2",
+        "reason": "copy-verdict-indeterminate; verified-second-class-file; classification=verified-project-file; scan_status=full"
+      }
+    },
+    {
+      "id": "C3-12",
+      "name": "基线解码失败→方法状态failed记录",
+      "status": "PASS",
+      "detail": {
+        "degradedBaselines": 1,
+        "degraded": 0
+      }
+    },
+    {
+      "id": "C3-13",
+      "name": "基线降级传播至目标→indeterminate",
+      "status": "PASS",
+      "detail": {
+        "verdict": "indeterminate",
+        "reason": "基线发现完整=False 目标阻断=False 基线阻断=True 方法失败=0 基线降级=1 重复比较=False 覆盖=1/1；无法证明完整无副本"
+      }
+    },
+    {
+      "id": "C3-14",
+      "name": "已确认副本不被失败清除(confirmed-copy优先)",
+      "status": "PASS",
+      "detail": {
+        "verdict": "confirmed-copy",
+        "risk": "P1",
+        "tm": {
+          "sha256": "ok",
+          "normHash": "failed",
+          "paragraphHashes": "failed"
+        }
+      }
+    },
+    {
+      "id": "C3-15",
+      "name": "no-match-complete门槛(降级时禁止)",
+      "status": "PASS",
+      "detail": {
+        "ok": "no-match-complete",
+        "degraded": "indeterminate"
+      }
+    },
+    {
+      "id": "C3-16",
+      "name": "逐基线逐方法比较完整",
+      "status": "PASS",
+      "detail": {
+        "cmp_count": 2,
+        "sample": {
+          "baseline": "AGENTS.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        }
+      }
+    },
+    {
+      "id": "C3-17",
+      "name": "实际降级→全局scanStatus=partial",
+      "status": "PASS",
+      "detail": {
+        "scanStatus": "partial",
+        "reason": "实际副本检测降级：存在方法失败或基线指纹缺失，副本检测覆盖不完整"
+      }
+    },
+    {
+      "id": "C3-18",
+      "name": "测试注入不改变全局scanStatus",
+      "status": "PASS",
+      "detail": {
+        "scanStatus": "complete",
+        "degraded": 14
+      }
+    },
+    {
+      "id": "C3-19",
+      "name": "JSON既有统计字段全保留+新字段",
+      "status": "PASS",
+      "detail": {
+        "missing_legacy": [],
+        "new": [
+          "copyMethodFailures",
+          "copyVerdicts"
+        ]
+      }
+    },
+    {
+      "id": "C3-20",
+      "name": "四态统计字段完整",
+      "status": "PASS",
+      "detail": {
+        "copyVerdicts": {
+          "confirmedCopy": 0,
+          "noMatchComplete": 0,
+          "indeterminate": 1,
+          "notEvaluated": 0
+        }
+      }
+    },
+    {
+      "id": "COMBO-1",
+      "name": "强副本+全局降级→confirmed优先P1",
+      "status": "PASS",
+      "detail": {
+        "verdict": "confirmed-copy",
+        "risk": "P1",
+        "scan": "complete"
+      }
+    },
+    {
+      "id": "COMBO-2",
+      "name": "无基线+注入→not-evaluated",
+      "status": "PASS",
+      "detail": {
+        "verdict": "not-evaluated",
+        "reason": "无可比公共基线，副本检测未实际评估"
+      }
+    }
+  ]
+}

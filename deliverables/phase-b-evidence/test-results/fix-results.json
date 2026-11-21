@@ -1,0 +1,333 @@
+{
+  "phase": "FIX",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "results": [
+    {
+      "id": "U-1",
+      "name": "业务文档3特征+hrHit→P1非P0",
+      "status": "PASS",
+      "detail": {
+        "risk": "P1",
+        "reason": "high-risk-path; classification=business-document; scan_status=full"
+      }
+    },
+    {
+      "id": "U-2",
+      "name": "业务文档4特征→P2",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "reason": "long-term-context-markers; classification=business-document; scan_status=full"
+      }
+    },
+    {
+      "id": "U-3",
+      "name": "普通文件2特征→P2",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2"
+      }
+    },
+    {
+      "id": "U-4",
+      "name": "普通文件1特征→非P2",
+      "status": "PASS",
+      "detail": {
+        "risk": "INFO"
+      }
+    },
+    {
+      "id": "U-5",
+      "name": "业务文档<4特征合法INFO保留reason",
+      "status": "PASS",
+      "detail": {
+        "risk": "INFO",
+        "reason": "business-doc-below-knowledge-threshold; classification=business-document; scan_status=full"
+      }
+    },
+    {
+      "id": "J-1",
+      "name": "copyAssessment与copyEvaluation内容一致",
+      "status": "PASS",
+      "detail": {
+        "ca": true,
+        "ce": true
+      }
+    },
+    {
+      "id": "J-2",
+      "name": "降级数组显式存在且无降级为[]",
+      "status": "PASS",
+      "detail": {
+        "dm": [],
+        "dt": []
+      }
+    },
+    {
+      "id": "J-3",
+      "name": "方法适用性字段与比较原因字段",
+      "status": "PASS",
+      "detail": {
+        "method_keys": [
+          "applicability",
+          "fingerprint",
+          "injected",
+          "methodStatus",
+          "reason",
+          "state"
+        ],
+        "cmp_keys": [
+          "baseline",
+          "methodReasons",
+          "methods",
+          "range",
+          "ratio",
+          "type"
+        ]
+      }
+    },
+    {
+      "id": "J-4",
+      "name": "四态取值合法",
+      "status": "PASS",
+      "detail": {
+        "verdict": "no-match-complete"
+      }
+    },
+    {
+      "id": "J-5",
+      "name": "覆盖率字段存在",
+      "status": "PASS",
+      "detail": {
+        "keys": [
+          "baselineBlocking",
+          "comparableBaselines",
+          "comparisons",
+          "completedPairs",
+          "coverageComplete",
+          "degradedBaselines",
+          "discoveryComplete",
+          "duplicateComparison",
+          "evaluatedMethods",
+          "failedMethods",
+          "matchRange",
+          "matchSource",
+          "matchType",
+          "methods",
+          "reason",
+          "requiredPairs",
+          "risk",
+          "similarity",
+          "targetBlocking",
+          "targetMethods",
+          "verdict"
+        ]
+      }
+    },
+    {
+      "id": "DEDUP-1",
+      "name": "注入失败进明细且唯一键不重复",
+      "status": "PASS",
+      "detail": {
+        "dm": [
+          {
+            "method": "normHash",
+            "scope": "target",
+            "objectPath": "tools/clean.json",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "AGENTS.md",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "README.md",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "BACKLOG.md",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "CHANGELOG.md",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "LICENSE",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          },
+          {
+            "method": "normHash",
+            "scope": "baseline",
+            "objectPath": "memory/MEMORY.md",
+            "state": "failed",
+            "injected": true,
+            "reason": "injected normalization failure (test)"
+          }
+        ],
+        "keys": [
+          [
+            true,
+            "target",
+            "tools/clean.json",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "AGENTS.md",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "README.md",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "BACKLOG.md",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "CHANGELOG.md",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "LICENSE",
+            "normHash"
+          ],
+          [
+            true,
+            "baseline",
+            "memory/MEMORY.md",
+            "normHash"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "DEDUP-2",
+      "name": "真实失败与注入失败分开保留",
+      "status": "PASS",
+      "detail": {
+        "real_count": 2,
+        "inj_count": 1
+      }
+    },
+    {
+      "id": "DEDUP-3",
+      "name": "注入不计入copyMethodFailures",
+      "status": "PASS",
+      "detail": {
+        "inj": 0,
+        "ok": 0
+      }
+    },
+    {
+      "id": "E1-1",
+      "name": "必需基线缺失被发现并记baseline-missing",
+      "status": "PASS",
+      "detail": {
+        "cats": [
+          "baseline-missing"
+        ],
+        "missing": 6
+      }
+    },
+    {
+      "id": "E1-2",
+      "name": "可选来源不存在不虚假缺失",
+      "status": "PASS",
+      "detail": {
+        "baseline_missing": 0
+      }
+    },
+    {
+      "id": "E1-3",
+      "name": "memory枚举失败与成功区分(成功场景无误报)",
+      "status": "PASS",
+      "detail": {
+        "success_enum_fail": false,
+        "nondir_enum_fail": false
+      }
+    },
+    {
+      "id": "BA-1",
+      "name": "合法not-applicable不阻断no-match-complete",
+      "status": "PASS",
+      "detail": {
+        "verdict": "no-match-complete",
+        "coverage": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "BA-2",
+      "name": "基线方法失败→baselineBlocking→indeterminate",
+      "status": "PASS",
+      "detail": {
+        "baselineBlocking": true,
+        "verdict": "indeterminate"
+      }
+    },
+    {
+      "id": "BA-3",
+      "name": "目标方法失败→targetBlocking→indeterminate",
+      "status": "PASS",
+      "detail": {
+        "targetBlocking": true,
+        "verdict": "indeterminate"
+      }
+    },
+    {
+      "id": "BA-4",
+      "name": "强匹配+注入失败→confirmed-copy优先",
+      "status": "PASS",
+      "detail": {
+        "verdict": "confirmed-copy",
+        "risk": "P1"
+      }
+    },
+    {
+      "id": "COV-1",
+      "name": "方法级覆盖率组合数>0且完成",
+      "status": "PASS",
+      "detail": {
+        "required": 12,
+        "completed": 12
+      }
+    }
+  ]
+}

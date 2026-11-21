@@ -1,0 +1,92 @@
+{
+  "phase": "C1",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "id": "C1-1",
+      "name": "hasKnowledge判定(普通文件>=2触发P2)",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "reason": "long-term-context-markers; classification=unknown; scan_status=full"
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "删除元描述对知识证据的抵消(新旧对比)",
+      "status": "PASS",
+      "detail": {
+        "old_risk": "INFO",
+        "new_risk": "P2",
+        "new_reason": "long-term-context-markers; classification=verified-project-file; scan_status=full"
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "普通文件阈值2保持不变",
+      "status": "PASS",
+      "detail": {
+        "one_risk": "INFO",
+        "two_risk": "P2"
+      }
+    },
+    {
+      "id": "C1-4",
+      "name": "业务文档阈值4保持不变",
+      "status": "PASS",
+      "detail": {
+        "biz2_risk": "INFO",
+        "biz2_reason": "business-doc-below-knowledge-threshold; classification=business-document; scan_status=full",
+        "biz4_risk": "P2"
+      }
+    },
+    {
+      "id": "C1-5",
+      "name": "元描述只进入basis不参与风险判定",
+      "status": "PASS",
+      "detail": {
+        "has_basis": true,
+        "basis": [
+          "第二类已核验项目文件分类：工具模板；依据：已核验的工具配置模板（分类仅作误报辅助，不豁免任何风险检测）",
+          "内容含项目知识特征词 4 处",
+          "正文含规则元描述词组 5 处（仅记录，不抵消知识证据、不参与风险判定）",
+          "副本检测四态=not-evaluated：无可比公共基线，副本检测未实际评估",
+          "Git 状态：untracked"
+        ],
+        "risk": "P2"
+      }
+    },
+    {
+      "id": "C1-6",
+      "name": "统一INFO门禁表述(非第一类统一/第一类保持不变)",
+      "status": "PASS",
+      "detail": {
+        "non_first_count": 3,
+        "non_first_distinct": [
+          "已核验为正常项目文件或运行数据，仅记录不清理；保留既有扫描盲区，不作为安全结论或私有记忆违规判定"
+        ],
+        "first_count": 6,
+        "first_distinct": [
+          "记录；如为预期修改无需处置"
+        ]
+      }
+    },
+    {
+      "id": "C1-7",
+      "name": "第一类文件提前返回逻辑保持不变",
+      "status": "PASS",
+      "detail": {
+        "normal": {
+          "risk": "INFO",
+          "class": "public-governance"
+        },
+        "oversize": {
+          "risk": "P2",
+          "scan": "over-size"
+        }
+      }
+    }
+  ]
+}
