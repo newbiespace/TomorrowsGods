@@ -1,0 +1,220 @@
+{
+  "total": 22,
+  "executed": 22,
+  "passed": 22,
+  "failed": 0,
+  "not_executed": 0,
+  "results": [
+    {
+      "id": "F01",
+      "name": "第二类精确路径含私有记忆特征被检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "class": "verified-project-file",
+        "reason": "long-term-context-markers; classification=verified-project-file; scan_status=full"
+      }
+    },
+    {
+      "id": "F02",
+      "name": "第二类路径模式含私有记忆特征被检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "reason": "long-term-context-markers; classification=verified-project-file; scan_status=full"
+      }
+    },
+    {
+      "id": "F03",
+      "name": "第二类文件含公共记忆副本被检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P1",
+        "match": "sha256-identical"
+      }
+    },
+    {
+      "id": "F04",
+      "name": "第二类文件名可疑特征被检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2"
+      }
+    },
+    {
+      "id": "F05",
+      "name": "第二类正常文件不误报",
+      "status": "PASS",
+      "detail": {
+        "risk": "INFO",
+        "class": "verified-project-file"
+      }
+    },
+    {
+      "id": "F06",
+      "name": "第二类无法读取保留盲区判P2",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "unparseable"
+      }
+    },
+    {
+      "id": "F07",
+      "name": "第二类超限保留盲区判P2",
+      "status": "PASS",
+      "detail": {
+        "risk": "P2",
+        "scan": "over-size"
+      }
+    },
+    {
+      "id": "G01",
+      "name": "已知目录 .workbuddy/memory 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G02",
+      "name": "已知目录 .workbuddy-ai/memory 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G03",
+      "name": "已知目录 .qoder/memory 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G04",
+      "name": "变体目录 .workbuddy2 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G05",
+      "name": "变体目录 .qoder-cn 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G06",
+      "name": "未知AI工具目录 .newai/memory 检出",
+      "status": "PASS",
+      "detail": {
+        "risk": "P0"
+      }
+    },
+    {
+      "id": "G07",
+      "name": "公共memory/不误判私有记忆",
+      "status": "PASS",
+      "detail": {
+        "memory/MEMORY.md": "INFO",
+        "memory/2026-11-19.md": "INFO"
+      }
+    },
+    {
+      "id": "G08",
+      "name": "Unity Runtime/Memory与游戏Codex资产不误报",
+      "status": "PASS",
+      "detail": {
+        "unity-project/Assets/Scripts/CodexEntry.cs": "INFO",
+        "unity-project/Assets/Art/ui_codex_childlike.png": "INFO"
+      }
+    },
+    {
+      "id": "H01",
+      "name": "正常文件哈希计算无降级",
+      "status": "PASS",
+      "detail": {
+        "degraded": 0,
+        "errors": 0
+      }
+    },
+    {
+      "id": "H02",
+      "name": "规范化哈希失败结构化记录",
+      "status": "PASS",
+      "detail": {
+        "degraded": 7,
+        "categories": [
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded"
+        ]
+      }
+    },
+    {
+      "id": "H03",
+      "name": "段落哈希失败结构化记录",
+      "status": "PASS",
+      "detail": {
+        "degraded": 7,
+        "categories": [
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded",
+          "copy-detection-degraded"
+        ]
+      }
+    },
+    {
+      "id": "H04",
+      "name": "降级记录准确且不中断扫描",
+      "status": "PASS",
+      "detail": {
+        "degraded": 14,
+        "msgs": 14,
+        "scan": "complete",
+        "samples": [
+          "公共副本检测能力下降（规范化指纹不可用）；不得据此判定文件安全"
+        ]
+      }
+    },
+    {
+      "id": "I01",
+      "name": "正常仓库repoPath非null",
+      "status": "PASS",
+      "detail": {
+        "repoPath": "C:\\Users\\H\\AppData\\Local\\Temp\\guard-mem-fix-20261119\\p2-repopath-normal"
+      }
+    },
+    {
+      "id": "I02",
+      "name": "带空格仓库路径repoPath正确",
+      "status": "PASS",
+      "detail": {
+        "repoPath": "C:\\Users\\H\\AppData\\Local\\Temp\\guard-mem-fix-20261119\\p2 repo path with spaces"
+      }
+    },
+    {
+      "id": "I03",
+      "name": "非git输入现有错误处理保留",
+      "status": "PASS",
+      "detail": {
+        "repoPathSet": true,
+        "branch": "(non-git or unknown)",
+        "gitError": true
+      }
+    }
+  ]
+}
