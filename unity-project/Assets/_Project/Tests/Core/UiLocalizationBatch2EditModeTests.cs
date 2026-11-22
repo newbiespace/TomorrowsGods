@@ -1,7 +1,10 @@
+using System.Linq;
 using MRS.Core;
+using MRS.Core.Assets;
 using MRS.Core.Chapter;
 using MRS.Core.Codex;
 using MRS.Core.Controls;
+using MRS.Core.Dialogue;
 using MRS.Core.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -180,6 +183,84 @@ namespace MRS.Tests.Core
             Assert.That(CodexUI.LocalizedBody(e), Is.EqualTo(body), $"{path} 正文显示值");
             Assert.That(CodexUI.BuildCodexUnlockToast(CodexUI.LocalizedTitle(e)),
                 Is.EqualTo("解锁新图鉴：" + title), $"{path} 解锁 Toast 前缀 + 本地化标题");
+        }
+
+        // ===== L10N-20：阿萤手册 Codex 资产与解锁接线 =====
+
+        [Test]
+        public void AyingSwineSenseEntry_DiscoveredViaAssetProvider_WithCanonicalContent()
+        {
+            var go = new GameObject("TestAssetProvider_L10N20");
+            var ap = go.AddComponent<AssetProvider>();
+            try
+            {
+                // 与 CodexLibrary.Reload 完全相同的加载路径（单例在 EditMode 禁用，改用组件实例）
+                var all = ap.LoadAllAssets<CodexEntry>();
+                Assert.That(all.Length, Is.GreaterThanOrEqualTo(6),
+                    "图鉴库应至少含 6 条 CodexEntry（5 既有 + 阿萤手册）");
+                Assert.That(all.Where(e => e != null).Select(e => e.id), Is.Unique,
+                    "图鉴 id 必须唯一");
+
+                var e = all.FirstOrDefault(x => x != null && x.id == "codex_note_animal_2");
+                Assert.That(e, Is.Not.Null, "加载路径应能发现 codex_note_animal_2");
+                Assert.That(e.category, Is.EqualTo(CodexCategory.Note), "应归科普手账分类");
+                Assert.That(e.noteCategory, Is.EqualTo(NoteCategory.Animal), "应归动物子类");
+                Assert.That(e.title, Is.EqualTo("手账·动物｜家猪的感官"), "标题应与定稿原文逐字一致");
+                Assert.That(e.body,
+                    Is.EqualTo("家猪嗅觉发达，嗅觉神经元数量约为人类的数倍；它们对陌生气味与突然的声音反应强烈。福利养殖建议提供可躲藏空间与垫料。"),
+                    "正文应与定稿原文逐字一致");
+                Assert.That(e.titleLocKey, Is.EqualTo("UI_CODEX_NOTE_SWINE_SENSE_TITLE"));
+                Assert.That(e.bodyLocKey, Is.EqualTo("UI_CODEX_NOTE_SWINE_SENSE_BODY"));
+                Assert.That(e.npcId, Is.Empty, "科普手账不引用 NPC");
+                Assert.That(e.npcName, Is.Empty, "科普手账不引用 NPC");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void AyingSwineSenseKeys_HitZhTable_AndDisplayOnCodexUI()
+        {
+            const string title = "手账·动物｜家猪的感官";
+            const string body =
+                "家猪嗅觉发达，嗅觉神经元数量约为人类的数倍；它们对陌生气味与突然的声音反应强烈。福利养殖建议提供可躲藏空间与垫料。";
+
+            Assert.That(L.Get("UI_CODEX_NOTE_SWINE_SENSE_TITLE", "__MISS__"), Is.EqualTo(title),
+                "标题 Key 应命中表中中文");
+            Assert.That(L.Get("UI_CODEX_NOTE_SWINE_SENSE_BODY", "__MISS__"), Is.EqualTo(body),
+                "正文 Key 应命中表中中文");
+
+            var e = Resources.Load<CodexEntry>("Codex/Codex_Note_Animal_2");
+            Assert.That(e, Is.Not.Null, "找不到 Codex_Note_Animal_2 资产");
+            Assert.That(CodexUI.LocalizedTitle(e), Is.EqualTo(title), "标题显示值");
+            Assert.That(CodexUI.LocalizedBody(e), Is.EqualTo(body), "正文显示值");
+            Assert.That(CodexUI.BuildCodexUnlockToast(CodexUI.LocalizedTitle(e)),
+                Is.EqualTo("解锁新图鉴：" + title), "解锁 Toast 前缀 + 本地化标题");
+        }
+
+        [Test]
+        public void Ch1F13Node_WiredToAyingCodex_WithoutTouchingOtherNodes()
+        {
+            var graph = Resources.Load<DialogueGraph>("Dialogue/DialogueGraph_ch1");
+            Assert.That(graph, Is.Not.Null, "DialogueGraph_ch1 无法从 Resources 载入");
+
+            var f13 = graph.GetNode("f13");
+            Assert.That(f13, Is.Not.Null, "找不到 f13 节点");
+            Assert.That(f13.collectCodexId, Is.EqualTo("codex_note_animal_2"),
+                "f13 应接线到阿萤手册条目");
+            // 剧本 §7.2 对白内容、说话人与跳转关系不得因接线改变
+            Assert.That(f13.speaker, Is.EqualTo("阿萤"));
+            Assert.That(f13.text,
+                Is.EqualTo("它闻不出味道。它能靠鼻子找到食物，也靠鼻子认出同类。"));
+            Assert.That(f13.nextNodeId, Is.EqualTo("f14"), "跳转关系不得改变");
+            Assert.That(f13.choices, Is.Null.Or.Empty, "f13 无选项，接线不得引入选项");
+
+            // 本轮只动 f13：相邻节点与其余节点不受影响
+            Assert.That(graph.GetNode("f12").collectCodexId, Is.Empty, "f12 不应被接线");
+            Assert.That(graph.GetNode("f14").collectCodexId, Is.Empty, "f14 不应被接线");
+            Assert.That(graph.GetNode("a04a").collectCodexId, Is.Empty, "a04a 不应被本轮接线");
         }
 
         private void AssertObjective(string stepId, string key, string chinese)

@@ -1440,7 +1440,7 @@ MonoBehaviour:
     jumpToGraphAddress: 
     jumpToNodeId: 
     nodeKind: 0
-    collectCodexId: 
+    collectCodexId: codex_note_animal_2
     diaryNote: "\u963F\u8424\u8BF4\uFF0C\u5B83\u95FB\u4E0D\u51FA\u5473\u3002\u4F46\u80FD\u9760\u9F3B\u2026"
     choices: []
   - nodeId: f14
