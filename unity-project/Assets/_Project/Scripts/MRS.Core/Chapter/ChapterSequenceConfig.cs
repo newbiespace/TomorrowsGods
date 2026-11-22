@@ -69,6 +69,8 @@ namespace MRS.Core.Chapter
         public bool setObjective;
         [Tooltip("追踪条文案。留空等于清空。")]
         public string objectiveText = "";
+        [Tooltip("目标文案的本地化 Key。留空或查表失败时显示 objectiveText 原文，不改变流程逻辑。")]
+        public string objectiveLocKey = "";
         public bool clearObjective;
 
         [Header("门控")]
@@ -102,6 +104,8 @@ namespace MRS.Core.Chapter
 
         public bool showToast;
         public string toastText = "";
+        [Tooltip("Toast 文案的本地化 Key。留空或查表失败时显示 toastText 原文，显示时长不受影响。")]
+        public string toastLocKey = "";
         public float toastDuration = 2.2f;
 
         public bool autoSave;
@@ -171,6 +175,9 @@ namespace MRS.Core.Chapter
         [Range(0f, 0.45f)] public float timeJumpFadeRatio = 0.35f;
 
         public string timeJumpTitle = "第二天清晨";
+
+        [Tooltip("过场标题的本地化 Key。留空或查表失败时显示 timeJumpTitle 原文。")]
+        public string timeJumpTitleLocKey = "";
 
         [Tooltip("可选的过场环境音。留空则只做视觉过场。")]
         public AudioClip timeJumpAmbient;

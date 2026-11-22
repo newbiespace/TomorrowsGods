@@ -219,12 +219,16 @@ namespace MRS.Core.UI
             _subscribedRunner = false;
         }
 
+        /// <summary>图鉴解锁 Toast 文案：仅静态前缀走本地化，name 仍用图鉴原来源。</summary>
+        public static string BuildCodexUnlockToast(string name)
+            => L.Get("UI_CH1_TOAST_CODEX_UNLOCK_PREFIX", "解锁新图鉴：") + name;
+
         /// <summary>对话里解锁了图鉴：即便手账关着也弹一句提示，并标记下次打开需刷新。</summary>
         private void OnCodexUnlocked(string id)
         {
             var e = CodexLibrary.Get(id);
             string name = e != null ? e.title : id;
-            ToastUI.Show("解锁新图鉴：" + name, 1.8f);
+            ToastUI.Show(BuildCodexUnlockToast(name), 1.8f);
             _dirty = true;
         }
 

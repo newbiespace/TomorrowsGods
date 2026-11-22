@@ -183,7 +183,7 @@ namespace MRS.Core.UI
             card.style.borderBottomColor = Border;
             scroll.Add(card);
 
-            var title = new Label(titleText);
+            var title = new Label(L.Get("UI_CH1_RESULT_TITLE", titleText));
             title.style.fontSize = 44f;
             title.style.color = TitleColor;
             title.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -191,7 +191,7 @@ namespace MRS.Core.UI
             title.style.marginBottom = 6f;
             card.Add(title);
 
-            var subtitle = new Label(subtitleText);
+            var subtitle = new Label(L.Get("UI_CH1_RESULT_SUBTITLE", subtitleText));
             subtitle.style.fontSize = 19f;
             subtitle.style.color = MutedColor;
             subtitle.style.unityTextAlign = TextAnchor.MiddleCenter;

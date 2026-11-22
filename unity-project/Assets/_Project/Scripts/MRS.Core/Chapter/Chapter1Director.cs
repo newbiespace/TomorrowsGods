@@ -247,7 +247,7 @@ namespace MRS.Core.Chapter
             if (a.setObjective)
             {
                 if (string.IsNullOrEmpty(a.objectiveText)) QuestTrackerUI.Clear();
-                else QuestTrackerUI.SetObjective(a.objectiveText);
+                else QuestTrackerUI.SetObjective(L.Get(a.objectiveLocKey, a.objectiveText));
             }
 
             if (a.clearObjective) QuestTrackerUI.Clear();
@@ -260,7 +260,7 @@ namespace MRS.Core.Chapter
             if (a.teleportToAnchor) TeleportToAnchor(a.anchorId);
 
             if (a.showToast && !string.IsNullOrEmpty(a.toastText))
-                ToastUI.Show(a.toastText, a.toastDuration);
+                ToastUI.Show(L.Get(a.toastLocKey, a.toastText), a.toastDuration);
 
             if (a.autoSave) MarkChapterCleared();
 
@@ -611,7 +611,7 @@ namespace MRS.Core.Chapter
             overlay.style.opacity = 0f;
             overlay.pickingMode = PickingMode.Ignore;
 
-            var label = new Label(Sequence.timeJumpTitle);
+            var label = new Label(L.Get(Sequence.timeJumpTitleLocKey, Sequence.timeJumpTitle));
             label.style.fontSize = 84f;
             label.style.color = new Color(0.95f, 0.93f, 0.88f, 1f);
             label.style.unityFontStyleAndWeight = FontStyle.Bold;

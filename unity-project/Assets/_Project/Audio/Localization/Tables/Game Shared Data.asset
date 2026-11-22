@@ -59,6 +59,42 @@ MonoBehaviour:
     m_Key: DLG_CH1_XIAOMAN_023
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000201
+    m_Key: UI_CH1_OBJECTIVE_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000202
+    m_Key: UI_CH1_OBJECTIVE_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000203
+    m_Key: UI_CH1_OBJECTIVE_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000204
+    m_Key: UI_CH1_TOAST_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000205
+    m_Key: UI_CH1_TOAST_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000206
+    m_Key: UI_CH1_TOAST_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000207
+    m_Key: UI_CH1_TIMEJUMP_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000208
+    m_Key: UI_CH1_RESULT_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000209
+    m_Key: UI_CH1_RESULT_SUBTITLE
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
