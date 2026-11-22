@@ -121,3 +121,14 @@
 
 - `unity-project/Assets/_Project/Scripts/MRS.EditorTools/Editor/Setup/SetupURP2D.cs` 第 11、16 行仍含旧 `Docs/` 路径注释（第 11 行指向 `Docs/30-技术/03-Unity技术栈方案（个人AI开发版）`，第 16 行指向 `Docs/90-技术规范/02`）。因 `AGENTS.md` §7 硬约束「不改 MRS.EditorTools/」，本批次（P3，2026-11-02）未予修正，登记为已知受保护残留；待未来解除该约束或统一处理路径引用时一并修正。
 - 本批次扫描（含 `git grep` 全仓 `.cs`/`.md`）未发现其他同类受保护残留（其余旧 `Docs/` 注释已于 P2 在 `MRS.Core` 内修正，不在 `MRS.EditorTools/` 下）。
+
+## 阶段 B 交付与公共记忆治理状态（2026-11-22 同步）
+
+- **公共记忆唯一化**：`memory/MEMORY.md`（长期）+ `memory/YYYY-MM-DD.md`（每日）是唯一公共记忆落点；AI 工具私有记忆禁止规则见 `AGENTS.md` §1/§1.2.1/§1.7。`TG-MEMORY-GOVERNANCE-01` 已把三份工程内私有记忆中的 8 条有效知识迁移到 `memory/2026-11-22.md`，详细盘点、对照表、自动写入检查与清理结果以该文件为准。
+- **B-G2 正式交付**：PR #3 已从 Draft 转 Ready 并在服务端合并，合并提交 `a78a6e1c72fcd4c04b1e969eb419d765ff85e093`；35 个证据文件进入远程 main，本轮只读复核 `deliverables/phase-b-evidence/` 共 35 个文件，`MANIFEST.sha256` 34/34 校验通过。B-G2 本地/远程分支、远程 `chore/unified-public-memory-governance`、残留远程跟踪引用均已清理；本地与远程当前仅保留 main。任务文本中「本地 main=`5ef7a9d`、远程 main=`a78a6e`」是下达时快照；本轮执行基线为本地 main 与 origin/main 同为 `a78a6e`，未执行 pull/reset/clean/stash。
+- **B-G1 与验收口径**：第②项真实基线失败补证已执行并归档至 `deliverables/phase-b-g1-supplement/`（4 个文件）；第①、③项在当前扫描器下仍为 `TECHNICALLY_BLOCKED`。93/93 保持「有条件通过」，不得改写为无条件通过。
+- **扫描器版本**：实际运行 RuleVersion 仍为 `guard-public-memory-readonly/1.1-fix`；已批准目标 `guard-public-memory-readonly/1.2-c1c3` 尚未实施（B-D2 / VERSION_PENDING）。工作树扫描器有未提交修改（SHA256 `98103889aad53513b271b32357f69aa93deaadde3053301124e1da6b4ee167f5`），不得据此宣布升版完成。
+- **轻量归档 CI 设计历史（未实施）**：B-G2-R5 提出独立 Python 标准库验证器、四层分离、Git blob 哈希、`pull_request` 触发、最小 token 与相对路径日志；R5-D1 增加六个信任边界方向（验证器来源、evidence-anchor 不可变信任锚、PR 上下文与 checkout、触发与三态、NUL 分隔 Git 解析、fail-closed 退出码/日志），并列出 main 无分支保护、无 Required Checks、正则漏报与 13 份路径隐私等残余风险。两者均为设计记录，尚未获代码实施授权，不得当作已上线能力。
+- **治理基础设施历史快照（2026-11-21）**：当时个人 Free + 私有仓库无法使用 protected branches；Actions 可用但无活动工作流、无自托管 runner，Unity 门禁因本机许可与 Unity 6 支持不足而停用。该快照未在本轮重新核验账号/配置，不作为当前事实。
+- **宿主自动记忆**：工程内没有发现自动写入私有记忆的脚本或配置；宿主级自动持久化在任务范围内无法关闭或验证，状态 `AUTO_PERSISTENCE_UNKNOWN`，不得宣称已永久禁用。防止重新生成的措施见 `memory/2026-11-22.md`。
+
