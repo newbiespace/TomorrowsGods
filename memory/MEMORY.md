@@ -124,7 +124,7 @@
 
 ## 阶段 B 交付与公共记忆治理状态（2026-11-22 同步）
 
-- **公共记忆唯一化**：`memory/MEMORY.md`（长期）+ `memory/YYYY-MM-DD.md`（每日）是唯一公共记忆落点；AI 工具私有记忆禁止规则见 `AGENTS.md` §1/§1.2.1/§1.7。`TG-MEMORY-GOVERNANCE-01` 已把三份工程内私有记忆中的 8 条有效知识迁移到 `memory/2026-11-22.md`，详细盘点、对照表、自动写入检查与清理结果以该文件为准。
+- **公共记忆唯一化**：`memory/MEMORY.md`（长期）+ `memory/YYYY-MM-DD.md`（每日）是唯一公共记忆落点；AI 工具私有记忆禁止规则见 `AGENTS.md` §1/§1.1/§1.2/§1.2.1。`TG-MEMORY-GOVERNANCE-01` 已把三份工程内私有记忆中的 8 条有效知识迁移到 `memory/2026-11-22.md`，详细盘点、对照表、自动写入检查与清理结果以该文件为准。
 - **B-G2 正式交付**：PR #3 已从 Draft 转 Ready 并在服务端合并，合并提交 `a78a6e1c72fcd4c04b1e969eb419d765ff85e093`；35 个证据文件进入远程 main，本轮只读复核 `deliverables/phase-b-evidence/` 共 35 个文件，`MANIFEST.sha256` 34/34 校验通过。B-G2 本地/远程分支、远程 `chore/unified-public-memory-governance`、残留远程跟踪引用均已清理；本地与远程当前仅保留 main。任务文本中「本地 main=`5ef7a9d`、远程 main=`a78a6e`」是下达时快照；本轮执行基线为本地 main 与 origin/main 同为 `a78a6e`，未执行 pull/reset/clean/stash。
 - **B-G1 与验收口径**：第②项真实基线失败补证已执行并归档至 `deliverables/phase-b-g1-supplement/`（4 个文件）；第①、③项在当前扫描器下仍为 `TECHNICALLY_BLOCKED`。93/93 保持「有条件通过」，不得改写为无条件通过。
 - **扫描器版本**：实际运行 RuleVersion 仍为 `guard-public-memory-readonly/1.1-fix`；已批准目标 `guard-public-memory-readonly/1.2-c1c3` 尚未实施（B-D2 / VERSION_PENDING）。工作树扫描器有未提交修改（SHA256 `98103889aad53513b271b32357f69aa93deaadde3053301124e1da6b4ee167f5`），不得据此宣布升版完成。
