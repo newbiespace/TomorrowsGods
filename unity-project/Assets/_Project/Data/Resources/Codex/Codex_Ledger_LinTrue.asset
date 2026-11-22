@@ -15,7 +15,9 @@ MonoBehaviour:
   id: codex_lin_true
   category: 0
   title: "\u6797\u963F\u5A46\u7684\u771F\u5B9E\u68A6\u60F3"
+  titleLocKey: UI_CODEX_LIN_TRUE_TITLE
   body: "\u5176\u5B9E\u5979\u771F\u6B63\u60F3\u8981\u7684\uFF0C\u662F\u5728\u81EA\u5DF1\u8FD8\u8BA4\u5F97\u6240\u6709\u4EBA\u7684\u65F6\u5019\uFF0C\u597D\u597D\u8BF4\u4E00\u6B21\u518D\u89C1\u3002"
+  bodyLocKey: UI_CODEX_LIN_TRUE_BODY
   npcId: npc_lin
   npcName: "\u6797\u963F\u5A46"
   ledgerKind: 1

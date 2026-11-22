@@ -15,7 +15,9 @@ MonoBehaviour:
   id: codex_note_animal_1
   category: 1
   title: "\u6E21\u9E26\u7684\u793C\u7269"
+  titleLocKey: UI_CODEX_NOTE_ANIMAL_1_TITLE
   body: "\u6E21\u9E26\u4F1A\u628A\u95EA\u4EAE\u7684\u4E1C\u897F\u85CF\u8D77\u6765\u5F53\u2018\u793C\u7269\u2019\u3002\u5B83\u4EEC\u80FD\u8BB0\u4F4F\u4E0A\u767E\u4E2A\u85CF\u98DF\u70B9\u957F\u8FBE\u6570\u6708\u3002"
+  bodyLocKey: UI_CODEX_NOTE_ANIMAL_1_BODY
   npcId: 
   npcName: 
   ledgerKind: 0

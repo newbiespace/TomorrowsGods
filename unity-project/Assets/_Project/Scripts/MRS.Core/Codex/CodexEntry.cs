@@ -60,8 +60,14 @@ namespace MRS.Core.Codex
         [Header("内容")]
         public string title;
 
+        [Tooltip("标题本地化 Key。留空时 UI 回退到 title 中文原文。")]
+        public string titleLocKey = "";
+
         [TextArea(3, 8)]
         public string body;
+
+        [Tooltip("正文本地化 Key。留空时 UI 回退到 body 中文原文。")]
+        public string bodyLocKey = "";
 
         [Header("图鉴（人物）")]
         [Tooltip("所属 NPC 的稳定 id，用于按人分组")]

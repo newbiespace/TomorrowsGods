@@ -219,15 +219,23 @@ namespace MRS.Core.UI
             _subscribedRunner = false;
         }
 
-        /// <summary>图鉴解锁 Toast 文案：仅静态前缀走本地化，name 仍用图鉴原来源。</summary>
+        /// <summary>图鉴解锁 Toast 文案：仅静态前缀走本地化，name 来自图鉴标题显示值。</summary>
         public static string BuildCodexUnlockToast(string name)
             => L.Get("UI_CH1_TOAST_CODEX_UNLOCK_PREFIX", "解锁新图鉴：") + name;
+
+        /// <summary>图鉴标题显示值：Key 命中走本地化，空 Key / 缺表一律回退资产中文原文。</summary>
+        public static string LocalizedTitle(CodexEntry e)
+            => e == null ? string.Empty : L.Get(e.titleLocKey, e.title);
+
+        /// <summary>图鉴正文显示值：Key 命中走本地化，空 Key / 缺表一律回退资产中文原文。</summary>
+        public static string LocalizedBody(CodexEntry e)
+            => e == null ? string.Empty : L.Get(e.bodyLocKey, e.body);
 
         /// <summary>对话里解锁了图鉴：即便手账关着也弹一句提示，并标记下次打开需刷新。</summary>
         private void OnCodexUnlocked(string id)
         {
             var e = CodexLibrary.Get(id);
-            string name = e != null ? e.title : id;
+            string name = e != null ? LocalizedTitle(e) : id;
             ToastUI.Show(BuildCodexUnlockToast(name), 1.8f);
             _dirty = true;
         }
@@ -789,7 +797,7 @@ namespace MRS.Core.UI
 
             if (unlocked)
             {
-                var head = new Label(e.title);
+                var head = new Label(LocalizedTitle(e));
                 head.style.fontSize = 20f;
                 head.style.color = Ink;
                 head.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -802,7 +810,7 @@ namespace MRS.Core.UI
                 kind.style.marginBottom = 6f;
                 card.Add(kind);
 
-                var bodyLabel = new Label(e.body);
+                var bodyLabel = new Label(LocalizedBody(e));
                 bodyLabel.style.fontSize = 16f;
                 bodyLabel.style.color = Ink;
                 bodyLabel.style.whiteSpace = WhiteSpace.Normal;

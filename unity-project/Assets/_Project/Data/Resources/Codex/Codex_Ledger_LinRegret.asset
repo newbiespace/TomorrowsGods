@@ -15,7 +15,9 @@ MonoBehaviour:
   id: codex_lin_regret
   category: 0
   title: "\u6797\u963F\u5A46\u7684\u9057\u61BE"
+  titleLocKey: UI_CODEX_LIN_REGRET_TITLE
   body: "\u90A3\u5E74\u51AC\u5929\uFF0C\u5979\u628A\u5B59\u5973\u6700\u7231\u7684\u7EA2\u56F4\u5DFE\u5F04\u4E22\u4E86\uFF0C\u81F3\u4ECA\u6CA1\u6562\u544A\u8BC9\u5979\u3002"
+  bodyLocKey: UI_CODEX_LIN_REGRET_BODY
   npcId: npc_lin
   npcName: "\u6797\u963F\u5A46"
   ledgerKind: 2

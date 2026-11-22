@@ -95,6 +95,46 @@ MonoBehaviour:
     m_Key: UI_CH1_RESULT_SUBTITLE
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000301
+    m_Key: UI_CODEX_LIN_SURFACE_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000302
+    m_Key: UI_CODEX_LIN_SURFACE_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000303
+    m_Key: UI_CODEX_LIN_TRUE_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000304
+    m_Key: UI_CODEX_LIN_TRUE_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000305
+    m_Key: UI_CODEX_LIN_REGRET_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000306
+    m_Key: UI_CODEX_LIN_REGRET_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000307
+    m_Key: UI_CODEX_NOTE_LIFE_1_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000308
+    m_Key: UI_CODEX_NOTE_LIFE_1_BODY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000309
+    m_Key: UI_CODEX_NOTE_ANIMAL_1_TITLE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000310
+    m_Key: UI_CODEX_NOTE_ANIMAL_1_BODY
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

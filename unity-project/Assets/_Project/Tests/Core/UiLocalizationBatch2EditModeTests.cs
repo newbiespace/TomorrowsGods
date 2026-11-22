@@ -1,5 +1,6 @@
 using MRS.Core;
 using MRS.Core.Chapter;
+using MRS.Core.Codex;
 using MRS.Core.Controls;
 using MRS.Core.UI;
 using NUnit.Framework;
@@ -85,6 +86,100 @@ namespace MRS.Tests.Core
             Assert.That(L.Get("UI_CH1_NOT_EXIST_TEST", "中文回退"), Is.EqualTo("中文回退"));
             Assert.That(L.Get(null, "中文回退"), Is.EqualTo("中文回退"));
             Assert.That(L.Get(string.Empty, "中文回退"), Is.EqualTo("中文回退"));
+        }
+
+        // ===== L10N-18：NPC / Codex 定向接入 =====
+
+        [Test]
+        public void NpcCodexEntries_HaveExpectedLocKeysAndUnchangedChinese()
+        {
+            AssertEntry("Codex/Codex_Ledger_LinSurface", "codex_lin_surface",
+                "UI_CODEX_LIN_SURFACE_TITLE", "林阿婆的表层愿望",
+                "UI_CODEX_LIN_SURFACE_BODY", "她说，最大的心愿是能再给孙女做一顿桂花糕。");
+            AssertEntry("Codex/Codex_Ledger_LinTrue", "codex_lin_true",
+                "UI_CODEX_LIN_TRUE_TITLE", "林阿婆的真实梦想",
+                "UI_CODEX_LIN_TRUE_BODY", "其实她真正想要的，是在自己还认得所有人的时候，好好说一次再见。");
+            AssertEntry("Codex/Codex_Ledger_LinRegret", "codex_lin_regret",
+                "UI_CODEX_LIN_REGRET_TITLE", "林阿婆的遗憾",
+                "UI_CODEX_LIN_REGRET_BODY", "那年冬天，她把孙女最爱的红围巾弄丢了，至今没敢告诉她。");
+            AssertEntry("Codex/Codex_Note_Life_1", "codex_note_life_1",
+                "UI_CODEX_NOTE_LIFE_1_TITLE", "衰老与记忆",
+                "UI_CODEX_NOTE_LIFE_1_BODY", "海马体随年龄萎缩，记忆会先褪去最近的、再褪去最远的——所以老人常记得年少，却忘了早饭。");
+            AssertEntry("Codex/Codex_Note_Animal_1", "codex_note_animal_1",
+                "UI_CODEX_NOTE_ANIMAL_1_TITLE", "渡鸦的礼物",
+                "UI_CODEX_NOTE_ANIMAL_1_BODY", "渡鸦会把闪亮的东西藏起来当‘礼物’。它们能记住上百个藏食点长达数月。");
+        }
+
+        [Test]
+        public void NpcCodexKeys_HitZhTableAndCodexUIUsesLocalizedValues()
+        {
+            AssertDisplay("Codex/Codex_Ledger_LinSurface", "UI_CODEX_LIN_SURFACE_TITLE", "林阿婆的表层愿望",
+                "UI_CODEX_LIN_SURFACE_BODY", "她说，最大的心愿是能再给孙女做一顿桂花糕。");
+            AssertDisplay("Codex/Codex_Ledger_LinTrue", "UI_CODEX_LIN_TRUE_TITLE", "林阿婆的真实梦想",
+                "UI_CODEX_LIN_TRUE_BODY", "其实她真正想要的，是在自己还认得所有人的时候，好好说一次再见。");
+            AssertDisplay("Codex/Codex_Ledger_LinRegret", "UI_CODEX_LIN_REGRET_TITLE", "林阿婆的遗憾",
+                "UI_CODEX_LIN_REGRET_BODY", "那年冬天，她把孙女最爱的红围巾弄丢了，至今没敢告诉她。");
+            AssertDisplay("Codex/Codex_Note_Life_1", "UI_CODEX_NOTE_LIFE_1_TITLE", "衰老与记忆",
+                "UI_CODEX_NOTE_LIFE_1_BODY", "海马体随年龄萎缩，记忆会先褪去最近的、再褪去最远的——所以老人常记得年少，却忘了早饭。");
+            AssertDisplay("Codex/Codex_Note_Animal_1", "UI_CODEX_NOTE_ANIMAL_1_TITLE", "渡鸦的礼物",
+                "UI_CODEX_NOTE_ANIMAL_1_BODY", "渡鸦会把闪亮的东西藏起来当‘礼物’。它们能记住上百个藏食点长达数月。");
+        }
+
+        [Test]
+        public void NpcCodexEmptyLocKey_FallsBackToAssetChinese()
+        {
+            var e = ScriptableObject.CreateInstance<CodexEntry>();
+            e.title = "原文标题";
+            e.body = "原文正文";
+            e.titleLocKey = "";
+            e.bodyLocKey = "";
+            Assert.That(CodexUI.LocalizedTitle(e), Is.EqualTo("原文标题"));
+            Assert.That(CodexUI.LocalizedBody(e), Is.EqualTo("原文正文"));
+            UnityEngine.Object.DestroyImmediate(e);
+        }
+
+        [Test]
+        public void OriginalTwentyKeys_StillHitZhTable()
+        {
+            string[] keys =
+            {
+                "DLG_CH1_XIAOMAN_008", "UI_CH1_HINT_INTERACT", "UI_CH1_TOAST_CODEX_UNLOCK_PREFIX",
+                "DLG_CH1_LIXIAO_002", "DLG_CH1_XIAOMAN_007", "DLG_CH1_LAOZHOU_002",
+                "DLG_CH1_LAOZHOU_004", "DLG_CH1_XIAODENG_005", "DLG_CH1_XIAODENG_012",
+                "DLG_CH1_AYING_002", "DLG_CH1_XIAOMAN_023", "UI_CH1_OBJECTIVE_001",
+                "UI_CH1_OBJECTIVE_002", "UI_CH1_OBJECTIVE_003", "UI_CH1_TOAST_001",
+                "UI_CH1_TOAST_002", "UI_CH1_TOAST_003", "UI_CH1_TIMEJUMP_TITLE",
+                "UI_CH1_RESULT_TITLE", "UI_CH1_RESULT_SUBTITLE",
+            };
+            Assert.That(keys.Length, Is.EqualTo(20));
+            foreach (var key in keys)
+                Assert.That(L.Get(key, "__MISS__"), Is.Not.EqualTo("__MISS__"), $"原 Key 回归：{key}");
+        }
+
+        private static void AssertEntry(string path, string id, string titleKey, string title,
+            string bodyKey, string body)
+        {
+            var e = Resources.Load<CodexEntry>(path);
+            Assert.That(e, Is.Not.Null, $"找不到 CodexEntry：{path}");
+            Assert.That(e.id, Is.EqualTo(id), $"{path} id 不应变化");
+            Assert.That(e.title, Is.EqualTo(title), $"{path} 中文标题不应变化");
+            Assert.That(e.body, Is.EqualTo(body), $"{path} 中文正文不应变化");
+            Assert.That(e.titleLocKey, Is.EqualTo(titleKey), $"{path} titleLocKey");
+            Assert.That(e.bodyLocKey, Is.EqualTo(bodyKey), $"{path} bodyLocKey");
+        }
+
+        private static void AssertDisplay(string path, string titleKey, string title,
+            string bodyKey, string body)
+        {
+            Assert.That(L.Get(titleKey, "__MISS__"), Is.EqualTo(title), $"{titleKey} 中文命中");
+            Assert.That(L.Get(bodyKey, "__MISS__"), Is.EqualTo(body), $"{bodyKey} 中文命中");
+
+            var e = Resources.Load<CodexEntry>(path);
+            Assert.That(e, Is.Not.Null, $"找不到 CodexEntry：{path}");
+            Assert.That(CodexUI.LocalizedTitle(e), Is.EqualTo(title), $"{path} 标题显示值");
+            Assert.That(CodexUI.LocalizedBody(e), Is.EqualTo(body), $"{path} 正文显示值");
+            Assert.That(CodexUI.BuildCodexUnlockToast(CodexUI.LocalizedTitle(e)),
+                Is.EqualTo("解锁新图鉴：" + title), $"{path} 解锁 Toast 前缀 + 本地化标题");
         }
 
         private void AssertObjective(string stepId, string key, string chinese)

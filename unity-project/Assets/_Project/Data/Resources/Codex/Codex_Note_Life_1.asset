@@ -15,7 +15,9 @@ MonoBehaviour:
   id: codex_note_life_1
   category: 1
   title: "\u8870\u8001\u4E0E\u8BB0\u5FC6"
+  titleLocKey: UI_CODEX_NOTE_LIFE_1_TITLE
   body: "\u6D77\u9A6C\u4F53\u968F\u5E74\u9F84\u840E\u7F29\uFF0C\u8BB0\u5FC6\u4F1A\u5148\u892A\u53BB\u6700\u8FD1\u7684\u3001\u518D\u892A\u53BB\u6700\u8FDC\u7684\u2014\u2014\u6240\u4EE5\u8001\u4EBA\u5E38\u8BB0\u5F97\u5E74\u5C11\uFF0C\u5374\u5FD8\u4E86\u65E9\u996D\u3002"
+  bodyLocKey: UI_CODEX_NOTE_LIFE_1_BODY
   npcId: 
   npcName: 
   ledgerKind: 0
