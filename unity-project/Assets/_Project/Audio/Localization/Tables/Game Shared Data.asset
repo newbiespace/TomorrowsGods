@@ -27,6 +27,38 @@ MonoBehaviour:
     m_Key: UI_CH1_TOAST_CODEX_UNLOCK_PREFIX
     m_Metadata:
       m_Items: []
+  - m_Id: 3000000101
+    m_Key: DLG_CH1_LIXIAO_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000102
+    m_Key: DLG_CH1_XIAOMAN_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000103
+    m_Key: DLG_CH1_LAOZHOU_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000104
+    m_Key: DLG_CH1_LAOZHOU_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000105
+    m_Key: DLG_CH1_XIAODENG_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000106
+    m_Key: DLG_CH1_XIAODENG_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000107
+    m_Key: DLG_CH1_AYING_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000000108
+    m_Key: DLG_CH1_XIAOMAN_023
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

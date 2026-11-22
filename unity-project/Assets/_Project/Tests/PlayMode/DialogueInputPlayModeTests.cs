@@ -292,6 +292,91 @@ namespace MRS.Tests.PlayMode
                 $"f13 正文高度超过文本列，可能被裁切：label={bound.height}, parent={parent.height}");
         }
 
+        // ============ 独立长文本显示压力测试（L10N-12 恢复，与 f13 正典短文本测试互不替代） ============
+
+        /// <summary>
+        /// 合成中文长文本压力场景：用只在内存里存在的临时图注入 Runner，
+        /// 不修改第一章定稿剧本、不修改正式 CSV / DialogueGraph 资产、不改 UI 布局。
+        /// 覆盖连续中文、中文标点、显式换行、自动折行、打字机逐字显示、
+        /// 面板/屏幕边界与整句完整显示。上面 f13 用例只守正典短文本，不能替代本例。
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SyntheticLongText_DisplaysFully_WithoutClippingOrOverflow()
+        {
+            const string stressNodeId = "L10N12_STRESS";
+            const string synthetic =
+                "夜里的巷子很长，风从墙缝里挤进来，带着潮气和旧木头的味道。" +
+                "小满把外套裹紧了一些，低头看着脚下的影子——它一会儿被路灯拉长，" +
+                "一会儿又缩回鞋边，像一只不肯跟得太近的小动物。\n" +
+                "她想起爷爷说过的话：「有些东西你追着它跑，它反而跑得更快；" +
+                "你停下来，把它放在手心里，它才肯告诉你名字。」" +
+                "于是她真的停了下来，数了数自己的呼吸：一、二、三……";
+
+            yield return OpenDialogueScene();
+
+            var syntheticGraph = ScriptableObject.CreateInstance<DialogueGraph>();
+            syntheticGraph.graphAddress = "game/dialogue/l10n12_stress";
+            syntheticGraph.nodes = new List<DialogueNode>
+            {
+                new DialogueNode { nodeId = stressNodeId, speaker = "", text = synthetic, locKey = "" }
+            };
+            _runner.SetGraphProvider(new SyntheticGraphProvider(syntheticGraph));
+            _runner.StartDialogueAt(syntheticGraph.graphAddress, stressNodeId);
+
+            Assert.That(_runner.CurrentNode, Is.Not.Null, "合成图节点没能启动");
+            Assert.That(_runner.CurrentNode.text, Is.EqualTo(synthetic), "Runner 读到的不是合成文本");
+
+            // 打字机：中途至少观察到一帧「已显示部分字符、但还不是全文」。
+            bool sawPartial = false;
+            double partialDeadline = Time.realtimeSinceStartupAsDouble + WaitTimeoutSeconds;
+            while (Time.realtimeSinceStartupAsDouble < partialDeadline)
+            {
+                string shown = ContentText();
+                if (shown.Length > 0 && shown.Length < synthetic.Length) { sawPartial = true; break; }
+                yield return null;
+            }
+            Assert.That(sawPartial, Is.True, "没有观察到打字机逐字显示（瞬间全文或直接截断）");
+
+            // 长文本约 150 字 × 0.035s/字，放宽等待窗口；只等自然打完，不按空格补全。
+            Label label = ContentLabel();
+            yield return WaitUntil(() => label.text == synthetic && Root().resolvedStyle.width > 1f,
+                "合成长文本显示完整并排版", 15f);
+
+            int stable = 0;
+            double stableDeadline = Time.realtimeSinceStartupAsDouble + 5f;
+            while (stable < 2)
+            {
+                yield return null;
+                if (Time.realtimeSinceStartupAsDouble > stableDeadline)
+                    Assert.That(stable, Is.AtLeast(2), "长文本显示完整后仍在抖动");
+                stable = label.text == synthetic ? stable + 1 : 0;
+            }
+
+            // 完整文本、保留换行、自动折行、面板/屏幕边界、父容器不裁切。
+            Assert.That(label.text, Is.EqualTo(synthetic), "长文本被截断或补全异常");
+            Assert.That(label.text.Contains("\n"), Is.True, "合成文本里的换行没有保留");
+            Rect root = Root().worldBound;
+            Rect bound = label.worldBound;
+            Assert.That(bound.width > 1f && bound.height > label.resolvedStyle.fontSize * 2f,
+                $"长文本没有自动折行：label={bound}, fontSize={label.resolvedStyle.fontSize}");
+            Assert.That(bound.x >= root.x - 1f && bound.xMax <= root.xMax + 1f,
+                $"长文本横向溢出面板：label={bound}, root={root}");
+            Assert.That(bound.y >= root.y - 1f && bound.yMax <= root.yMax + 1f,
+                $"长文本纵向溢出面板：label={bound}, root={root}");
+            Rect parent = label.parent.worldBound;
+            Assert.That(bound.height <= parent.height + 1f,
+                $"长文本高度超过文本列，可能被裁切：label={bound.height}, parent={parent.height}");
+        }
+
+        /// <summary>仅供长文本压力用例使用的内存图寻址器；不读盘、不写盘、不进正式图库。</summary>
+        private sealed class SyntheticGraphProvider : IDialogueGraphProvider
+        {
+            private readonly DialogueGraph _graph;
+            public SyntheticGraphProvider(DialogueGraph graph) { _graph = graph; }
+            public DialogueGraph Resolve(string address) =>
+                string.Equals(address, _graph.graphAddress, StringComparison.Ordinal) ? _graph : null;
+        }
+
         // ============ 场景与输入驱动 ============
 
         /// <summary>
@@ -485,12 +570,12 @@ namespace MRS.Tests.PlayMode
             return point;
         }
 
-        private IEnumerator WaitUntil(Func<bool> condition, string what)
+        private IEnumerator WaitUntil(Func<bool> condition, string what, double timeoutSeconds = WaitTimeoutSeconds)
         {
-            double deadline = Time.realtimeSinceStartupAsDouble + WaitTimeoutSeconds;
+            double deadline = Time.realtimeSinceStartupAsDouble + timeoutSeconds;
             while (!condition() && Time.realtimeSinceStartupAsDouble < deadline)
                 yield return null;
-            Assert.That(condition(), Is.True, $"等待超时（{WaitTimeoutSeconds}s）：{what}");
+            Assert.That(condition(), Is.True, $"等待超时（{timeoutSeconds}s）：{what}");
         }
 
         // ============ 从元素树读「玩家看到的东西」 ============
