@@ -56,3 +56,21 @@
 - 扫描器 `286f7bca7fa794c5ccc003e42f860a2d55a18097d66b22bcf26c6719fa7305d0`；设计文档 `3ea2abbc980213cbfb9dc1fee8029b78ab5f8c303204f0c508f6e84f819f70d1` —— 均仍为未提交修改，哈希不变。
 - `LocalizationSource.csv`、`CONTENT_CONFLICTS.md`、六份 Unity CSV、`DialogueGraph_ch1.asset`、`L.cs`、`CsvImporter.cs` 哈希未变。
 - `main` / HEAD `c946a99db2c0a1108b43476a44695a6bec6cb594`；暂存区 0；工作区仅上述 2 份受保护文件（另加本报告为新增未跟踪文件）。`origin/main...main` = `0 4`（behind 0 / ahead 4），未执行任何远程操作。
+
+## 6. Batch B 归档记录（D2 有条件批准）
+
+依据：`CH01_L10N_APPROVAL_MINUTES_PENDING.md` D2（FormalDecision `APPROVED_WITH_CONDITIONS`，审批人 Nook，决定日期 2026-11-23，EvidenceReference `ChatGPT裁决`，依据提交 `6444d8c`）及 `TG-CH01-L10N-32` 独立实施授权。独立签署凭据仍为 `SIGNATURE_EVIDENCE_PENDING`，本记录不构成 Nook 的电子签名或工程实施授权。本轮仅按授权执行 Batch B，不改变 D3 / D4 决定或其他事项权限。
+
+归档对象（两条历史设计候选，原始中文 / 来源 / 审计证据原样保留）：
+
+| Key | 原始中文（不改写） | SourceAsset | Context | 归档状态 |
+|---|---|---|---|---|
+| `UI_CH1_TOAST_CODEX_XIAOMAN_SURFACE` | 图鉴·小满：表面愿望 已解锁 | `docs/50-剧本/01-第1章完整剧本-小猪的新房.md` | `CH1;line=104;type=图鉴解锁 Toast;玩家可见;非内部设计备注` | `ARCHIVED_APPROVED`（已获 D2 有条件批准，归档为历史设计候选） |
+| `UI_CH1_TOAST_CODEX_GAIN` | 科普手账 +1 · 动物 | `docs/50-剧本/01-第1章完整剧本-小猪的新房.md` | `CH1;line=313;type=手账获取 Toast;玩家可见;非内部设计备注` | `ARCHIVED_APPROVED`（已获 D2 有条件批准，归档为历史设计候选） |
+
+归档口径与边界：
+- 两条候选标记为**已获归档批准的历史设计候选**；`LocalizationSource.csv` 历史行不删除，原始中文、SourceAsset 与 Context 不改写。§1 第 3、12 行及分类计数（A 0 / B 5 / C 3 / D 1 / E 4）保持不变，仅以本节追加可追溯归档状态。
+- **原固定文案未逐字实现**：运行时无该两句的调用点。通用 Codex 解锁 Toast（`CodexUI.OnCodexUnlocked` + `UI_CH1_TOAST_CODEX_UNLOCK_PREFIX` + 动态 `name`）仅构成**功能覆盖**，与候选固定文案**不逐字等价**，不得据此认定原文案已实现或已本地化。
+- 不新增、不重命名 String Table Key；Game String Table 现有 Key 与 `m_Id` 保持不变。不修改 Codex、ToastUI 或任何 Unity 代码与资源。
+- 不涉及 `UI_CH1_TOAST_RELATION_UNLOCK`（D3 `DEFERRED`），不涉及四条 `CANON_PENDING` UI/NARR 候选（D4），不启动 Batch C。
+- 本轮仅更新本归档记录，未创建重复审批文件或新报告；未执行 Git 提交、推送或远程操作。
