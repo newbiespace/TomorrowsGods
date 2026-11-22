@@ -1,0 +1,777 @@
+{
+  "test": "PHASE-B-G1-03 item(2): strong-match + REAL baseline method failure",
+  "fixture_path": "C:\\Users\\H\\AppData\\Local\\Temp\\guard-c1c3-test-20261119\\fixcases\\b_g1_02",
+  "scanner": "D:\\Work\\GitHub\\Tomorrow-s-Gods\\tools\\guard-public-memory-readonly.ps1",
+  "command": [
+    "powershell.exe",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "D:\\Work\\GitHub\\Tomorrow-s-Gods\\tools\\guard-public-memory-readonly.ps1",
+    "-Path",
+    "C:\\Users\\H\\AppData\\Local\\Temp\\guard-c1c3-test-20261119\\fixcases\\b_g1_02",
+    "-Json"
+  ],
+  "inject_env_used": false,
+  "target_finding": {
+    "path": "tools/copy.json",
+    "classification": "verified-project-file",
+    "riskLevel": "P1",
+    "scanStatus": "full",
+    "gitState": "untracked",
+    "basis": [
+      "第二类已核验项目文件分类：工具模板；依据：已核验的工具配置模板（分类仅作误报辅助，不豁免任何风险检测）",
+      "公共记忆副本命中：sha256-identical 来源 CHANGELOG.md 相似度 1",
+      "副本检测四态=confirmed-copy：强匹配副本 sha256-identical 来源 CHANGELOG.md",
+      "Git 状态：untracked"
+    ],
+    "reason": "public-copy:sha256-identical; classification=verified-project-file; scan_status=full",
+    "needsManualReview": true,
+    "suggestion": "疑似公共记忆私有副本，人工核验（合法备份/导出不自动判违规）",
+    "matchType": "sha256-identical",
+    "matchSource": "CHANGELOG.md",
+    "matchRange": "whole-file",
+    "similarity": 1,
+    "copyAssessment": {
+      "verdict": "confirmed-copy",
+      "risk": "P1",
+      "reason": "强匹配副本 sha256-identical 来源 CHANGELOG.md",
+      "targetMethods": {
+        "sha256": "ok",
+        "normHash": "ok",
+        "paragraphHashes": "ok"
+      },
+      "methods": {
+        "sha256": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "658cc2a98c2ba732675f0ee54ca07f5d9b849ad74a58da9f4073f58f9beb29f1"
+        },
+        "normHash": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "7e514f60d25d650ee2b2aaac8a397b93ad05e9abb353c4c2d6ba0aec3640caf9"
+        },
+        "paragraphHashes": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "set:count=1"
+        }
+      },
+      "comparisons": [
+        {
+          "baseline": "AGENTS.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "failed",
+            "paragraphHashes": "failed"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": null
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "README.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "BACKLOG.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "CHANGELOG.md",
+          "methods": {
+            "sha256": "match",
+            "normHash": "match",
+            "paragraphHashes": "no-match"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": null
+          },
+          "type": "sha256-identical",
+          "ratio": 1,
+          "range": "whole-file"
+        },
+        {
+          "baseline": "LICENSE",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "memory/MEMORY.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        }
+      ],
+      "matchType": "sha256-identical",
+      "matchSource": "CHANGELOG.md",
+      "matchRange": "whole-file",
+      "similarity": 1,
+      "evaluatedMethods": 3,
+      "comparableBaselines": 6,
+      "failedMethods": 0,
+      "degradedBaselines": 1,
+      "requiredPairs": 12,
+      "completedPairs": 12,
+      "coverageComplete": true,
+      "targetBlocking": false,
+      "baselineBlocking": true,
+      "duplicateComparison": false,
+      "discoveryComplete": true
+    },
+    "copyEvaluation": {
+      "verdict": "confirmed-copy",
+      "risk": "P1",
+      "reason": "强匹配副本 sha256-identical 来源 CHANGELOG.md",
+      "targetMethods": {
+        "sha256": "ok",
+        "normHash": "ok",
+        "paragraphHashes": "ok"
+      },
+      "methods": {
+        "sha256": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "658cc2a98c2ba732675f0ee54ca07f5d9b849ad74a58da9f4073f58f9beb29f1"
+        },
+        "normHash": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "7e514f60d25d650ee2b2aaac8a397b93ad05e9abb353c4c2d6ba0aec3640caf9"
+        },
+        "paragraphHashes": {
+          "state": "ok",
+          "injected": false,
+          "applicability": "applicable",
+          "reason": "",
+          "methodStatus": "comparable",
+          "fingerprint": "set:count=1"
+        }
+      },
+      "comparisons": [
+        {
+          "baseline": "AGENTS.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "failed",
+            "paragraphHashes": "failed"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": null
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "README.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "BACKLOG.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "CHANGELOG.md",
+          "methods": {
+            "sha256": "match",
+            "normHash": "match",
+            "paragraphHashes": "no-match"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": null
+          },
+          "type": "sha256-identical",
+          "ratio": 1,
+          "range": "whole-file"
+        },
+        {
+          "baseline": "LICENSE",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        },
+        {
+          "baseline": "memory/MEMORY.md",
+          "methods": {
+            "sha256": "no-match",
+            "normHash": "no-match",
+            "paragraphHashes": "not-applicable"
+          },
+          "methodReasons": {
+            "sha256": null,
+            "normHash": null,
+            "paragraphHashes": "no-paragraph-unit"
+          },
+          "type": null,
+          "ratio": 0,
+          "range": null
+        }
+      ],
+      "matchType": "sha256-identical",
+      "matchSource": "CHANGELOG.md",
+      "matchRange": "whole-file",
+      "similarity": 1,
+      "evaluatedMethods": 3,
+      "comparableBaselines": 6,
+      "failedMethods": 0,
+      "degradedBaselines": 1,
+      "requiredPairs": 12,
+      "completedPairs": 12,
+      "coverageComplete": true,
+      "targetBlocking": false,
+      "baselineBlocking": true,
+      "duplicateComparison": false,
+      "discoveryComplete": true
+    },
+    "copyDegradedMethods": [
+      {
+        "method": "normHash",
+        "scope": "baseline",
+        "objectPath": "AGENTS.md",
+        "state": "failed",
+        "injected": false,
+        "reason": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”"
+      },
+      {
+        "method": "paragraphHashes",
+        "scope": "baseline",
+        "objectPath": "AGENTS.md",
+        "state": "failed",
+        "injected": false,
+        "reason": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”"
+      }
+    ],
+    "copyDegradedTargets": [
+      {
+        "targetPath": "tools/copy.json",
+        "baselinePath": "AGENTS.md",
+        "method": "normHash",
+        "state": "failed",
+        "scope": "baseline",
+        "injected": false
+      },
+      {
+        "targetPath": "tools/copy.json",
+        "baselinePath": "AGENTS.md",
+        "method": "paragraphHashes",
+        "state": "failed",
+        "scope": "baseline",
+        "injected": false
+      }
+    ]
+  },
+  "copyAssessment": {
+    "verdict": "confirmed-copy",
+    "risk": "P1",
+    "reason": "强匹配副本 sha256-identical 来源 CHANGELOG.md",
+    "targetMethods": {
+      "sha256": "ok",
+      "normHash": "ok",
+      "paragraphHashes": "ok"
+    },
+    "methods": {
+      "sha256": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "658cc2a98c2ba732675f0ee54ca07f5d9b849ad74a58da9f4073f58f9beb29f1"
+      },
+      "normHash": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "7e514f60d25d650ee2b2aaac8a397b93ad05e9abb353c4c2d6ba0aec3640caf9"
+      },
+      "paragraphHashes": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "set:count=1"
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "AGENTS.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "failed",
+          "paragraphHashes": "failed"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": null
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "README.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "BACKLOG.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "CHANGELOG.md",
+        "methods": {
+          "sha256": "match",
+          "normHash": "match",
+          "paragraphHashes": "no-match"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": null
+        },
+        "type": "sha256-identical",
+        "ratio": 1,
+        "range": "whole-file"
+      },
+      {
+        "baseline": "LICENSE",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "memory/MEMORY.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      }
+    ],
+    "matchType": "sha256-identical",
+    "matchSource": "CHANGELOG.md",
+    "matchRange": "whole-file",
+    "similarity": 1,
+    "evaluatedMethods": 3,
+    "comparableBaselines": 6,
+    "failedMethods": 0,
+    "degradedBaselines": 1,
+    "requiredPairs": 12,
+    "completedPairs": 12,
+    "coverageComplete": true,
+    "targetBlocking": false,
+    "baselineBlocking": true,
+    "duplicateComparison": false,
+    "discoveryComplete": true
+  },
+  "copyEvaluation": {
+    "verdict": "confirmed-copy",
+    "risk": "P1",
+    "reason": "强匹配副本 sha256-identical 来源 CHANGELOG.md",
+    "targetMethods": {
+      "sha256": "ok",
+      "normHash": "ok",
+      "paragraphHashes": "ok"
+    },
+    "methods": {
+      "sha256": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "658cc2a98c2ba732675f0ee54ca07f5d9b849ad74a58da9f4073f58f9beb29f1"
+      },
+      "normHash": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "7e514f60d25d650ee2b2aaac8a397b93ad05e9abb353c4c2d6ba0aec3640caf9"
+      },
+      "paragraphHashes": {
+        "state": "ok",
+        "injected": false,
+        "applicability": "applicable",
+        "reason": "",
+        "methodStatus": "comparable",
+        "fingerprint": "set:count=1"
+      }
+    },
+    "comparisons": [
+      {
+        "baseline": "AGENTS.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "failed",
+          "paragraphHashes": "failed"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": null
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "README.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "BACKLOG.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "CHANGELOG.md",
+        "methods": {
+          "sha256": "match",
+          "normHash": "match",
+          "paragraphHashes": "no-match"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": null
+        },
+        "type": "sha256-identical",
+        "ratio": 1,
+        "range": "whole-file"
+      },
+      {
+        "baseline": "LICENSE",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      },
+      {
+        "baseline": "memory/MEMORY.md",
+        "methods": {
+          "sha256": "no-match",
+          "normHash": "no-match",
+          "paragraphHashes": "not-applicable"
+        },
+        "methodReasons": {
+          "sha256": null,
+          "normHash": null,
+          "paragraphHashes": "no-paragraph-unit"
+        },
+        "type": null,
+        "ratio": 0,
+        "range": null
+      }
+    ],
+    "matchType": "sha256-identical",
+    "matchSource": "CHANGELOG.md",
+    "matchRange": "whole-file",
+    "similarity": 1,
+    "evaluatedMethods": 3,
+    "comparableBaselines": 6,
+    "failedMethods": 0,
+    "degradedBaselines": 1,
+    "requiredPairs": 12,
+    "completedPairs": 12,
+    "coverageComplete": true,
+    "targetBlocking": false,
+    "baselineBlocking": true,
+    "duplicateComparison": false,
+    "discoveryComplete": true
+  },
+  "stats": {
+    "scanTime": "2026-11-21T20:41:38.6923633+08:00",
+    "repoPath": "C:\\Users\\H\\AppData\\Local\\Temp\\guard-c1c3-test-20261119\\fixcases\\b_g1_02",
+    "branch": "(non-git or unknown)",
+    "ruleVersion": "guard-public-memory-readonly/1.1-fix",
+    "parameters": {
+      "maxContentBytes": 1048576,
+      "maxDepth": 6,
+      "maxFileCount": 50000,
+      "maxExecutionTimeSec": 180,
+      "deepScanHighRisk": false
+    },
+    "totalFiles": 7,
+    "fullyScanned": 6,
+    "metadataScanned": 0,
+    "notScanned": 1,
+    "unparseable": 1,
+    "overSizeLimit": 0,
+    "overDepthDirs": 0,
+    "excludedDirs": 1,
+    "scanComplete": false,
+    "scanStatus": "partial",
+    "scanStatusReason": "实际副本检测降级：存在方法失败或基线指纹缺失，副本检测覆盖不完整",
+    "timeLimitReached": false,
+    "fileCountLimitReached": false,
+    "enumerationFailures": 0,
+    "scanErrors": 3,
+    "unscannedRanges": 1,
+    "copyDetectionDegraded": 0,
+    "copyMethodFailures": 0,
+    "copyVerdicts": {
+      "confirmedCopy": 1,
+      "noMatchComplete": 0,
+      "indeterminate": 0,
+      "notEvaluated": 0
+    },
+    "baselineRequiredMissing": 0,
+    "baselineEnumFailure": 0,
+    "baselineMethodFailed": 2,
+    "baselineDiscoveryComplete": true,
+    "gitOptionalLocksRestored": true,
+    "p0": 0,
+    "p1": 1,
+    "p2": 1,
+    "info": 5
+  },
+  "scan_errors": [
+    {
+      "category": "git-info-unavailable",
+      "target": "C:\\Users\\H\\AppData\\Local\\Temp\\guard-c1c3-test-20261119\\fixcases\\b_g1_02",
+      "message": "fatal: not a git repository (or any of the parent directories): .git",
+      "impact": "Git 状态仅能作为辅助证据；不据此判定文件安全"
+    },
+    {
+      "category": "baseline-decode-failed",
+      "target": "AGENTS.md",
+      "message": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”",
+      "impact": "公共副本基线缺少该文件的三方法指纹；副本检测覆盖率下降"
+    },
+    {
+      "category": "file-parse-failed",
+      "target": "AGENTS.md",
+      "message": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”",
+      "impact": "内容未完整扫描；不得按 INFO 或安全文件处理"
+    }
+  ],
+  "real_baseline_failures": [
+    {
+      "method": "normHash",
+      "scope": "baseline",
+      "objectPath": "AGENTS.md",
+      "state": "failed",
+      "injected": false,
+      "reason": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”"
+    },
+    {
+      "method": "paragraphHashes",
+      "scope": "baseline",
+      "objectPath": "AGENTS.md",
+      "state": "failed",
+      "injected": false,
+      "reason": "使用“1”个参数调用“GetString”时发生异常:“无法将位于索引 -1 处的字节 [81] 由指定的代码页转换为 Unicode。”"
+    }
+  ],
+  "checks": {
+    "C1_verdict_confirmed_copy": true,
+    "C2_risk_P1": true,
+    "C3_real_baseline_fail_recorded_injected_false": true,
+    "C4_degraded_baselines_reflect": true,
+    "C5_incomplete_status_propagated_partial": true,
+    "C6_strong_match_evidence": true
+  },
+  "overall": "PASS",
+  "raw_scanner_keys": [
+    "stats",
+    "summary",
+    "branch",
+    "scanComplete",
+    "scanStatus",
+    "scanStatusReason",
+    "findings",
+    "overDepthPaths",
+    "excludedPaths",
+    "unscannedRanges",
+    "scanErrors",
+    "blindSpots",
+    "capabilityNote"
+  ]
+}
