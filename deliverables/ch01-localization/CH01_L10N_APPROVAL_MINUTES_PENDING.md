@@ -1,8 +1,8 @@
 # TG-CH01-L10N-29｜全局 UI Key 规范与七项内容审批纪要（待签署）
 
-> **本文件为待签署审批意见整理稿，不构成正式规范、正典裁决或工程实施授权。所有正式决定均保持 PENDING，直到具有相应权限的实际负责人完成签署。**
+> **本文件为审批纪要。四组正式决定已由审批人 Nook 本人明确提供并记录（`FORMAL_DECISIONS_RECORDED`）；独立签署凭据尚未提供（`SIGNATURE_EVIDENCE_PENDING`）；任何工程实施均未被授权（`IMPLEMENTATION_NOT_AUTHORIZED`）。本文件不构成正式规范、正典裁决或工程实施授权。**
 
-> 本纪要依据已提交的审批草案整理，四组拟议意见与草案及前序专业核对一致。本轮仅落盘纪要，不填写审批人、签署日期或最终批准结果，不启动任何实施批次。
+> 本纪要依据已提交的审批草案整理，四组拟议意见与草案及前序专业核对一致。四组正式决定、审批人、权限、日期与审批依据均由 Nook 本人在对话中明确提供，据此更新签署记录；审批依据名称为「ChatGPT裁决」，当前未附带可单独核验的签署文件、电子签名或聊天记录永久链接。仍不启动任何实施批次。
 
 ---
 
@@ -35,7 +35,9 @@
 
 **建议职责：** 本地化负责人主责，系统设计负责人会签。
 
-**正式状态：** `PENDING_SIGNATURE`
+**正式状态：** `APPROVED_WITH_CONDITIONS`
+
+**正式决定：** 有条件批准全局 UI Key 命名规则补充；批准范围与排除项以本组上述条目为准。审批人 Nook，日期 2026-11-23，依据「ChatGPT裁决」。`ImplementationAuthorization = NOT_AUTHORIZED`，不得启动 Batch A。
 
 ---
 
@@ -56,7 +58,9 @@
 
 **建议职责：** 内容负责人、系统设计负责人、本地化负责人。
 
-**正式状态：** `PENDING_SIGNATURE`
+**正式状态：** `APPROVED_WITH_CONDITIONS`
+
+**正式决定：** 有条件批准将两条 Codex Toast 候选归档为历史设计候选。条件：保留原始中文及历史来源；明确原固定文案未逐字实现；通用 Codex Toast 仅代表功能覆盖、不代表原文案完全等价；不新增重复 Key；不改变现有运行时行为。审批人 Nook，日期 2026-11-23，依据「ChatGPT裁决」。`ImplementationAuthorization = NOT_AUTHORIZED`，不得启动 Batch B，不得修改 `LocalizationSource.csv` 或删除候选行。
 
 ---
 
@@ -75,7 +79,9 @@
 
 **建议职责：** 系统设计负责人主责，内容及本地化负责人参与。
 
-**正式状态：** `PENDING_SIGNATURE`
+**正式状态：** `DEFERRED`
+
+**正式决定：** 关系解锁 Toast 延期。重新启动条件：关系反馈功能需求确认；存在真实运行时调用点；显示文本与动态参数规则明确。当前不得新增 Key，不得修改 `ToastUI`。审批人 Nook，日期 2026-11-23，依据「ChatGPT裁决」。`ImplementationAuthorization = NOT_AUTHORIZED`。
 
 ---
 
@@ -99,7 +105,9 @@
 
 **建议职责：** 内容负责人主责，系统设计及本地化负责人参与。
 
-**正式状态：** `PENDING_SIGNATURE`
+**正式状态：** `APPROVED_WITH_CONDITIONS`
+
+**正式决定：** 批准四条 UI/NARR 候选「暂不实施」的处置方式。此批准只针对暂不实施本身，不代表相关正典文案、剧情节点、NARR 映射或表现层已经获批；四条全部继续保持 `CANON_PENDING`；老周日记仍需对具体 `diaryNote` 版本作出独立正典裁决；不得修改 `LocalizationSource.csv`、`DialogueGraph`、`diaryNote`、存档数据或 String Table。审批人 Nook，日期 2026-11-23，依据「ChatGPT裁决」。`ImplementationAuthorization = NOT_AUTHORIZED`，不得启动 Batch C。
 
 ---
 
@@ -107,12 +115,12 @@
 
 | DecisionId | DecisionScope | ProposedDecision | FormalDecision | DecisionOwnerRole | ActualApprover | DecisionDate | EvidenceReference | SignatureReference | ImplementationAuthorization |
 |---|---|---|---|---|---|---|---|---|---|
-| DEC-01 | 全局 UI Key 规范 | 接受有限范围的规范补充 | PENDING | 本地化负责人主责，系统设计负责人会签 | 待填写 | 待填写 | `GLOBAL_UI_KEY_POLICY_APPROVAL_DRAFT.md` §3–§5 / 提交 `932a2da` | 待填写 | NOT_AUTHORIZED |
-| DEC-02 | 两条 Codex Toast 候选归档 | 有条件归档为历史设计候选 | PENDING | 内容负责人、系统设计负责人、本地化负责人 | 待填写 | 待填写 | `GLOBAL_UI_KEY_POLICY_APPROVAL_DRAFT.md` §6.1 / 提交 `932a2da` | 待填写 | NOT_AUTHORIZED |
-| DEC-03 | 关系解锁 Toast | 延期 | PENDING | 系统设计负责人主责，内容及本地化负责人参与 | 待填写 | 待填写 | `GLOBAL_UI_KEY_POLICY_APPROVAL_DRAFT.md` §6.2 / 提交 `932a2da` | 待填写 | NOT_AUTHORIZED |
-| DEC-04 | 四条 UI/NARR 候选 | 暂不实施，保持 `CANON_PENDING` | PENDING | 内容负责人主责，系统设计及本地化负责人参与 | 待填写 | 待填写 | `GLOBAL_UI_KEY_POLICY_APPROVAL_DRAFT.md` §6.3 / 提交 `932a2da` | 待填写 | NOT_AUTHORIZED |
+| D1 | 全局 UI Key 规范 | 接受有限范围的规范补充 | APPROVED_WITH_CONDITIONS | 项目负责人；拥有规范、内容与系统设计的最终审批权限 | Nook | 2026-11-23 | ChatGPT裁决 | 待补充／未提供 | NOT_AUTHORIZED |
+| D2 | 两条 Codex Toast 候选归档 | 有条件归档为历史设计候选 | APPROVED_WITH_CONDITIONS | 项目负责人；拥有规范、内容与系统设计的最终审批权限 | Nook | 2026-11-23 | ChatGPT裁决 | 待补充／未提供 | NOT_AUTHORIZED |
+| D3 | 关系解锁 Toast | 延期 | DEFERRED | 项目负责人；拥有规范、内容与系统设计的最终审批权限 | Nook | 2026-11-23 | ChatGPT裁决 | 待补充／未提供 | NOT_AUTHORIZED |
+| D4 | 四条 UI/NARR 候选 | 暂不实施，保持 `CANON_PENDING` | APPROVED_WITH_CONDITIONS | 项目负责人；拥有规范、内容与系统设计的最终审批权限 | Nook | 2026-11-23 | ChatGPT裁决 | 待补充／未提供 | NOT_AUTHORIZED |
 
-签署前全部 `FormalDecision` 保持 `PENDING`，`ImplementationAuthorization` 为 `NOT_AUTHORIZED`；不得将 `ProposedDecision` 视为已批准的 `FormalDecision`。本纪要不含具体审批人姓名、签署日期或签名。
+四组 `FormalDecision` 由审批人 Nook 本人在对话中明确提供并记录（D1/D2/D4 = `APPROVED_WITH_CONDITIONS`，D3 = `DEFERRED`）；`DecisionOwnerRole` 为「项目负责人；拥有规范、内容与系统设计的最终审批权限」。**审批人是 Nook，审批依据名称是「ChatGPT裁决」，实际决定是 Nook 本人作出的四组决定；不得写成「ChatGPT 作为审批人批准」。** 未声称已独立验证项目审批系统或电子签名。独立签署凭据当前未提供：`SignatureReference = 待补充／未提供`，当前未附带可单独核验的签署文件、电子签名或聊天记录永久链接，未伪造或猜测聊天 ID、URL、文件编号或签名。四组 `ImplementationAuthorization` 均为 `NOT_AUTHORIZED`，决定已记录不等于工程实施已获授权。
 
 ---
 
@@ -122,12 +130,14 @@
 - **Batch B：** 正式批准归档后，另行授权更新设计候选状态，不删除历史源表行。
 - **Batch C：** 逐项确认正典文案、表现层和实际调用点后，另行授权实施必要本地化接入。
 
-未签署事项不得启动实施。本纪要落盘本身不触发任何 Batch。
+Batch A / B / C 当前全部未启动。虽四组正式决定已记录，但 `ImplementationAuthorization` 均为 `NOT_AUTHORIZED`，且独立签署凭据未提供（`SIGNATURE_EVIDENCE_PENDING`）；各 Batch 仍须在独立工程实施授权下达后方可启动。本纪要更新本身不触发任何 Batch。
 
 ---
 
 ## 明确未变更
 
-本轮未修改审批草案、正式规范、本地化源表、冲突记录、定稿剧本、Game String Table 或任何 Unity 代码 / 资产 / 测试；未新增本地化 Key；未执行 Unity 编译 / EditMode / PlayMode / GUI 检查；未执行任何 Git 写操作或远程访问；未读取、创建或更新 AI 私有记忆。两份受保护文件哈希未变、仍未提交。
+本轮仅在纪要文件内更新四组正式决定、审批人信息及必要说明；未修改审批草案、正式规范、本地化源表、冲突记录、定稿剧本、Game String Table 或任何 Unity 代码 / 资产 / 测试；未新增本地化 Key；未执行 Unity 编译 / EditMode / PlayMode / GUI 检查；未执行任何 Git 写操作或远程访问；未读取、创建或更新 AI 私有记忆。文件名保持不变，未重命名或迁移引用。两份受保护文件哈希未变、仍未提交。
 
-**最终状态：L10N_APPROVAL_MINUTES_PENDING_READY**
+纪要状态：`FORMAL_DECISIONS_RECORDED` / `SIGNATURE_EVIDENCE_PENDING` / `IMPLEMENTATION_NOT_AUTHORIZED`。
+
+**最终状态：L10N_NOOK_DECISIONS_RECORDED_SIGNATURE_EVIDENCE_PENDING**
