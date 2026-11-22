@@ -31,6 +31,13 @@ namespace MRS.Core.Dialogue
         public string portraitId;
 
         /// <summary>
+        /// 【L10N 试点】本地化 Key（可空）。非空时展示文本经 <see cref="MRS.Core.L.Get"/> 查
+        /// String Table；为空（全部旧资产默认如此）时直接用 <see cref="text"/> 中文原文，行为不变。
+        /// 只影响「显示什么」，不影响剧情逻辑：条件、speaker 判断、日记与存档仍用原始字符串。
+        /// </summary>
+        public string locKey;
+
+        /// <summary>
         /// 线性续接节点 id。当本节点**没有任何选项**时，玩家点击「继续」会跳到这里。
         /// 这是为长段旁白/记忆回放服务的：脚本里大量连续气泡不应每个都做成选择。
         /// 为空则对话在本节点结束后终止。

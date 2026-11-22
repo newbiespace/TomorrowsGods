@@ -22,6 +22,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u674E"
     text: "\u4ECA\u5929\u6765\u5F97\u65E9\u554A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -31,8 +32,9 @@ MonoBehaviour:
     choices: []
   - nodeId: a02
     speaker: "\u5C0F\u674E"
-    text: "\u7761\u4E0D\u7740\uFF1F\u591C\u91CC\u8FD9\u73ED\u6700\u96BE\u71AC\u3002"
+    text: "\u7761\u4E0D\u7740\u7684\u591C\u91CC\u6700\u8D35\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -44,6 +46,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u591C\u73ED\u521A\u5F00\u59CB\uFF0C\u5E97\u957F\u63A2\u5934\u770B\u4F60\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -82,6 +85,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u674E"
     text: "\u884C\uFF0C\u6709\u4E8B\u5C31\u5FD9\u3002\u6211\u4FE1\u5F97\u8FC7\u4F60\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -93,6 +97,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u674E"
     text: "\u7761\u4E0D\u7740\uFF1F\u963F\u8424\u4E5F\u5728\uFF0C\u53BB\u804A\u4E24\u53E5\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -104,6 +109,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4F60\u4E0D\u7528\u89E3\u91CA\u7684\u65F6\u5019\uFF0C\u6BD4\u8F83\u50CF\u4F60\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -115,6 +121,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u674E"
     text: "\u540E\u5C71\u90A3\u5934\uFF0C\u5C0F\u6EE1\u53C8\u5728\u732A\u5708\u8FB9\u8E72\u7740\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a06
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -126,6 +133,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8981\u53BB\u540E\u5C71\uFF0C\u8FD8\u662F\u5148\u505A\u70B9\u522B\u7684\uFF1F\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -164,6 +172,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u674E"
     text: "\u53BB\u5427\u3002\u5929\u9ED1\u524D\u56DE\u6765\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -175,6 +184,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5915\u9633\u7A7F\u8FC7\u6728\u6805\u680F\u3002\u7EB8\u677F\u5C4B\u95E8\u53E3\uFF0C\u8DB4\u7740\u4E00\u5934\u5C0F\u732A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -186,6 +196,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u4F60\u522B\u8FC7\u6765\uFF0C\u5B83\u4F1A\u6015\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a10
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -197,6 +208,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u5B83\u53EB\u4EC0\u4E48\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: a11
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -208,6 +220,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u5B83\u53EB'\u65B0\u623F'\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a12
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -219,6 +232,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u65B0\u623F\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: a13
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -230,6 +244,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u8FD9\u7BB1\u5B50\uFF0C\u662F\u6211\u7528\u7238\u7238\u7684\u6728\u677F\u9489\u7684\u3002\u5988\u5988\u8BF4\u8FD9\u662F'\u65B0\u623F'\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a14
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -241,6 +256,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8FD9\u540D\u5B57\uFF0C\u600E\u4E48\u6765\u7684\uFF1F\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -279,6 +295,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u771F\u7684\uFF1F\u4F60\u4E5F\u89C9\u5F97\u597D\uFF1F\u522B\u4EBA\u90FD\u8BF4\u732A\u4E0D\u914D\u6709\u623F\u5B50\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -290,6 +307,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u4E0D\u5728\u4E86\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -301,6 +319,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u4F60\u8E72\u4E0B\u6765\uFF0C\u5B83\u5C31\u4E0D\u6015\u4E86\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -312,6 +331,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7EBF\u7D22\uFF1A\u6728\u677F\u6765\u81EA\u6210\u5E74\u7537\u4EBA\uFF0C\u9489\u5F97\u5F88\u5BC6\u2014\u2014\u4ED6\u4E0D\u60F3\u5B83\u6563\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a17
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -321,8 +341,9 @@ MonoBehaviour:
     choices: []
   - nodeId: a17
     speaker: "\u5C0F\u6EE1"
-    text: "\u5927\u4EBA\u4EEC\u8BF4\u5B83\u662F\u732A\uFF0C\u732A\u662F\u62FF\u6765\u5403\u7684\u3002"
+    text: "\u5927\u4EBA\u4EEC\u8BF4\u5B83\u662F\u732A\uFF0C\u732A\u662F pigs\uFF0C\u662F\u7528\u6765\u5403\u7684\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: a18
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -334,6 +355,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4F60\u60F3\u8BA9\u5B83\u4F4F\u591A\u4E45\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: a19
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -343,8 +365,9 @@ MonoBehaviour:
     choices: []
   - nodeId: a19
     speaker: "\u5C0F\u6EE1"
-    text: "\u2026\u2026\u7B49\u6211\u6709\u94B1\u4E86\uFF0C\u7ED9\u5B83\u4E70\u771F\u7684\u623F\u5B50\u3002"
+    text: "\u2026\u2026\u7B49\u6211\u6709\u94B1\u4E86\uFF0C\u6211\u7ED9\u5B83\u4E70\u771F\u7684\u623F\u5B50\u3002"
     portraitId: npc_xiaoman
+    locKey: DLG_CH1_XIAOMAN_008
     nextNodeId: a20
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -356,6 +379,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u8FD9\u7EB8\u677F\u5C4B\u4E0A\uFF0C\u6709\u5C42\u4E0D\u5C5E\u4E8E\u8FD9\u4E16\u754C\u7684\u4E1C\u897F\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a21
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -367,6 +391,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u8FD9\u4E2A\u5730\u65B9\u2026\u2026\u6709\u53E6\u4E00\u4E2A'\u5B83'\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a22
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -378,6 +403,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7B2C\u4E00\u6B21'\u5FC3\u8C61\u5F02\u5E38'\u63D0\u793A\uFF1A\u767D\u5929\u53D1\u73B0\uFF0C\u591C\u665A\u8FDB\u5165\u6620\u754C\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -389,6 +415,7 @@ MonoBehaviour:
     speaker: "\u8001\u5468"
     text: "\u90A3\u4E2A\u5C0F\u4E2B\u5934\uFF0C\u5929\u5929\u6765\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: a32
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -398,8 +425,9 @@ MonoBehaviour:
     choices: []
   - nodeId: a32
     speaker: "\u8001\u5468"
-    text: "\u4E09\u4E2A\u6708\u524D\uFF0C\u5979\u8BF4\uFF1A\u7237\u7237\u4F60\u4E3A\u4EC0\u4E48\u4E0D\u753B\u753B\u3002"
+    text: "\u8BF4\u8FC7\u4E00\u53E5\u3002\u4E09\u4E2A\u6708\u524D\uFF0C\u8BF4\"\u7237\u7237\u4F60\u4E3A\u4EC0\u4E48\u4E0D\u753B\u753B\"\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: a33
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -411,6 +439,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4F60\u600E\u4E48\u56DE\u7B54\u7684\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: a34
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -422,6 +451,7 @@ MonoBehaviour:
     speaker: "\u8001\u5468"
     text: "\u6211\u8BF4\uFF0C\u6211\u5728\u4FEE\u978B\u554A\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: a35
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -431,8 +461,9 @@ MonoBehaviour:
     choices: []
   - nodeId: a35
     speaker: "\u8001\u5468"
-    text: "\u6709\u4E9B\u95EE\u9898\u95EE\u51FA\u6765\uFF0C\u4EBA\u5C31\u8DD1\u4E86\u3002\u7B49\u4ED6\u5148\u8DD1\u56DE\u6765\u3002"
+    text: "\u5C0F\u5B50\uFF0C\u4F60\u542C\u597D\u2014\u2014\u6709\u4E9B\u95EE\u9898\u95EE\u51FA\u6765\uFF0C\u4EBA\u5C31\u8DD1\u4E86\u3002\u4F60\u5F97\u7B49\u4ED6\u5148\u8DD1\u56DE\u6765\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: a36
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -444,6 +475,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u8BB0\u4E0B\uFF1A\u6709\u4E9B\u4EBA\uFF0C\u8981\u5148\u5B66\u4F1A\u7B49\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -455,6 +487,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u5728\u5E97\u91CC\u64E6\u4E86\u4F1A\u513F\u67DC\u53F0\u3002\u7A97\u5916\u5929\u8272\u66F4\u6697\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: a07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -466,6 +499,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "23:40\u3002\u4F60\u8EBA\u5728\u4FBF\u5229\u5E97\u540E\u9762\u7684\u5C0F\u5E8A\u4E0A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -477,6 +511,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4F60\u4ECA\u5929\u770B\u4E86\u90A3\u680B\u7EB8\u623F\u5B50\u4E24\u6B21\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -488,6 +523,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4E24\u6B21\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: b04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -497,8 +533,9 @@ MonoBehaviour:
     choices: []
   - nodeId: b04
     speaker: "\u5C0F\u706F"
-    text: "\u4F60\u770B\u4E1C\u897F\u4F1A\u7728\u773C\u3002\u4F60\u5BF9\u90A3\u623F\u5B50\u7728\u773C\u4E86\u3002"
+    text: "\u4F60\u770B\u4E1C\u897F\u7684\u65F6\u5019\u4F1A\u7728\u773C\u3002\u4F60\u5BF9\u90A3\u680B\u623F\u5B50\u7728\u773C\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -510,6 +547,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u2026\u2026\u6240\u4EE5\u5462\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: b06
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -521,6 +559,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u6240\u4EE5\u6211\u4EEC\u53BB\u770B\u770B\u5B83\u771F\u6B63\u7684\u6837\u5B50\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -532,6 +571,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u95ED\u4E0A\u773C\u3002\u8EAB\u4F53\u7559\u5728\u5E8A\u4E0A\uFF0C\u610F\u8BC6\u7A7F\u8FC7\u5929\u82B1\u677F\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -543,6 +583,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u9876\u90E8\u6D6E\u73B0\u4E00\u5F2F\u6708\u76F8\u2014\u2014\u90A3\u662F'\u5FC3\u5C18'\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -554,6 +595,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u540E\u5C71\u53D8\u6210\u4E86\u9752\u84DD\u8272\u3002\u8349\u6728\u534A\u900F\u660E\uFF0C\u7EB8\u677F\u5C4B\u6D6E\u7740\u6696\u5149\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b10
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -565,6 +607,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u5F80\u540E\u5C71\u8D70\u3002\u7528\u4F60\u767D\u5929\u7684\u8BB0\u5FC6\u8BA4\u8DEF\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b11
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -576,6 +619,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u6620\u754C\u91CC\u732A\u5708\u584C\u4E86\u534A\u8FB9\uFF0C\u82D4\u85D3\u5728\u547C\u5438\u3002\u7EB8\u677F\u5C4B\u7684\u5F71\u5B50\uFF0C\u50CF\u88AB\u53CD\u590D\u51DD\u89C6\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b12
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -587,6 +631,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4F60\u770B\u5230\u4E86\u5417\uFF1F\u5F71\u5B50\u6BD4\u623F\u5B50\u8FD8\u6E05\u695A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b13
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -598,6 +643,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u90A3\u4E0D\u662F\u623F\u5B50\u3002\u90A3\u662F\u2014\u2014"
     portraitId: 
+    locKey: 
     nextNodeId: b14
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -609,6 +655,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u662F\u5979\u521A\u624D\u770B\u5B83\u7684\u90A3\u4E00\u773C\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b15
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -620,6 +667,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u788E\u7247\u5165\u53E3\uFF1A\u50A8\u84C4\u7F50\u7684\u5706\u5F62\u8F6E\u5ED3\uFF0C\u6D6E\u5728\u6295\u5F71\u8FB9\u7F18\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: b16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -631,6 +679,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u8FDB\u53BB\u770B\u770B\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: b17
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -642,6 +691,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u2026\u2026\uFF08\u9ED8\u8BA4\u8FDB\u5165\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: c01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -653,6 +703,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7EB8\u677F\u5C4B\u8FB9\u7F18\u88AB\u653E\u5927\u3002\u7EB8\u7EA4\u7EF4\u53D8\u6210\u5CE1\u8C37\uFF0C\u7A3B\u8349\u53D8\u6210\u6811\u6797\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -664,6 +715,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u50A8\u84C4\u7F50\u5185\u58C1\uFF0C\u94FA\u7740\u4E00\u6574\u5EA7\u7EB8\u505A\u7684\u5C0F\u9547\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -675,6 +727,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u2026\u2026\u6211\u4ECE\u6765\u6CA1\u8FDB\u6765\u8FC7\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -686,6 +739,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4F60\u5BB3\u6015\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: c05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -695,8 +749,9 @@ MonoBehaviour:
     choices: []
   - nodeId: c05
     speaker: "\u5C0F\u706F"
-    text: "\u6211\u6015\u8FD9\u91CC\u592A\u4EAE\uFF0C\u628A\u81EA\u5DF1\u7167\u5F97\u592A\u6E05\u695A\u3002"
+    text: "\u6211\u6015\u8FD9\u91CC\u592A\u4EAE\uFF0C\u6211\u628A\u81EA\u5DF1\u7167\u5F97\u592A\u6E05\u695A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c06
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -708,6 +763,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u8FDC\u5904\u7EB8\u623F\u5B50\u524D\uFF0C\u7EB8\u7247\u5C0F\u4EBA\u6392\u7740\u961F\u3002\u961F\u5C3E\u7AD9\u7740\u4E3E\u7EB8\u5E01\u7684\u5C0F\u5C0F\u8EAB\u5F71\u3002\u5FAA\u73AF\u4E86\u4E09\u904D\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -719,6 +775,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4ED6\u4EEC\u2026\u2026\u5361\u4F4F\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: c08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -730,6 +787,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u5361\u4F4F\u591A\u4E45\u4E86\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: c09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -741,6 +799,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4E0D\u77E5\u9053\u3002\u5F88\u4E45\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -752,6 +811,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u5988\u5988\u8BF4\uFF0C\u7B49\u5979\u597D\u4E86\u5C31\u56DE\u6765\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: d02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -763,6 +823,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7EB8\u7247\u5C0F\u4EBA\u5F00\u59CB\u76D6\u623F\u5B50\u3002\u4E00\u95F4\uFF0C\u4E24\u95F4\uFF0C\u4E09\u95F4\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -774,6 +835,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5979\u628A\u4E00\u679A\u786C\u5E01\u6309\u8FDB\u7EB8\u7F1D\uFF0C\u623F\u5B50\u5C31\u4EAE\u4E00\u4E0B\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -785,6 +847,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u6211\u628A\u786C\u5E01\u90FD\u5B58\u8D77\u6765\uFF0C\u7ED9\u5988\u5988\u4E70\u65B0\u623F\u5B50\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: d05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -796,6 +859,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5979\u8DD1\u5411\u753B\u9762\u5916\uFF0C\u53C8\u8DD1\u56DE\u6765\u3002\u7B2C\u4E09\u904D\uFF0C\u5979\u4E0D\u8DD1\u4E86\uFF0C\u8E72\u4E0B\u6446\u597D\u786C\u5E01\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d06
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -807,6 +871,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u90A3\u6211\u6570\u5230\u51E0\uFF0C\u5979\u5C31\u4F1A\u56DE\u6765\uFF1F"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: d07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -818,6 +883,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u9ED1\u573A\u3002\u7EB8\u7247\u5C0F\u4EBA\u91CD\u65B0\u5F00\u59CB\u6392\u961F\u3002\u7B2C\u4E00\u95F4\uFF0C\u7B2C\u4E8C\u95F4\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -829,6 +895,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u2026\u2026\u5979\u5B58\u7684\u4E0D\u662F\u94B1\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -840,6 +907,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u55EF\u3002\u5979\u5B58\u7684\u662F'\u5988\u5988\u4F1A\u56DE\u6765'\u8FD9\u4EF6\u4E8B\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: d10
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -851,6 +919,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u90A3\u6211\u4EEC\u2026\u2026\u628A\u5B83\u5F04\u574F\u4E86\uFF0C\u597D\u4E0D\u597D\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: d11
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -862,6 +931,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8981\u5F04\u574F\u5B83\u5417\uFF1F\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -891,6 +961,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u6211\u4EE5\u4E3A\u4F60\u60F3\u6551\u5979\u3002\u6211\u4E5F\u60F3\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -902,6 +973,7 @@ MonoBehaviour:
     speaker: "\u6267\u5FF5\u85E4"
     text: "\u4E0D\u80FD\u5012\u3002\u5012\u4E86\u5C31\u4EC0\u4E48\u90FD\u6CA1\u6709\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -913,6 +985,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u6559\u5B66\uFF1A\u53EF\u7528\u3010\u503E\u542C\u3011\u3002\u5B83\u4E0D\u653B\u51FB\uFF0C\u53EA\u60F3\u4E0D\u5931\u53BB\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -924,6 +997,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u4F60\u6253\u7B97\u600E\u4E48\u505A\uFF1F\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -944,6 +1018,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4F60\u4E0D\u662F\u5728\u4FDD\u62A4\u623F\u5B50\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -955,6 +1030,7 @@ MonoBehaviour:
     speaker: "\u6267\u5FF5\u85E4"
     text: "\u6211\u5728\u4FDD\u62A4'\u5979\u8FD8\u4F1A\u56DE\u6765'\u8FD9\u4EF6\u4E8B\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e06
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -966,6 +1042,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u600E\u4E48\u89E3\u5F00\u5B83\uFF1F\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -995,6 +1072,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4E0D\u662F\u6253\u788E\u85E4\u8513\uFF0C\u800C\u662F\u627F\u8BA4\u623F\u5B50\u7684\u610F\u4E49\uFF0C\u8BA9\u5B83\u53D8\u6210\u522B\u7684\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1006,6 +1084,7 @@ MonoBehaviour:
     speaker: "\u6267\u5FF5\u85E4"
     text: "\u5982\u679C\u623F\u5B50\u5012\u4E86\uFF0C\u4F1A\u600E\u6837\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: e09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1017,6 +1096,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5047\u8C61\uFF1A\u7EB8\u623F\u5B50\u584C\u4E86\uFF0C\u5C0F\u6EE1\u8E72\u5728\u7A7A\u5730\u4E0A\uFF0C\u4EC0\u4E48\u90FD\u6CA1\u6709\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e10
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1028,6 +1108,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u9762\u5BF9\u5047\u8C61\uFF0C\u4F60\u2026\u2026\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1048,6 +1129,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u6CA1\u8BF4\u8BDD\uFF0C\u53EA\u662F\u8E72\u4E0B\u6765\u966A\u5979\u3002\u6050\u60E7\u9760\u5728\u573A\uFF0C\u4E0D\u9760\u9053\u7406\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e12
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1059,6 +1141,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u623F\u5B50\u4F1A\u65E7\u3002\u4F46\u4F60\u9489\u5B83\u7684\u90A3\u5929\u662F\u771F\u7684\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e13
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1070,6 +1153,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u4F60\u9489\u5F97\u5F88\u5BC6\u3002\u4F60\u6015\u5B83\u6563\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e14
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1081,6 +1165,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u6211\u6015\u5B83\u6563\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: e15
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1092,6 +1177,7 @@ MonoBehaviour:
     speaker: "\u6267\u5FF5\u85E4"
     text: "\u2026\u2026\u539F\u6765\u6211\u7F20\u4F4F\u7684\uFF0C\u662F\u6211\u81EA\u5DF1\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1103,6 +1189,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u6211\u4EEC\u8BE5\u51FA\u53BB\u4E86\u3002\u5F00\u4E0D\u5F00\uFF0C\u5F97\u5979\u81EA\u5DF1\u51B3\u5B9A\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: e17
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1114,6 +1201,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u4ECE\u50A8\u84C4\u7F50\u91CC\u9000\u51FA\u6765\u3002\u6620\u754C\u7684\u98CE\u5148\u51B7\u4E0B\u6765\uFF0C\u7136\u540E\u2014\u2014\u662F\u6E05\u6668\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f01
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1125,6 +1213,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u955C\u5934\u7A7F\u8FC7\u7F1D\u9699\uFF0C\u56DE\u5230\u73B0\u5B9E\u3002\u7EB8\u623F\u5B50\u957F\u6210\u4E00\u68F5\u6811\uFF0C\u6302\u6EE1\u786C\u5E01\u53F6\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1136,6 +1225,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7B2C\u4E8C\u5929\u6E05\u6668\u3002\u4F60\u8D70\u5230\u732A\u5708\uFF0C\u5C0F\u6EE1\u5DF2\u7ECF\u5728\u90A3\u513F\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1147,6 +1237,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u6211\u628A\u5B83\u6253\u5F00\u4E86\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1158,6 +1249,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u50A8\u84C4\u7F50\uFF0C\u6253\u5F00\u4E86\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1196,6 +1288,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u4F60\u53C8\u60F3\u8D77\u4EC0\u4E48\u4E86\uFF1F"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1207,6 +1300,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u56E0\u4E3A\u5B83\u4E00\u76F4\u9501\u7740\uFF0C\u91CC\u9762\u7684\u94B1\u4F1A\u96BE\u8FC7\u7684\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1218,6 +1312,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u55EF\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1229,6 +1324,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u6211\u7ED9\u5988\u5988\u4E70\u4E86\u53CC\u62D6\u978B\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1240,6 +1336,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u5979\u4E70\u4E86\u62D6\u978B\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1269,6 +1366,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u4F60\u53C8\u8E72\u4E0B\u6765\u4E86\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f09
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1280,6 +1378,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u55EF\u3002\u6211\u6CA1\u90A3\u4E48\u6015\u4E86\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f10
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1291,6 +1390,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u963F\u8424\u5728\u4FBF\u5229\u5E97\u7FFB\u4E66\u3002\u79D1\u666E\u624B\u8D26\u65F6\u95F4\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f11
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1302,6 +1402,7 @@ MonoBehaviour:
     speaker: "\u963F\u8424"
     text: "\u5C0F\u732A\u7684\u9F3B\u5B50\uFF0C\u80FD\u95FB\u51FA\u4EC0\u4E48\u5473\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: f12
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1313,6 +1414,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u4F60\u597D\u5947\u5730\u8FFD\u95EE\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1331,8 +1433,9 @@ MonoBehaviour:
       collectCodexId: 
   - nodeId: f13
     speaker: "\u963F\u8424"
-    text: "\u5B83\u95FB\u4E0D\u51FA\u5473\u9053\uFF0C\u4F46\u9F3B\u5B50\u7075\u5F97\u5F88\u2014\u2014\u55C5\u89C9\u795E\u7ECF\u5143\u662F\u4EBA\u7C7B\u7684\u597D\u51E0\u500D\uFF0C\u9760\u9F3B\u5B50\u627E\u98DF\u7269\u3001\u8BA4\u540C\u7C7B\u3002\u5B83\u4E5F\u6015\u751F\uFF0C\u798F\u5229\u517B\u6B96\u5EFA\u8BAE\u7ED9\u732A\u7559\u4E2A\u80FD\u8EB2\u7684\u5730\u65B9\uFF0C\u518D\u94FA\u70B9\u57AB\u6599\u3002"
+    text: "\u5B83\u95FB\u4E0D\u51FA\u5473\u9053\u3002\u5B83\u80FD\u9760\u9F3B\u5B50\u627E\u5230\u98DF\u7269\uFF0C\u4E5F\u9760\u9F3B\u5B50\u8BA4\u51FA\u540C\u7C7B\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f14
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1344,6 +1447,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5B57\u5E55\uFF1A\u4E09\u4E2A\u6708\u540E\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f15
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1355,6 +1459,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5C0F\u6EE1\u66F4\u9AD8\u4E86\u3002\u5979\u81EA\u5DF1\u8D70\u4E0B\u5C71\u5761\uFF0C\u624B\u91CC\u62CE\u7740\u5851\u6599\u888B\u2014\u2014\u7B2C\u4E00\u6B21\u81EA\u5DF1\u4E0B\u5C71\u4E70\u4E1C\u897F\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f16
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1366,6 +1471,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u6211\u4E70\u4E86\u4E24\u74F6\u725B\u5976\uFF0C\u4E00\u74F6\u7ED9\u4F60\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f17
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1377,6 +1483,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u4F60\u81EA\u5DF1\u4F1A\u4E70\u4E1C\u897F\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f18
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1388,6 +1495,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u5988\u5988\u8BF4\u6211\u4EE5\u524D\u4E0D\u6562\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f19
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1399,6 +1507,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u73B0\u5728\u6562\u4E86\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: f20
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1410,6 +1519,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u2026\u2026\u73B0\u5728\u6562\u8BD5\u4E00\u4E0B\u3002"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f21
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1419,8 +1529,9 @@ MonoBehaviour:
     choices: []
   - nodeId: f21
     speaker: "\u5C0F\u6EE1"
-    text: "\u5BF9\u4E86\uFF01\u90A3\u5934\u732A\u2014\u2014\u6211\u7ED9\u5B83\u8D77\u65B0\u540D\u5B57\u4E86\uFF01"
+    text: "\u5BF9\u4E86\uFF01\u90A3\u4E2A\u732A\u2014\u2014\u6211\u7ED9\u5B83\u8D77\u65B0\u540D\u5B57\u4E86\uFF01"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f22
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1432,6 +1543,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u53EB\u4EC0\u4E48\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: f23
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1443,6 +1555,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u6EE1"
     text: "\u53EB'\u660E\u5929'\uFF01"
     portraitId: npc_xiaoman
+    locKey: 
     nextNodeId: f24
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1454,6 +1567,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5C0F\u706F\u6D6E\u5728\u80A9\u4E0A\uFF0C\u5F88\u4E45\u6CA1\u8BF4\u8BDD\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f25
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1465,6 +1579,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u2026\u2026\u5979\u8BF4\uFF0C\u660E\u5929\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f26
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1476,6 +1591,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u55EF\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f27
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1487,6 +1603,7 @@ MonoBehaviour:
     speaker: "\u5C0F\u706F"
     text: "\u90A3\u6211\u4EEC\u4ECA\u5929\u4E5F\u8FD8\u7B97\uFF0C\u660E\u5929\u89C1\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: f28
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1498,6 +1615,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u3010\u5982\u679C\u4ECA\u5929\u770B\u4E0D\u5230\u795E\u660E\uFF0C\u4E5F\u8BB8\u660E\u5929\u5C31\u80FD\u9047\u89C1\u3002\u3011"
     portraitId: 
+    locKey: 
     nextNodeId: f29
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1510,6 +1628,7 @@ MonoBehaviour:
     text: "\u2014\u2014 \u7B2C 1 \u7AE0\u300A\u5C0F\u732A\u7684\u65B0\u623F\u300B\xB7
       \u5B8C \u2014\u2014"
     portraitId: 
+    locKey: 
     nextNodeId: ch1_to_ch2
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1521,6 +1640,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u6DF1\u591C\u7684\u4FBF\u5229\u5E97\uFF0C\u51E0\u6392\u8D27\u67B6\u7A7A\u7740\u3002\u53EF\u6BCF\u4E2A\u7A7A\u4F4D\u90FD\u8FD8\u6302\u7740\u4E00\u5F20\u4EF7\u7B7E\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1532,6 +1652,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u90A3\u4E9B\u4EF7\u7B7E\u2026\u2026\u4E0B\u9762\u660E\u660E\u4EC0\u4E48\u90FD\u6CA1\u6709\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1543,6 +1664,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u8001\u677F\uFF0C\u8FD9\u4E9B\u7A7A\u4EF7\u7B7E\uFF0C\u4E3A\u4EC0\u4E48\u4E0D\u6458\u6389\uFF1F"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1554,6 +1676,7 @@ MonoBehaviour:
     speaker: "\u8001\u677F"
     text: "\u6458\u4E86\uFF0C\u5C31\u771F\u7684\u7A7A\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1565,6 +1688,7 @@ MonoBehaviour:
     speaker: "\u8001\u677F"
     text: "\u6709\u4E9B\u4E1C\u897F\uFF0C\u662F\u7ED9'\u8FD8\u6CA1\u6765\u7684\u4EBA'\u7559\u7684\u4F4D\u7F6E\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1594,6 +1718,7 @@ MonoBehaviour:
     speaker: "\u8001\u677F"
     text: "\u2026\u2026\u90FD\u5728\u7B49\u3002\u53EA\u662F\u6709\u7684\u4EBA\u4E0D\u8BF4\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1605,6 +1730,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u90A3\u5F20\u7A7A\u6905\u5B50\uFF0C\u4F60\u5F88\u591A\u5E74\u6CA1\u6562\u60F3\u4E86\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1616,6 +1742,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7EBF\u7D22\uFF1A\u8001\u677F\u5B88\u7740\u7684\uFF0C\u662F\u4E00\u4E9B'\u672C\u8BE5\u88AB\u4E70\u8D70\u3001\u5374\u4E00\u76F4\u6CA1\u6765'\u7684\u7B49\u5F85\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_shelf_08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1627,6 +1754,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8FD9\u9547\u4E0A\uFF0C\u597D\u50CF\u5F88\u591A\u4EBA\u90FD\u5728\u7B49\u8C01\u56DE\u6765\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1638,6 +1766,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u732A\u5708\u65C1\u9760\u7740\u4E00\u5757\u65E7\u6728\u677F\uFF0C\u8FB9\u89D2\u88AB\u78E8\u5F97\u53D1\u4EAE\uFF0C\u50CF\u662F\u88AB\u4EBA\u53CD\u590D\u6478\u8FC7\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1649,6 +1778,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8FD9\u6728\u5934\u7684\u624B\u611F\u2026\u2026\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1660,6 +1790,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\u5C0F\u65F6\u5019\u6728\u5DE5\u8BFE\uFF0C\u6211\u4E5F\u78E8\u8FC7\u8FD9\u6837\u4E00\u5757\u677F\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1671,6 +1802,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u8BB0\u5FC6\uFF1A\u4F60\u7ED9\u5988\u5988\u505A\u4E86\u4E00\u53EA\u5C0F\u6728\u51F3\uFF0C\u7B28\u62D9\uFF0C\u4F46\u56DB\u811A\u90FD\u7740\u5730\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1682,6 +1814,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u5C0F\u6EE1\u7528\u7238\u7238\u7684\u6728\u677F\uFF0C\u7ED9\u5C0F\u732A\u9489\u4E86'\u65B0\u623F'\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1711,6 +1844,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u8BB0\u5FC6\u91CC\u7684\u6728\u51F3\uFF0C\u548C\u773C\u524D\u7684\u6728\u677F\uFF0C\u5728\u624B\u91CC\u53E0\u6210\u540C\u4E00\u4E2A\u5F62\u72B6\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1722,6 +1856,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u6CA1\u6709\u6253\u6270\u5B83\uFF0C\u50CF\u5F53\u5E74\u6CA1\u4EBA\u6253\u6270\u4F60\u505A\u90A3\u5F20\u51F3\u5B50\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1733,6 +1868,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u5171\u9E23\uFF1A\u4F60\u5FFD\u7136\u61C2\u4E86\u5C0F\u6EE1\u4E3A\u4EC0\u4E48\u4E0D\u80AF\u8BA9\u732A\u5BB3\u6015\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_wood_08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1744,6 +1880,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u6709\u4E9B\u6E29\u67D4\uFF0C\u662F\u7528\u624B\u78E8\u51FA\u6765\u7684\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1755,6 +1892,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u8001\u5468\u4FEE\u978B\u94FA\u7684\u89D2\u843D\uFF0C\u843D\u7740\u4E00\u53EA\u65E7\u753B\u7BB1\uFF0C\u989C\u6599\u5E72\u6210\u4E86\u77F3\u5934\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_paint_02
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1766,6 +1904,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u8FD9\u7BB1\u5B50\u2026\u2026\u4E0D\u50CF\u4FEE\u978B\u7684\u5BB6\u4F19\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: br_paint_03
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1777,6 +1916,7 @@ MonoBehaviour:
     speaker: "\u8001\u5468"
     text: "\u90A3\u662F\u6536\u7834\u70C2\u987A\u6765\u7684\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: br_paint_04
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1788,6 +1928,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u7BB1\u76D6\u5185\u4FA7\uFF0C\u6709\u6DE1\u6DE1\u7684\u5E95\u7A3F\u2014\u2014\u662F\u5C71\uFF0C\u662F\u6C34\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: br_paint_05
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1799,6 +1940,7 @@ MonoBehaviour:
     speaker: "\u8001\u5468"
     text: "\u2026\u2026\u5E74\u8F7B\u65F6\u5019\uFF0C\u624B\u75D2\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1828,6 +1970,7 @@ MonoBehaviour:
     speaker: "\u8001\u5468"
     text: "\u753B\u8FC7\u5C71\uFF0C\u753B\u8FC7\u6C34\uFF0C\u753B\u8FC7\u4E00\u4E2A\u4E0D\u8BE5\u8D70\u7684\u4EBA\u3002"
     portraitId: npc_laoyi
+    locKey: 
     nextNodeId: br_paint_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1839,6 +1982,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u4F60\u5408\u4E0A\u7BB1\u5B50\uFF0C\u50CF\u5408\u4E0A\u4E00\u672C\u6CA1\u5199\u5B8C\u7684\u65E5\u8BB0\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_paint_07
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1850,6 +1994,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u7EBF\u7D22\uFF1A\u8001\u5468\u5E74\u8F7B\u65F6\u662F\u753B\u753B\u7684\u3002\u8FD9\u6BB5\u5F80\u4E8B\uFF0C\u6216\u8BB8\u67D0\u5929\u4F1A\u518D\u88AB\u7FFB\u5F00\u3002"
     portraitId: 
+    locKey: 
     nextNodeId: br_paint_08
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1861,6 +2006,7 @@ MonoBehaviour:
     speaker: "\u4E3B\u89D2"
     text: "\uFF08\u6BCF\u4E2A\u4EBA\u90FD\u85CF\u7740\u4E00\u5E45\u6CA1\u753B\u5B8C\u7684\u753B\u3002\uFF09"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: 
     jumpToNodeId: 
@@ -1872,6 +2018,7 @@ MonoBehaviour:
     speaker: "\u65C1\u767D"
     text: "\u3010\u4E09\u4E2A\u6708\u540E\uFF0C\u6CB3\u5824\u3002\u7B2C 2 \u7AE0\u300A\u60F3\u98DE\u7684\u72D0\u72F8\u300B\u5373\u5C06\u5F00\u59CB\u2026\u2026\u3011"
     portraitId: 
+    locKey: 
     nextNodeId: 
     jumpToGraphAddress: game/dialogue/ch2_test
     jumpToNodeId: 

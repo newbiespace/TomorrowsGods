@@ -251,30 +251,30 @@ namespace MRS.Tests.PlayMode
             Assert.That(_runner.CurrentNode.nodeId, Is.EqualTo("f04"), "灰显项不许被选中，也不该顺手推进对话");
         }
 
-        // ============ 长文本台词显示（S10-A f13 回归闸门） ============
+        // ============ f13 整句显示（原 S10-A 长行闸门，L10N-04 后改挂定稿正典） ============
 
         /// <summary>
-        /// f13 科普台词从缩写扩写为完整条目后，必须在对话框里整句显示、不被打字机截断、
-        /// 不溢出面板/屏幕。这里量的是玩家真正看到的 Label 元素树（worldBound），
-        /// 不是读 CSV 或 .asset —— 后者证明不了「画面上没被裁掉」。
-        /// 对应 S10-A：`dialogue_ch1.csv:125`（巨图）与 `dialogue_ch1_ending.csv:22` 两处同步。
+        /// f13 科普台词以 L10N-04 批准的定稿剧本短文为准（DLG_CH1_AYING_002 / CanonLine=309），
+        /// 必须在对话框里整句显示、不被打字机截断、不溢出面板/屏幕。
+        /// 这里量的是玩家真正看到的 Label 元素树（worldBound），不是读 CSV 或 .asset。
+        /// 原 S10-A 扩写长文已按 CONTENT_CONFLICTS.md §1 归入 UI_CODEX_NOTE_SWINE_SENSE_*；
+        /// 长行压力覆盖待另择节点补测，本例只守 f13 当前正典整句。
         /// </summary>
         [UnityTest]
         public IEnumerator F13LongLine_DisplaysFully_WithoutClippingOrOverflow()
         {
             const string expected =
-                "它闻不出味道，但鼻子灵得很——嗅觉神经元是人类的好几倍，靠鼻子找食物、认同类。" +
-                "它也怕生，福利养殖建议给猪留个能躲的地方，再铺点垫料。";
+                "它闻不出味道。它能靠鼻子找到食物，也靠鼻子认出同类。";
 
             yield return OpenDialogueScene();
             yield return ShowLineFully("f13");
 
-            // 1) 文本本身：图节点与玩家可见 Label 都必须是扩写后的整句（防「只改 CSV 没重导」的静默不生效）
+            // 1) 文本本身：图节点与玩家可见 Label 都必须是定稿正典整句（防「只改 CSV 没重导」的静默不生效）
             Assert.That(_runner.CurrentNode.text, Is.EqualTo(expected),
                 "f13 图节点文本未更新：CSV 改了但 .asset 没重导，运行时读的是旧图");
             Label label = ContentLabel();
             Assert.That(label.text, Is.EqualTo(expected),
-                "f13 正文 Label 未显示扩写后的整句（打字机截断/补全分支异常）");
+                "f13 正文 Label 未显示定稿正典整句（打字机截断/补全分支异常）");
 
             // 2) 布局：Label 已排版，且没有横向/纵向溢出屏幕，也没被父容器裁切
             Rect root = Root().worldBound;

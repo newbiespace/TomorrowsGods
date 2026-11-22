@@ -332,6 +332,20 @@ namespace MRS.EditorTools
                 AssetDatabase.CreateAsset(graph, assetPath);
             }
 
+            // 【L10N 试点】CSV 不含 locKey 列，但资产上已批准的 Key（如 a19 的
+            // DLG_CH1_XIAOMAN_008）必须在后续正常重导入时保留，不能依赖一次性脚本或临时映射。
+            // 按 nodeId 从当前资产读取旧值，只回填同名节点的 locKey；不新增 Key、不改 CSV 结构。
+            var preservedLocKeys = new Dictionary<string, string>();
+            if (graph.nodes != null)
+            {
+                foreach (var old in graph.nodes)
+                {
+                    if (old == null || string.IsNullOrWhiteSpace(old.nodeId) ||
+                        string.IsNullOrWhiteSpace(old.locKey)) continue;
+                    preservedLocKeys[old.nodeId] = old.locKey;
+                }
+            }
+
             graph.nodes = new List<DialogueNode>();
             foreach (var kv in nodeGroups)
             {
@@ -342,6 +356,7 @@ namespace MRS.EditorTools
                     speaker = b.speaker,
                     text = b.text,
                     portraitId = b.portraitId,
+                    locKey = preservedLocKeys.TryGetValue(b.nodeId, out var locKey) ? locKey : "",
                     nextNodeId = b.nextNodeId,
                     jumpToGraphAddress = string.IsNullOrWhiteSpace(b.jumpToAddress)
                         ? "" : b.jumpToAddress.Trim(),

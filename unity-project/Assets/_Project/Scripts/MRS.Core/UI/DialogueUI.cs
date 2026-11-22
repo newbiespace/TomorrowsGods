@@ -606,7 +606,8 @@ namespace MRS.Core.UI
             _continueHint.style.display = DisplayStyle.None;
             BuildChoices(node);
 
-            string text = node.text ?? "";
+            // 【L10N 试点】locKey 非空时经 L.Get 查表（未命中回退原中文）；为空时行为与旧版完全一致。
+            string text = MRS.Core.L.Get(node.locKey, node.text ?? "");
             bool replay = skipTypingOnReplay && IsRead(node.nodeId) && !HasChoices(node);
             if (replay)
             {

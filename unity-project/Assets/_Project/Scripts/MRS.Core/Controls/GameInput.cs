@@ -109,7 +109,7 @@ namespace MRS.Core.Controls
         /// 未来接多语言时只改 L 一处、全局生效。所有交互体的默认提示都应引用它，
         /// 不要再硬编码"按 E 交谈"这类字符串。
         /// </summary>
-        public static string InteractHint => L.Get("hint_interact", "按 E 交谈");
+        public static string InteractHint => L.Get("UI_CH1_HINT_INTERACT", "按 E 交谈");
 
         // ============ 域重载复位 ============
 
