@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -10,6 +11,17 @@ using UnityEngine;
 
 namespace MRS.EditorTools
 {
+    /// <summary>
+    /// Demo 场景集合校验结果。所有字段均来自调用方实际传入的场景集合，
+    /// 不含任何预设文本；用于构建硬门禁与隔离测试共用同一份判定逻辑。
+    /// </summary>
+    public sealed class SceneSetValidation
+    {
+        public bool Passed;
+        public readonly List<string> Errors = new List<string>();
+        public string Report;
+    }
+
     /// <summary>
     /// 构建脚本。支持菜单与命令行调用，便于快速出包测试。
     ///
@@ -82,9 +94,17 @@ namespace MRS.EditorTools
 
             EditorBuildSettings.scenes = scenes.ToArray();
 
-            Debug.Log("[构建] Demo 场景表已写入（启用项按顺序）：\n" +
-                      DescribeEnabledScenes() +
-                      "\n未启用：" + string.Join("、", ExcludedSceneNames));
+            // 日志真实性：此前用预设的 ExcludedSceneNames 冒充"未启用"，会把白名单之外的
+            // 场景（如 PrologueScene）漏报。改为从实际写入结果中派生 enabled/disabled。
+            var enabledNow = scenes.Where(s => s.enabled).Select(s => s.path).ToList();
+            var disabledNow = scenes.Where(s => !s.enabled).Select(s => s.path).ToList();
+            var sb = new StringBuilder();
+            sb.AppendLine("[构建] Demo 场景表已写入。");
+            sb.AppendLine($"  实际 enabled（{enabledNow.Count}，按顺序）：");
+            for (int i = 0; i < enabledNow.Count; i++)
+                sb.AppendLine($"    {i}. {enabledNow[i]}");
+            sb.AppendLine($"  实际 disabled（{disabledNow.Count}）：{string.Join("、", disabledNow.Select(NameOfScene))}");
+            Debug.Log(sb.ToString());
         }
 
         [MenuItem("MRS/构建/Demo/② 构建 Demo（先跑 EditMode 单测，全绿才出包 + 附试玩指南 ZIP） %#D")]
@@ -130,42 +150,18 @@ namespace MRS.EditorTools
             sb.AppendLine($"公司名：{PlayerSettings.companyName}");
             sb.AppendLine();
 
+            // 与构建门禁共用同一份校验逻辑，避免"自检说 OK 但构建被拦"的两套判定漂移。
             var enabled = EnabledScenePaths();
-            sb.AppendLine($"启用场景数：{enabled.Count}");
-            for (int i = 0; i < enabled.Count; i++)
-            {
-                string mark = i == 0 ? "（启动场景）" : string.Empty;
-                sb.AppendLine($"  {i}. {Path.GetFileNameWithoutExtension(enabled[i])}{mark}");
-            }
-
-            bool startupOk = enabled.Count > 0 &&
-                string.Equals(Path.GetFileNameWithoutExtension(enabled[0]),
-                    DemoSceneNames[0], StringComparison.Ordinal);
-            sb.AppendLine(startupOk
-                ? "✅ 启动场景正确。"
-                : $"❌ 启动场景应为 {DemoSceneNames[0]}，请点「① 配置 Demo 场景表」。");
-
-            foreach (var bad in ExcludedSceneNames)
-            {
-                bool leaked = enabled.Exists(p =>
-                    string.Equals(Path.GetFileNameWithoutExtension(p), bad, StringComparison.Ordinal));
-                sb.AppendLine(leaked
-                    ? $"❌ 测试/沙盒场景 {bad} 被启用了，会进玩家包！"
-                    : $"✅ {bad} 未启用。");
-            }
-
-            bool missing = false;
-            foreach (var name in DemoSceneNames)
-            {
-                if (!enabled.Exists(p =>
-                        string.Equals(Path.GetFileNameWithoutExtension(p), name, StringComparison.Ordinal)))
-                {
-                    sb.AppendLine($"❌ 缺少必需场景 {name}。");
-                    missing = true;
-                }
-            }
-
-            if (!missing) sb.AppendLine("✅ Demo 必需场景齐备。");
+            var validation = ValidateSceneSet(
+                DemoSceneNames,
+                ExcludedSceneNames,
+                enabled,
+                path => File.Exists(path) || AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(path) != null,
+                AllScenePaths());
+            sb.AppendLine(validation.Report);
+            if (!validation.Passed)
+                foreach (var err in validation.Errors)
+                    sb.AppendLine("  ❌ " + err);
 
             sb.AppendLine();
             sb.AppendLine("提示：反馈问卷链接在场景物体 DemoEndScreen 上（feedbackUrl / contactEmail），" +
@@ -188,7 +184,8 @@ namespace MRS.EditorTools
             bool ok = Build(
                 BuildTarget.StandaloneWindows64,
                 $"{FullOutputDir}/{FullExeName}",
-                false);
+                false,
+                GetEnabledScenes());
             Debug.Log(ok ? "[构建] ✅ 成功" : "[构建] ❌ 失败，详见日志");
         }
 
@@ -196,7 +193,7 @@ namespace MRS.EditorTools
         public static void BuildAndRun()
         {
             string path = $"{FullOutputDir}/{FullExeName}";
-            if (Build(BuildTarget.StandaloneWindows64, path, false))
+            if (Build(BuildTarget.StandaloneWindows64, path, false, GetEnabledScenes()))
             {
                 Debug.Log($"[构建] 正在运行：{path}");
                 Application.OpenURL($"file://{Path.GetFullPath(path)}");
@@ -208,40 +205,193 @@ namespace MRS.EditorTools
             bool ok = Build(
                 BuildTarget.StandaloneWindows64,
                 $"{FullOutputDir}/{FullExeName}",
-                false);
+                false,
+                GetEnabledScenes());
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
         // ============ 内部实现 ============
 
         /// <summary>
-        /// Demo 构建：先校正场景表，再出包。
+        /// Demo 构建硬门禁：校验"实际将提交给 BuildPipeline 的场景集合"，失败即阻断。
         ///
-        /// 【为什么这里要自动校正而不是只警告】
-        /// 出包那天人是最累的。把"忘了点 ①"变成"自动做正确的事"，
-        /// 省下的是一次"发给 20 个人之后才发现启动场景错了"的重发包。
+        /// 【为什么不再隐式调用 ConfigureDemoScenes】
+        /// 旧实现在出包前无条件重写 EditorBuildSettings，把"忘了点 ① 配置"造成的
+        /// 多余/缺失/错序场景静默抹平 —— 原始配置异常被自动校正掩盖，门禁形同虚设。
+        /// 现在构建入口只读当前配置、严格校验、失败即停；场景表由用户通过菜单 ① 显式配置。
+        /// 这样 A（当前 EditorBuildSettings 诊断）与 B（实际打包集合）是同一份数据，
+        /// 校验通过的集合与真正交给 BuildPipeline 的集合逐项一致。
         /// </summary>
         private static bool BuildDemoInternal(string outputPath, bool isDev)
         {
-            ConfigureDemoScenes();
+            string[] actualScenes = GetEnabledScenes();
+            var allKnown = AllScenePaths();
 
-            var enabled = EnabledScenePaths();
-            if (enabled.Count == 0)
+            SceneSetValidation validation;
+            bool built = RunDemoBuildGate(
+                DemoSceneNames,
+                ExcludedSceneNames,
+                actualScenes,
+                path => File.Exists(path) || AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(path) != null,
+                scenes => Build(BuildTarget.StandaloneWindows64, outputPath, isDev, scenes),
+                allKnown,
+                out validation);
+
+            if (!built || validation == null || !validation.Passed) return false;
+
+            WriteBuildInfo(Path.GetDirectoryName(Path.GetFullPath(outputPath)), actualScenes);
+            return true;
+        }
+
+        /// <summary>
+        /// 可注入的构建门禁：先校验场景集合，通过后才调用 buildExecutor。
+        /// 纯逻辑入口，供隔离测试直接调用（注入假的 executor，不触发真实发行构建）。
+        /// </summary>
+        /// <param name="expectedNames">预期场景名（有序，首项为启动场景）。</param>
+        /// <param name="excludedNames">禁止启用的场景名。</param>
+        /// <param name="actualEnabledPaths">实际 enabled 场景路径（有序）。</param>
+        /// <param name="scenePathExists">路径有效性判定（可注入）。</param>
+        /// <param name="buildExecutor">构建执行器；仅在校验通过时调用（可注入）。</param>
+        /// <param name="allKnownPaths">全部已知场景路径，仅用于报告 disabled 项；可为 null。</param>
+        /// <param name="validation">校验结果（含完整报告）。</param>
+        /// <returns>校验通过且 executor 返回 true 时为 true；校验失败时返回 false 且不调用 executor。</returns>
+        public static bool RunDemoBuildGate(
+            IList<string> expectedNames,
+            IList<string> excludedNames,
+            IList<string> actualEnabledPaths,
+            Func<string, bool> scenePathExists,
+            Func<string[], bool> buildExecutor,
+            IList<string> allKnownPaths,
+            out SceneSetValidation validation)
+        {
+            validation = ValidateSceneSet(expectedNames, excludedNames, actualEnabledPaths,
+                scenePathExists, allKnownPaths);
+
+            Debug.Log(validation.Report);
+
+            if (!validation.Passed)
             {
-                Debug.LogError("[构建] 没有启用任何场景，Demo 无法出包。");
+                Debug.LogError(
+                    "[构建] ❌ Demo 场景配置硬门禁未通过，已阻断构建（未调用 BuildPipeline）。\n" +
+                    "原因：\n  - " + string.Join("\n  - ", validation.Errors) +
+                    "\n请先通过菜单「MRS/构建/Demo/① 配置 Demo 场景表」修正配置，再重新构建。");
                 return false;
             }
 
-            bool ok = Build(BuildTarget.StandaloneWindows64, outputPath, isDev);
-            if (ok) WriteBuildInfo(Path.GetDirectoryName(Path.GetFullPath(outputPath)));
-            return ok;
+            if (buildExecutor == null)
+            {
+                Debug.LogError("[构建] ❌ 构建执行器为空，已阻断构建。");
+                return false;
+            }
+
+            return buildExecutor(actualEnabledPaths.ToArray());
         }
 
-        private static bool Build(BuildTarget target, string outputPath, bool isDev)
+        /// <summary>
+        /// 纯场景集合校验：所有输入显式传入，不读取 EditorBuildSettings / AssetDatabase 等全局状态。
+        /// 校验精确 enabled 集合、数量、顺序、启动项、重复路径、无效资源、缺失/多余场景与排除项泄漏。
+        /// </summary>
+        public static SceneSetValidation ValidateSceneSet(
+            IList<string> expectedNames,
+            IList<string> excludedNames,
+            IList<string> actualEnabledPaths,
+            Func<string, bool> scenePathExists,
+            IList<string> allKnownPaths = null)
+        {
+            var result = new SceneSetValidation();
+            var errors = result.Errors;
+
+            if (expectedNames == null) expectedNames = new string[0];
+            if (excludedNames == null) excludedNames = new string[0];
+            var actual = actualEnabledPaths ?? new List<string>();
+
+            var expectedSet = new HashSet<string>(expectedNames, StringComparer.OrdinalIgnoreCase);
+
+            // 场景名序列（去掉路径与扩展名）
+            var actualNames = actual.Select(NameOfScene).ToList();
+            var actualNameSet = new HashSet<string>(actualNames, StringComparer.OrdinalIgnoreCase);
+
+            // 1) 路径有效性
+            for (int i = 0; i < actual.Count; i++)
+            {
+                bool ok = scenePathExists != null && scenePathExists(actual[i]);
+                if (!ok)
+                    errors.Add($"无效场景资源（第 {i} 项）：{actual[i]}");
+            }
+
+            // 2) 重复路径（大小写不敏感）
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in actual)
+                if (!seen.Add(p))
+                    errors.Add($"重复场景路径：{p}");
+
+            // 3) 缺失必需场景
+            var missing = expectedNames.Where(n => !actualNameSet.Contains(n)).ToList();
+            foreach (var n in missing)
+                errors.Add($"缺少必需场景：{n}");
+
+            // 4) 多余 enabled 场景
+            var unexpected = actualNames.Where(n => !expectedSet.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            foreach (var n in unexpected)
+                errors.Add($"多余的 enabled 场景：{n}");
+
+            // 5) 数量精确一致
+            if (actual.Count != expectedNames.Count)
+                errors.Add($"enabled 场景数量不匹配：实际 {actual.Count}，预期 {expectedNames.Count}");
+
+            // 6) 顺序一致（逐项比较）
+            bool orderOk = actualNames.Count == expectedNames.Count;
+            if (orderOk)
+                for (int i = 0; i < expectedNames.Count; i++)
+                    if (!string.Equals(actualNames[i], expectedNames[i], StringComparison.OrdinalIgnoreCase))
+                    { orderOk = false; break; }
+            if (!orderOk)
+                errors.Add($"场景顺序不匹配：实际 [{string.Join(", ", actualNames)}]，预期 [{string.Join(", ", expectedNames)}]");
+
+            // 7) 启动场景为首项
+            bool startupOk = actualNames.Count > 0 && expectedNames.Count > 0 &&
+                string.Equals(actualNames[0], expectedNames[0], StringComparison.OrdinalIgnoreCase);
+            if (!startupOk)
+                errors.Add($"启动场景错误：应为 {(expectedNames.Count > 0 ? expectedNames[0] : "<无>")}，实际为 {(actualNames.Count > 0 ? actualNames[0] : "<无>")}");
+
+            // 8) 排除项泄漏（PrologueScene 在当前白名单下属于"多余场景"，由第 4 条覆盖）
+            foreach (var bad in excludedNames)
+                if (actualNameSet.Contains(bad))
+                    errors.Add($"排除场景被错误启用：{bad}");
+
+            result.Passed = errors.Count == 0;
+
+            // 日志真实性：区分预期 / 实际 enabled / 实际 disabled / 各类差异 / 最终状态
+            var sb = new StringBuilder();
+            sb.AppendLine("=== Demo 场景集合校验（构建硬门禁）===");
+            sb.AppendLine($"预期场景（按顺序，首项启动）：{string.Join(" → ", expectedNames)}");
+            sb.AppendLine($"实际 enabled（{actual.Count}）：{string.Join(" → ", actualNames)}");
+            if (allKnownPaths != null)
+            {
+                var enabledPathSet = new HashSet<string>(actual, StringComparer.OrdinalIgnoreCase);
+                var disabled = allKnownPaths.Where(p => !enabledPathSet.Contains(p)).Select(NameOfScene).ToList();
+                sb.AppendLine($"实际 disabled（{disabled.Count}）：{string.Join("、", disabled)}");
+            }
+            sb.AppendLine($"缺失场景：{(missing.Count > 0 ? string.Join("、", missing) : "无")}");
+            sb.AppendLine($"多余场景：{(unexpected.Count > 0 ? string.Join("、", unexpected) : "无")}");
+            sb.AppendLine($"顺序匹配：{(orderOk ? "是" : "否")}；启动场景正确：{(startupOk ? "是" : "否")}");
+            sb.AppendLine($"最终检查结果：{(result.Passed ? "PASS" : "FAIL — 构建已阻断")}");
+            result.Report = sb.ToString();
+
+            return result;
+        }
+
+        private static string NameOfScene(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            return Path.GetFileNameWithoutExtension(path);
+        }
+
+        private static bool Build(BuildTarget target, string outputPath, bool isDev, string[] scenes)
         {
             var options = new BuildPlayerOptions
             {
-                scenes = GetEnabledScenes(),
+                scenes = scenes ?? GetEnabledScenes(),
                 locationPathName = outputPath,
                 target = target,
                 targetGroup = BuildTargetGroup.Standalone,
@@ -280,7 +430,7 @@ namespace MRS.EditorTools
         /// 反馈收集期一定会收到"我玩到某处卡住了"。第一句追问必然是"你玩的是哪一版"。
         /// 玩家不会记得，但包里有这个文件，让他截图发来即可——省掉一轮来回。
         /// </summary>
-        private static void WriteBuildInfo(string dir)
+        private static void WriteBuildInfo(string dir, string[] builtScenes)
         {
             try
             {
@@ -295,10 +445,10 @@ namespace MRS.EditorTools
                 sb.AppendLine($"Unity    ：{Application.unityVersion}");
                 sb.AppendLine($"Git      ：{TryGetGitSha()}");
                 sb.AppendLine();
-                sb.AppendLine("场景表（按顺序）：");
-                var enabled = EnabledScenePaths();
-                for (int i = 0; i < enabled.Count; i++)
-                    sb.AppendLine($"  {i}. {Path.GetFileNameWithoutExtension(enabled[i])}");
+                sb.AppendLine("场景表（实际提交给 BuildPipeline 的集合，按顺序）：");
+                var scenes = builtScenes ?? GetEnabledScenes();
+                for (int i = 0; i < scenes.Length; i++)
+                    sb.AppendLine($"  {i}. {NameOfScene(scenes[i])}");
 
                 File.WriteAllText(Path.Combine(dir, "BuildInfo.txt"), sb.ToString(), Encoding.UTF8);
                 Debug.Log($"[构建] 已写入构建信息：{Path.Combine(dir, "BuildInfo.txt")}");
