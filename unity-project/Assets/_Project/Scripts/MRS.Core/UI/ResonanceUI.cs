@@ -110,6 +110,14 @@ namespace MRS.Core.UI
         /// </summary>
         public event System.Action<bool> OnResolved;
 
+        /// <summary>
+        /// 当前（或最近一场）对决的心结存档 id，供 Chapter1Director 在胜利时写入 resolvedKnots。
+        /// 未开过对决时返回空串；用mgr.Context 而非本类缓存，保证与胜负判定用的是同一场对决。
+        /// </summary>
+        public string CurrentKnotId => _mgr != null && _built
+            ? ResonanceWords.KnotId(_mgr.Context.Knot)
+            : string.Empty;
+
         // ============ 生命周期 ============
 
         private void Awake()

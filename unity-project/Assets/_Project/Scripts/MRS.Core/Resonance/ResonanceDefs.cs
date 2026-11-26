@@ -160,6 +160,14 @@ namespace MRS.Core.Resonance
         };
 
         /// <summary>
+        /// 心结的稳定存档 id（写进 SaveData.resolvedKnots）。
+        /// 命名遵循数据字典 §"心结体 knot_{type}"（如 knot_obsession），
+        /// 与美术 id / 图鉴 id 同一套约定，便于将来跨系统引用。
+        /// 用枚举名小写而非中文显示名：显示名会随本地化变动，存档 id 必须稳定。
+        /// </summary>
+        public static string KnotId(KnotType k) => "knot_" + k.ToString().ToLowerInvariant();
+
+        /// <summary>
         /// 开局时告诉玩家"它到底是什么机制"。
         ///
         /// 【为什么必须有这一句】

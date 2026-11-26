@@ -44,6 +44,27 @@ namespace MRS.Core.Chapter
         // —— 跨场景进度（静态保留）——
         private static string s_stepId;
 
+        /// <summary>
+        /// 当前步骤 id 的只读快照，供存档桥接层写档时收集（v3）。
+        /// 只读、不暴露 setter：步骤变更的唯一入口仍是 <see cref="Advance"/>，
+        /// 避免出现"第二套章节状态权威源"。
+        /// </summary>
+        public static string CurrentStepId => s_stepId;
+
+        /// <summary>
+        /// 读档后把章节步骤恢复到存档记录的位置（v3）。
+        /// <paramref name="stepId"/> 为空时直接忽略 —— v1/v2 老档没有此字段，
+        /// 不得借此把已通关玩家重置回 surface_chat。
+        /// 恢复后让当前实例按新步骤重新就位（目标文本、切层、交互体启用状态）。
+        /// </summary>
+        public static void RestoreStep(string stepId)
+        {
+            if (string.IsNullOrWhiteSpace(stepId)) return;
+            s_stepId = stepId;
+            // 导演已启动时立即重新应用；尚未启动时仅设静态字段，Start() 会自然读到它。
+            if (s_instance != null) s_instance.ApplyCurrentStep(0);
+        }
+
         // —— 本场景实例状态 ——
         private ChapterSequenceConfig _sequence;
         private ChapterStepConfig _step;
@@ -436,6 +457,23 @@ namespace MRS.Core.Chapter
             save.AutoSave();
         }
 
+        /// <summary>
+        /// 把已解决的心结 id 记入正式存档（v3），供共鸣胜利与测试共用同一条入口。
+        /// 用 Contains 去重：重复事件（结算面板重入、OnResolved 多次触发）不会写入重复记录。
+        /// 写入的是权威单例的 Current，Save 时由 SaveSystem.Save 序列化落盘。
+        /// </summary>
+        public static void MarkKnotResolved(string knotId)
+        {
+            if (string.IsNullOrEmpty(knotId)) return;
+            var save = SaveSystem.Instance;
+            if (save == null || save.Current == null) return;
+            if (!save.Current.resolvedKnots.Contains(knotId))
+            {
+                save.Current.resolvedKnots.Add(knotId);
+                Debug.Log($"[Chapter] 已记录共鸣心结：{knotId}");
+            }
+        }
+
         // ============ 触发器 ============
 
         private void SubscribeTrigger()
@@ -506,6 +544,11 @@ namespace MRS.Core.Chapter
         {
             if (resonated)
             {
+                // ① 先把已解决的心结写进正式存档（v3）。必须在 Advance 之前：
+                //    Advance 会把流程推进到 fragment_c_dialogue 并可能触发自动存档，
+                //    若记录晚于它，存档可能停在"步骤已前进但心结未记"的中间态。
+                if (_resonanceUI != null) MarkKnotResolved(_resonanceUI.CurrentKnotId);
+
                 // 预留：打赢第一章共鸣对决 → 解锁 Steam 成就（未接入 Steamworks 时仅 Log）。
                 SteamManager.UnlockAchievement("CH1_RESONATED");
                 Advance(0);

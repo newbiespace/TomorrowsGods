@@ -1,4 +1,5 @@
 using UnityEngine;
+using MRS.Core.Chapter;
 using MRS.Core.Clock;
 using MRS.Core.World;
 
@@ -76,6 +77,12 @@ namespace MRS.Core.Save
             if (data == null) return;
 
             data.chapterId = chapterId;
+
+            // 章节流程步骤（v3）：从唯一权威 Chapter1Director 读取当前 stepId。
+            // 读不到（导演尚未初始化）时留空，由导演下一次写档补上 —— 绝不用猜值。
+            string stepId = Chapter1Director.CurrentStepId;
+            data.chapterStepId = stepId ?? string.Empty;
+
             // 天数由 DayClock 统一管理（章节阶段推进时 +1）；桥接层不再用自身写死的 gameDay 覆盖它。
             // 若 DayClock 尚未就绪，回落到本组件的初始值（灰盒阶段兜底）。
             data.gameDay = DayClock.CurrentDay;
@@ -97,6 +104,12 @@ namespace MRS.Core.Save
         private void Apply(SaveData data)
         {
             if (data == null) return;
+
+            // 章节流程步骤（v3）：非空才恢复，空值（v1/v2 老档）保持运行时现状，
+            // 避免把已通关玩家重置回 surface_chat。恢复后由导演重新 ApplyCurrentStep，
+            // 目标文本 / 切层 / 交互体启用状态都按存档步骤重新就位。
+            if (!string.IsNullOrWhiteSpace(data.chapterStepId))
+                Chapter1Director.RestoreStep(data.chapterStepId);
 
             // 场景变了就不硬传送 —— 把玩家丢到另一个场景的坐标系里，
             // 结果是「人卡在墙里」这种比不传送更难查的问题。将来接场景切换时再补。

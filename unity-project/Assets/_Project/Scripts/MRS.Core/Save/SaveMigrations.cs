@@ -66,6 +66,22 @@ namespace MRS.Core.Save
                 if (d.chapterId == null) d.chapterId = "";
                 if (d.areaId == null) d.areaId = "";
             };
+
+            // v2 → v3：新增 chapterStepId（章节流程步骤 id）。
+            //
+            // 【为什么补空串而不是给它一个"默认步骤"】
+            // v2 老档（如 C-12-R3 的 save_1.json / save_auto.json）里根本没有这个字段，
+            // JsonUtility 反序列化后 chapterStepId 为 null。若回填某个具体 stepId
+            // （如 surface_chat），读档时桥接层会把它当成有效进度恢复，把已经通关到
+            // finale 的玩家硬生生打回第一章开头 —— 这正是本轮要防的"误重置"。
+            // 回填空串后，Apply 侧按"空=不覆盖运行时进度"处理，老档行为保持原样。
+            migrators[2] = d =>
+            {
+                if (d.chapterStepId == null) d.chapterStepId = "";
+                // 防御性补齐：v2 存档若被外部编辑删掉 resolvedKnots 键，
+                // 老迁移器只补 null 的那批，这里与 EnsureCollections 保持一致。
+                d.resolvedKnots ??= new List<string>();
+            };
         }
 
         /// <summary>

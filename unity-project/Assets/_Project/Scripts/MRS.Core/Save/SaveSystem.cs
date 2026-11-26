@@ -26,8 +26,11 @@ namespace MRS.Core.Save
         ///   v2：追加六个字段 —— isInsideFragment / fragmentId / fragmentEntryAnchor
         ///       （碎片世界位置还原）、playerName / playerPronoun / avatarId（主角自定义）、
         ///       dust（心尘）。迁移器见 RegisterBuiltinMigrators。
+        ///   v3：追加 chapterStepId —— 章节流程当前步骤 id。此前进度只存于
+        ///       Chapter1Director 的静态字段，退出进程即丢失；入档后读档可恢复到原步骤。
+        ///       旧档（v1/v2）回填空串，由桥接层按"空=不覆盖运行时进度"安全回退。
         /// </summary>
-        public const int CURRENT_SCHEMA_VERSION = 2;
+        public const int CURRENT_SCHEMA_VERSION = 3;
 
         /// <summary>Schema 版本号。每次结构变化必须 +1，并补一个迁移器。</summary>
         public int schemaVersion = CURRENT_SCHEMA_VERSION;
@@ -40,6 +43,14 @@ namespace MRS.Core.Save
 
         /// <summary>当前章节 id。</summary>
         public string chapterId = "";
+
+        /// <summary>
+        /// 章节流程当前步骤 id（v3）。与 Chapter1Director 的静态 s_stepId 对应：
+        /// 写档时由 SaveStateBridge 收集，读档时由它恢复到章节导演。
+        /// 空串 = 旧档或尚未开始，读档时按"不覆盖运行时进度"安全回退，
+        /// 避免把已完成第一章的玩家错误重置回 surface_chat。
+        /// </summary>
+        public string chapterStepId = "";
 
         /// <summary>当前世界层：0=现实 1=映界。存 int 而非 enum，避免枚举值变动破坏存档。</summary>
         public int currentLayer;
@@ -222,7 +233,37 @@ namespace MRS.Core.Save
 
         private void Awake()
         {
-            if (Instance != null) return;
+            // ===== 实例唯一性（v3）=====
+            // Setup 脚本在【每一个】场景里都 new 一个 SaveSystem 组件；正式单例靠
+            // DontDestroyOnLoad 跨场景存活。若不处理，第二个及以后的实例虽抢不到 Instance，
+            // 却仍是 enabled 的，其 Update 定时器 (autoSaveInterval=120s) 会照样触发
+            // AutoSave()，用它那份从未被 SaveStateBridge 桥接的空 Current 覆盖 save_auto.json
+            // ——这正是 C-13 专题 C 定位的"自动存档字段全空"根因。
+            if (Instance != null && Instance != this)
+            {
+                // ① 立即禁用：当场掐断 Update 定时器，杜绝非权威实例写盘（同步生效，
+                //    不依赖 Destroy 的帧末延迟）。这是"只允许权威实例自动保存"的核心。
+                enabled = false;
+
+                // ② 再延迟销毁组件本体：让场景里被 SetRef 注入的本地引用在帧末变成
+                //    Unity 假 null，从而触发 DialogueRunner.Save 的既有 fallback
+                //    (saveSystem != null ? ... : SaveSystem.Instance)，把日记/五维写入
+                //    统一收敛到权威实例。销毁的是"组件"而非整个 GameObject，避免
+                //    连带删掉容器物体上的其它系统组件。
+                // ③ 不注册事件、不接管 SaveRequest、不碰 Instance —— 下面所有初始化
+                //    只对正式单例执行一次。OnDestroy 里也有 Instance == this 守卫，
+                //    因此销毁重复实例不会清掉正式单例。
+#if UNITY_EDITOR
+                // EditMode 测试里 Object.Destroy 会警告且延迟到帧末（无帧推进），
+                // 立即销毁才能稳定断言；运行时走常规延迟销毁，确保本帧引用仍可用。
+                if (!Application.isPlaying) DestroyImmediate(this);
+                else Destroy(this);
+#else
+                Destroy(this);
+#endif
+                return;
+            }
+
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
@@ -231,6 +272,13 @@ namespace MRS.Core.Save
             // 注册到 WorldStateDirector，避免 Core 反向依赖
             WorldStateDirector.SaveRequest = AutoSave;
         }
+
+        /// <summary>
+        /// 仅供自动化测试：把存档根目录重定向到隔离的临时目录。
+        /// 生产代码禁止调用；传 null 恢复默认的 Application.persistentDataPath。
+        /// 用途：让 T1~T7 的 Save/Load 往返不触碰真实玩家存档（见测试设施约束）。
+        /// </summary>
+        public static string SlotRootOverrideForTests { get; set; }
 
         private void OnDestroy()
         {
@@ -253,7 +301,8 @@ namespace MRS.Core.Save
             // 自动槽位单独一个文件名：玩家在资源管理器里找存档时，
             // 一眼能分清「我自己存的」和「系统帮我存的」。
             string fileName = slot == AutoSlotIndex ? "save_auto.json" : $"save_{slot}.json";
-            return Path.Combine(Application.persistentDataPath, fileName);
+            string root = SlotRootOverrideForTests ?? Application.persistentDataPath;
+            return Path.Combine(root, fileName);
         }
 
         /// <summary>存档到指定槽位。</summary>
@@ -301,6 +350,9 @@ namespace MRS.Core.Save
         /// </summary>
         public void AutoSave()
         {
+            // 权威守卫（v3）：Awake 已禁用重复实例的 Update，这里再堵住"外部直接调用"的路径。
+            // 非权威实例的 Current 从未被桥接，写出只会污染 save_auto.json，直接拒绝。
+            if (Instance != null && Instance != this) return;
             OnAutoSaveStarting?.Invoke();
             Save(AutoSlotIndex);
         }
@@ -408,8 +460,11 @@ namespace MRS.Core.Save
         {
             if (data == null) return;
             if (data.unlockedCodex == null) data.unlockedCodex = new List<string>();
+            if (data.resolvedKnots == null) data.resolvedKnots = new List<string>();
             if (data.diary == null) data.diary = new List<SaveData.DiaryEntry>();
             if (data.relations == null) data.relations = new Dictionary<string, int>();
+            // chapterStepId 是 v3 字段：v2 老档反序列化后为 null，读档路径必须补成 ""。
+            if (data.chapterStepId == null) data.chapterStepId = "";
         }
 
         /// <summary>
