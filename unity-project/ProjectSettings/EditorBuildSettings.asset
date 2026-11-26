@@ -11,15 +11,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/FragmentSandbox.unity
     guid: ff9c3e3286eeab448ae28d9730ec3154
-  - enabled: 1
+  - enabled: 0
+    path: Assets/InitTestScene35cbc08b-1cf5-483f-98be-b4ad85c140fb.unity
+    guid: 5d5f6bbddbee17f44860c149a1b8c666
+  - enabled: 0
     path: Assets/_Project/Scenes/DialogueTest.unity
     guid: 63f0f3d3ff2fa0943b1e8c47683fefd9
-  - enabled: 1
-    path: Assets/_Project/Scenes/Sandbox.unity
-    guid: f91dd9f5ba0507044bd3654d443e92ae
-  - enabled: 1
+  - enabled: 0
     path: Assets/_Project/Scenes/PrologueScene.unity
     guid: a4b9c27bb95c4c62ac06b67a1dc44f15
+  - enabled: 0
+    path: Assets/_Project/Scenes/Sandbox.unity
+    guid: f91dd9f5ba0507044bd3654d443e92ae
   - enabled: 0
     path: Packages/com.unity.addressables/Tests/Editor/Expected/~GroupEditorTests_Group.unity
     guid: c066f683ae7d4fe44ab920a22865e4a9
