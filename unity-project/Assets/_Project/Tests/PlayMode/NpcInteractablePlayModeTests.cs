@@ -70,7 +70,7 @@ namespace MRS.Tests.PlayMode
         [UnityTest]
         public IEnumerator Interact_WithGraphAddressAndBlankStartNode_StartsAtTargetGraphDefaultEntry()
         {
-            var operation = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            var operation = PlayModeTestSceneLoader.LoadTestScene(SceneName, LoadSceneMode.Single);
             Assert.That(operation, Is.Not.Null,
                 $"加载场景「{SceneName}」失败：它必须在 Build Settings 里");
             yield return operation;

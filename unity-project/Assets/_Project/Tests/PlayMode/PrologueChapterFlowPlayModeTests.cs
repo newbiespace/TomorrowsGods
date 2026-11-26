@@ -42,7 +42,7 @@ namespace MRS.Tests.PlayMode
         public IEnumerator AdjacentStartDialogueSteps_AdvanceThroughThreeActs()
         {
             Chapter1Director.ResetProgress();
-            yield return SceneManager.LoadSceneAsync(PrologueScene, LoadSceneMode.Single);
+            yield return PlayModeTestSceneLoader.LoadTestScene(PrologueScene, LoadSceneMode.Single);
             yield return null;
             IsolateSave();
 

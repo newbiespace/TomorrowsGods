@@ -385,7 +385,7 @@ namespace MRS.Tests.PlayMode
         /// </summary>
         private IEnumerator OpenDialogueScene()
         {
-            AsyncOperation operation = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            AsyncOperation operation = PlayModeTestSceneLoader.LoadTestScene(SceneName, LoadSceneMode.Single);
             Assert.That(operation, Is.Not.Null,
                 $"加载场景「{SceneName}」失败：它必须在 Build Settings 里（菜单 MRS/工程配置/创建对话测试场景）");
             yield return operation;

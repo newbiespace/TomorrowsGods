@@ -49,7 +49,7 @@ namespace MRS.Tests.PlayMode
             PortraitBook.Install();
             PortraitBook.ResetEmotions();
 
-            var op = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            var op = PlayModeTestSceneLoader.LoadTestScene(SceneName, LoadSceneMode.Single);
             Assert.That(op, Is.Not.Null, "DialogueTest 场景必须在 Build Settings 里");
             yield return op;
             yield return null;   // 让 DialogueUI.Start() 的 autoStart 跑完

@@ -104,7 +104,7 @@ namespace MRS.Tests.PlayMode
         public IEnumerator PropDialogue_LocksMovement_BlocksReInteract_AndReturnsLockOnEnd()
         {
             // ===== 场景与夹具 =====
-            var operation = SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            var operation = PlayModeTestSceneLoader.LoadTestScene(SceneName, LoadSceneMode.Single);
             Assert.That(operation, Is.Not.Null,
                 $"加载场景「{SceneName}」失败：它必须在 Build Settings 里");
             yield return operation;
