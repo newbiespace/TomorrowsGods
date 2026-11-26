@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using MRS.Core.Dialogue;
 using MRS.Core.Save;
@@ -23,6 +24,9 @@ namespace MRS.Tests.PlayMode
     /// 会留下持久化状态，干扰后续输入类夹具的指针拾取链路（已实测导致
     /// DialogueInputPlayModeTests 的两个点击用例失败）。最小组件装配 + TearDown
     /// 全量恢复，才能保证跨夹具环境一致。
+    /// 【存档隔离】新建的 SaveSystem 带 120s 自动存档定时器，且 Awake 把 AutoSave
+    /// 挂到静态 SaveRequest。本夹具把存档根重定向到唯一临时目录（C-14-R2），
+    /// 杜绝任何路径触碰真实玩家存档。
     ///
     /// 「真实对话推进到 f13」的端到端观感属人工 Play 验证范围，不在此虚构。
     /// </summary>
@@ -35,6 +39,7 @@ namespace MRS.Tests.PlayMode
         private DialogueRunner _runner;
         private SaveSystem _saveSystem;
         private Action _saveRequestBefore;
+        private string _tempRoot;
 
         [SetUp]
         public void SetUp()
@@ -43,6 +48,12 @@ namespace MRS.Tests.PlayMode
             if (SaveSystem.Instance != null)
                 UnityEngine.Object.Destroy(SaveSystem.Instance.gameObject);
             _saveRequestBefore = WorldStateDirector.SaveRequest;
+
+            // 在 SaveSystem 创建前建立唯一临时存档根目录，杜绝自动存档写真实路径。
+            _tempRoot = Path.Combine(Path.GetTempPath(),
+                "TG_C14R2_UNLOCK_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_tempRoot);
+            SaveSystem.SlotRootOverrideForTests = _tempRoot;
         }
 
         [UnityTest]
@@ -93,6 +104,11 @@ namespace MRS.Tests.PlayMode
             _saveSystem = null;
             // 恢复全局挂接：本夹具的 SaveSystem.Awake 把 AutoSave 挂到了静态 SaveRequest
             WorldStateDirector.SaveRequest = _saveRequestBefore;
+            // 清理隔离：撤销静态路径覆盖并删除本夹具专属临时目录。
+            SaveSystem.SlotRootOverrideForTests = null;
+            try { if (Directory.Exists(_tempRoot)) Directory.Delete(_tempRoot, true); }
+            catch { /* 临时目录清理失败不影响用例结果 */ }
+            _tempRoot = null;
         }
     }
 }

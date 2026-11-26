@@ -17,11 +17,32 @@ namespace MRS.Tests.Core
     ///  2) 损坏 / 非法的 JSON 进入 Load 时，必须安全降级（返回 false、绝不抛异常、不动 Current）。
     ///
     /// 迁移逻辑通过抽出的纯静态类 <see cref="SaveMigrations"/> 驱动，无需构造 MonoBehaviour。
-    /// 损坏 JSON 通过真实文件 + SaveSystem.Load 的公共路径验证。
+    /// 损坏 JSON 通过真实文件 + SaveSystem.Load 的公共路径验证 —— 但文件位于
+    /// SlotRootOverrideForTests 指向的隔离临时目录，绝不备份/覆盖/还原真实玩家存档（C-14-R2）。
     /// </summary>
     [TestFixture]
     public class SaveSystemMigrationTests
     {
+        private string _tempRoot;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _tempRoot = Path.Combine(Path.GetTempPath(),
+                "TG_C14R2_MIG_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_tempRoot);
+            SaveSystem.SlotRootOverrideForTests = _tempRoot;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            SaveSystem.SlotRootOverrideForTests = null;
+            try { if (Directory.Exists(_tempRoot)) Directory.Delete(_tempRoot, true); }
+            catch { /* 临时目录清理失败不影响用例结果 */ }
+            _tempRoot = null;
+        }
+
         // =========================================================
         //  不变量 1：v1 → v2 迁移补全 null 字段
         // =========================================================
@@ -125,11 +146,11 @@ namespace MRS.Tests.Core
         }
 
         // =========================================================
-        //  不变量 2：损坏 JSON 安全降级
+        //  不变量 2：损坏 JSON 安全降级（隔离临时目录）
         // =========================================================
 
-        private static string SlotPath(int slot)
-            => Path.Combine(Application.persistentDataPath, slot == 0 ? "save_0.json" : $"save_{slot}.json");
+        private string SlotPath(int slot)
+            => Path.Combine(_tempRoot, slot == 0 ? "save_0.json" : $"save_{slot}.json");
 
         [Test]
         public void Load_CorruptedJson_ReturnsFalse_NoThrow_KeepsCurrent()
@@ -137,15 +158,10 @@ namespace MRS.Tests.Core
             int slot = 0;
             string path = SlotPath(slot);
 
-            // 安全：先把可能存在的真实存档挪到一边，测试结束还原，绝不污染玩家数据
-            string backup = path + ".test_backup";
-            bool hadFile = File.Exists(path);
-            if (hadFile) File.Move(path, backup);
-
             GameObject go = null;
             try
             {
-                // 写入一段彻底非法的 JSON
+                // 写入一段彻底非法的 JSON 到隔离目录（真实玩家存档不受影响）
                 File.WriteAllText(path, "{ this is : not valid json ,,, ");
 
                 go = new GameObject("TestSaveSystem");
@@ -168,9 +184,6 @@ namespace MRS.Tests.Core
             finally
             {
                 if (go != null) UnityEngine.Object.DestroyImmediate(go);
-                if (File.Exists(path)) File.Delete(path);
-                if (hadFile && File.Exists(backup)) File.Move(backup, path); // 还原真实存档
-                else if (File.Exists(backup)) File.Delete(backup);
             }
         }
 
@@ -180,14 +193,10 @@ namespace MRS.Tests.Core
             int slot = 0;
             string path = SlotPath(slot);
 
-            string backup = path + ".test_backup";
-            bool hadFile = File.Exists(path);
-            if (hadFile) File.Move(path, backup);
-
             GameObject go = null;
             try
             {
-                File.WriteAllText(path, ""); // 空文件
+                File.WriteAllText(path, ""); // 空文件（隔离目录）
                 go = new GameObject("TestSaveSystem2");
                 var ss = go.AddComponent<SaveSystem>();
 
@@ -198,9 +207,6 @@ namespace MRS.Tests.Core
             finally
             {
                 if (go != null) UnityEngine.Object.DestroyImmediate(go);
-                if (File.Exists(path)) File.Delete(path);
-                if (hadFile && File.Exists(backup)) File.Move(backup, path);
-                else if (File.Exists(backup)) File.Delete(backup);
             }
         }
     }

@@ -30,8 +30,9 @@ namespace MRS.Tests.PlayMode
     ///
     /// 【隔离】沿用 L10N-20 的教训：不加载任何场景，最小组件装配；
     /// UIDocument 复用工程正式 PanelSettings 资产（_Project/UI/DialoguePanelSettings）；
-    /// TearDown 销毁全部对象并恢复静态事件与存档槽位文件。
-    /// 【不覆盖真实存档】使用最高手动槽位（默认 save_2.json），存档前后备份/还原。
+    /// TearDown 销毁全部对象并恢复静态事件。
+    /// 【不覆盖真实存档】所有 Save/Load 重定向到 SlotRootOverrideForTests 指向的唯一临时目录，
+    /// 不备份、不覆盖、不还原任何真实玩家存档（TG-DEV-C-14-R2）。
     /// 【屏幕可见性】batchmode 无 GUI：本夹具验证到「真实 UI 组件收到事件并写入了
     /// 正确文本」为止；实际屏幕观感标记 GUI_VISUAL_NOT_VERIFIED，不在此虚构。
     /// </summary>
@@ -55,10 +56,7 @@ namespace MRS.Tests.PlayMode
         private CodexUI _codex;
         private PanelSettings _panel;
         private Action _saveRequestBefore;
-        private byte[] _slot2Backup;
-        private bool _slot2Existed;
-        private byte[] _autoBackup;
-        private bool _autoExisted;
+        private string _tempRoot;
 
         [SetUp]
         public void SetUp()
@@ -70,11 +68,12 @@ namespace MRS.Tests.PlayMode
                 UnityEngine.Object.Destroy(ToastUI.Instance.gameObject);
             _saveRequestBefore = WorldStateDirector.SaveRequest;
 
-            // 备份测试将写到的存档槽位文件（默认最高手动槽位 2）与自动槽位文件
-            _slot2Existed = File.Exists(SlotPath(2));
-            _slot2Backup = _slot2Existed ? File.ReadAllBytes(SlotPath(2)) : null;
-            _autoExisted = File.Exists(AutoPath());
-            _autoBackup = _autoExisted ? File.ReadAllBytes(AutoPath()) : null;
+            // 在 SaveSystem 首次创建/ Awake 之前建立唯一临时存档根目录（C-14-R2 隔离要求）。
+            // 静态覆盖值对全部 SaveSystem 实例生效；测试失败时 TearDown 仍会清理。
+            _tempRoot = Path.Combine(Path.GetTempPath(),
+                "TG_C14R2_E2E_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_tempRoot);
+            SaveSystem.SlotRootOverrideForTests = _tempRoot;
         }
 
         [TearDown]
@@ -93,9 +92,12 @@ namespace MRS.Tests.PlayMode
             _codex = null;
             // 恢复全局挂接：本夹具的 SaveSystem.Awake 把 AutoSave 挂到了静态 SaveRequest
             WorldStateDirector.SaveRequest = _saveRequestBefore;
-            // 存档文件还原：测试前存在则写回，测试前不存在则删除测试产物
-            RestoreFile(SlotPath(2), _slot2Backup, _slot2Existed);
-            RestoreFile(AutoPath(), _autoBackup, _autoExisted);
+            // 清理隔离：先撤销静态路径覆盖，再删除本夹具专属临时目录。
+            // 只删除自己创建且带唯一前缀的目录，不触碰真实玩家存档或其他工作流文件。
+            SaveSystem.SlotRootOverrideForTests = null;
+            try { if (Directory.Exists(_tempRoot)) Directory.Delete(_tempRoot, true); }
+            catch (Exception e) { Debug.LogWarning($"[L10N22] 清理临时存档目录失败：{e.Message}"); }
+            _tempRoot = null;
         }
 
         // ============ 用例 1：剧情推进 → 解锁 → Toast → 图鉴显示 ============
@@ -236,7 +238,7 @@ namespace MRS.Tests.PlayMode
         {
             yield return Assemble(withUi: false);
             Assert.That(_saveSystem.MaxSlots - 1, Is.EqualTo(2),
-                "本夹具按默认 maxSlots=3 备份/还原最高手动槽位 save_2.json；若槽位配置变化，请同步 SetUp 的备份路径");
+                "本夹具按默认 maxSlots=3 使用最高手动槽位 save_2.json（已隔离到临时目录）；若槽位配置变化请同步检查");
 
             var save = _saveSystem.Current;
             save.unlockedCodex?.Clear();
@@ -254,7 +256,7 @@ namespace MRS.Tests.PlayMode
             _runner.GoTo(StopNodeId);
             yield return null;
 
-            // —— 正式保存 ——
+            // —— 正式保存（写入隔离临时目录）——
             Assert.That(_saveSystem.Save(slot), Is.True, "SaveSystem.Save 应成功");
             Assert.That(File.Exists(SlotPath(slot)), Is.True, "存档文件应已写出");
             Assert.That(File.ReadAllText(SlotPath(slot)), Does.Contain(AyingEntryId),
@@ -328,24 +330,13 @@ namespace MRS.Tests.PlayMode
             return go;
         }
 
+        // 存档路径统一由隔离覆盖值决定；未设置覆盖值时 Path.Combine 抛错 = 测试拒绝执行，
+        // 符合「无法保证路径隔离时默认拒绝」的门禁要求。
         private static string SlotPath(int slot) =>
-            Path.Combine(Application.persistentDataPath, $"save_{slot}.json");
+            Path.Combine(SaveSystem.SlotRootOverrideForTests, $"save_{slot}.json");
 
         private static string AutoPath() =>
-            Path.Combine(Application.persistentDataPath, "save_auto.json");
-
-        private static void RestoreFile(string path, byte[] backup, bool existed)
-        {
-            try
-            {
-                if (existed) File.WriteAllBytes(path, backup);
-                else if (File.Exists(path)) File.Delete(path);
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[L10N22] 恢复存档文件失败：{path} — {e.Message}");
-            }
-        }
+            Path.Combine(SaveSystem.SlotRootOverrideForTests, "save_auto.json");
 
         private static object Field(object o, string name) =>
             o != null
