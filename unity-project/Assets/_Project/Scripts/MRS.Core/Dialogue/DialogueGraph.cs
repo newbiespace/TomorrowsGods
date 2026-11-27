@@ -182,8 +182,145 @@ namespace MRS.Core.Dialogue
                 }
             }
 
+            // 全灰选项静态校验：确定死锁进阻断清单；运行时条件风险只作非阻断提示。
+            var choiceWarnings = new List<string>();
+            ValidateChoiceExits(errors, choiceWarnings);
+            foreach (var w in choiceWarnings) Debug.LogWarning($"[DialogueGraph][WARNING] {w}");
+
             foreach (var e in errors) Debug.LogWarning($"[DialogueGraph] {e}");
             return errors;
+        }
+
+        /// <summary>
+        /// 选项条件在静态可判定层面的结论。仅用于编辑期校验，
+        /// 不改变 DialogueRunner.CheckCondition / DialogueUI.EvaluateCondition 的运行时判定。
+        /// </summary>
+        public enum ChoiceStaticState
+        {
+            /// <summary>运行时必然放行：无条件、解析失败（运行时宽容策略）或值域内恒真。</summary>
+            Selectable,
+            /// <summary>合法条件但结果依赖运行时心尘状态，静态无法确定。</summary>
+            RuntimeDependent,
+            /// <summary>合法条件且在心尘值域 [0,100] 内恒不成立，静态确认不可选。</summary>
+            Unselectable,
+        }
+
+        private static readonly string[] HeartKeys =
+            { "courage", "tenderness", "knowledge", "protection", "childlike" };
+
+        /// <summary>
+        /// 静态判定单个选项条件。判据完全取自现有模型，不引入新规则：
+        /// · 维度表与 CheckCondition / DialogueUI.DimKeys 一致（五键唯一正确）；
+        /// · 值域 [0,100] 取自 SaveData.AddHeartDimension 的 clamp 不变量；
+        /// · 空条件与一切解析失败一律按运行时「宽容放行」处理，绝不判灰。
+        /// </summary>
+        public static ChoiceStaticState ClassifyChoice(string condition)
+        {
+            if (string.IsNullOrWhiteSpace(condition)) return ChoiceStaticState.Selectable;
+
+            var parts = condition.Split(':');
+            if (parts.Length != 3) return ChoiceStaticState.Selectable;
+
+            // 与 DialogueRunner.CheckCondition 的解析逐字一致（后者不 Trim）：
+            // 带空格等「看似容错」的写法在运行时会被判为未知维度/未知符号并放行，
+            // 静态校验绝不能把它误判成恒假。宁可漏报，不可误报。
+            if (System.Array.IndexOf(HeartKeys, parts[0]) < 0)
+                return ChoiceStaticState.Selectable;
+
+            string op = parts[1];
+            if (op != "ge" && op != "gt" && op != "le"
+                && op != "lt" && op != "eq" && op != "ne")
+                return ChoiceStaticState.Selectable;
+            if (!int.TryParse(parts[2], out int target))
+                return ChoiceStaticState.Selectable;
+
+            switch (op)
+            {
+                case "ge":
+                    if (target <= 0) return ChoiceStaticState.Selectable;
+                    if (target > 100) return ChoiceStaticState.Unselectable;
+                    break;
+                case "gt":
+                    if (target < 0) return ChoiceStaticState.Selectable;
+                    if (target >= 100) return ChoiceStaticState.Unselectable;
+                    break;
+                case "le":
+                    if (target >= 100) return ChoiceStaticState.Selectable;
+                    if (target < 0) return ChoiceStaticState.Unselectable;
+                    break;
+                case "lt":
+                    if (target > 100) return ChoiceStaticState.Selectable;
+                    if (target <= 0) return ChoiceStaticState.Unselectable;
+                    break;
+                case "eq":
+                    if (target < 0 || target > 100) return ChoiceStaticState.Unselectable;
+                    break;
+                case "ne":
+                    if (target < 0 || target > 100) return ChoiceStaticState.Selectable;
+                    break;
+            }
+            return ChoiceStaticState.RuntimeDependent;
+        }
+
+        /// <summary>
+        /// 全灰选项静态校验。以 DialogueRunner 的真实执行路径为准：
+        /// Advance() 在「有选项」节点第一行即 return（不读 nextNodeId、也不执行 IsJumpNode 的跨图跳转），
+        /// IsTransparentJump 也要求无选项。因此有选项节点不存在自动出口，
+        /// 唯一出路是被选中的某个选项；全部恒假即必然卡死。
+        /// 无选项节点（线性续接 / 跨图跳转 / 结束）不属于本检查范围。
+        /// </summary>
+        /// <param name="errors">确定死锁（ERROR），进入 QA 阻断清单。</param>
+        /// <param name="warnings">具体可述的风险（WARNING），仅提示、不改判定；可传 null。</param>
+        public void ValidateChoiceExits(List<string> errors, List<string> warnings)
+        {
+            if (errors == null) return;
+
+            foreach (var n in nodes)
+            {
+                if (n == null) continue;
+
+                // 无选项节点靠 nextNodeId / jumpToGraph 续接，或直接是结束节点。
+                // 这些是真实可执行的合法出口，不因「选项列表为空」误报全灰。
+                if (n.choices == null || n.choices.Count == 0) continue;
+
+                // 关键修正：不再因为 n.nextNodeId / n.jumpToGraphAddress 非空就跳过。
+                // 有选项时 Advance() 先 return，这两个字段运行时根本不会被读取；
+                // 跨图目标是否可达同样不影响结论 —— 它一样走不到。
+
+                int selectable = 0, runtimeDependent = 0, unselectable = 0;
+                foreach (var c in n.choices)
+                {
+                    if (c == null) { selectable++; continue; }
+                    switch (ClassifyChoice(c.condition))
+                    {
+                        case ChoiceStaticState.Selectable: selectable++; break;
+                        case ChoiceStaticState.RuntimeDependent: runtimeDependent++; break;
+                        default: unselectable++; break;
+                    }
+                }
+
+                if (selectable > 0) continue; // 至少一个确定可选 → 合法出路
+
+                string nodeLabel = $"{name}: 节点「{n.nodeId}」";
+
+                if (runtimeDependent == 0)
+                {
+                    // 心尘值域 [0,100] 内全部恒不成立，且无自动出口 → 确定死锁。
+                    errors.Add(
+                        $"{nodeLabel}的 {unselectable} 个选项条件在心尘值域 [0,100] 内均恒不成立；" +
+                        "本节点有选项，运行时 Advance() 不执行 nextNodeId/跨图跳转，" +
+                        "无任何可执行出口（全灰死锁）");
+                }
+                else if (unselectable > 0 && warnings != null)
+                {
+                    // 只在确实存在「已证明恒假的选项」时才提示：风险具体可述、数量可控。
+                    // 全部是正常动态条件的节点属于常规内容，不产生无意义 WARNING。
+                    warnings.Add(
+                        $"{nodeLabel}存在 {unselectable} 个恒不成立选项，" +
+                        $"剩余 {runtimeDependent} 个选项依赖运行时心尘状态；" +
+                        "若运行时均不满足将全灰卡死，请确认至少一条可达");
+                }
+            }
         }
     }
 }
