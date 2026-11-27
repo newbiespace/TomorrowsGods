@@ -34,6 +34,7 @@ namespace MRS.Core.UI
     /// - §2.2 自动推进 1.5s（开关） ………………………………………… 已实现
     /// - §2.2 条件不满足仍可见但置灰、点击无效并轻微抖动 ……………… 已实现
     /// - §2.2 映界中对话界面顶部显示心尘条 …………………………… 已实现（数值源见 SetHeartDust 注释）
+    /// - 1280x720 / 1280x800 多分辨率边距与选项点击区域 …… 已实现（flex + 百分比边距，不改共享 PanelSettings）
     /// - 多语言（JP 0.85x / EN 膨胀回归） ……………………………… 未实现，等 Localization 接入
     ///
     /// 【纪律：输入必须走 Input System】
@@ -406,11 +407,12 @@ namespace MRS.Core.UI
             _dustPanel.style.top = 0;
             _dustPanel.style.left = 0;
             _dustPanel.style.right = 0;
-            _dustPanel.style.height = 30;
+            _dustPanel.style.height = Length.Percent(4);
+            _dustPanel.style.minHeight = 28;
             _dustPanel.style.flexDirection = FlexDirection.Row;
             _dustPanel.style.alignItems = Align.Center;
-            _dustPanel.style.paddingLeft = 18;
-            _dustPanel.style.paddingRight = 18;
+            _dustPanel.style.paddingLeft = Length.Percent(1.5f);
+            _dustPanel.style.paddingRight = Length.Percent(1.5f);
             _dustPanel.style.backgroundColor = new StyleColor(new Color(0.10f, 0.10f, 0.13f, 0.55f));
             _dustPanel.style.display = DisplayStyle.None;   // 现实层不显示
 
@@ -457,25 +459,32 @@ namespace MRS.Core.UI
             _container.style.flexGrow = 1;
             _container.style.flexDirection = FlexDirection.Column;
             _container.style.justifyContent = Justify.FlexEnd;   // 贴底
-            _container.style.paddingLeft = 24;
-            _container.style.paddingRight = 24;
-            _container.style.paddingBottom = 24;
+            // 多分辨率：PanelSettings 使用 ScaleWithScreenSize + MatchWidthOrHeight(0.5)。
+            // 1280x720 / 1280x800 的虚拟画布约为 1920x1080 / 1822x1138；
+            // 用百分比边距 + flex 贴底，避免按单一分辨率写死位置。
+            _container.style.paddingLeft = Length.Percent(2f);
+            _container.style.paddingRight = Length.Percent(2f);
+            _container.style.paddingTop = Length.Percent(5f);    // 顶部给心尘条与长台词上溢留安全区
+            _container.style.paddingBottom = Length.Percent(2f);
             _container.style.display = DisplayStyle.None;        // 未开始对话时隐藏
             _root.Add(_container);
 
             // 选项区在对话框上方
             _choices = new VisualElement();
             _choices.style.flexDirection = FlexDirection.Column;
-            _choices.style.marginBottom = 12;
+            _choices.style.flexShrink = 0;                       // 选项不压缩，保持点击区域
+            _choices.style.marginBottom = Length.Percent(0.8f);
             _container.Add(_choices);
 
             _panel = new VisualElement();
             _panel.style.flexDirection = FlexDirection.Row;   // 左立绘 + 右文本，两栏布局
             _panel.style.backgroundColor = new StyleColor(ColPanelBg);
-            _panel.style.paddingTop = 16;
-            _panel.style.paddingBottom = 14;
-            _panel.style.paddingLeft = 20;
-            _panel.style.paddingRight = 20;
+            _panel.style.paddingTop = Length.Percent(1.2f);
+            _panel.style.paddingBottom = Length.Percent(1.1f);
+            _panel.style.paddingLeft = Length.Percent(1.6f);
+            _panel.style.paddingRight = Length.Percent(1.6f);
+            _panel.style.flexShrink = 0;                         // 不压缩正文高度，避免文字溢出后与选项重叠
+            _panel.style.maxWidth = Length.Percent(100);         // 不允许对话框横向撑出安全区
             _panel.style.borderTopLeftRadius = 12;
             _panel.style.borderTopRightRadius = 12;
             _panel.style.borderBottomLeftRadius = 12;
@@ -517,6 +526,7 @@ namespace MRS.Core.UI
             _panelText.style.flexDirection = FlexDirection.Column;
             _panelText.style.flexGrow = 1;
             _panelText.style.flexShrink = 1;
+            _panelText.style.minWidth = 0;   // 允许长中文按字换行，不把面板撑出屏幕
             _panel.Add(_panelText);
 
             // 说话人（名在左、正文在下）
@@ -524,7 +534,8 @@ namespace MRS.Core.UI
             _nameLabel.style.fontSize = 19;
             _nameLabel.style.color = new StyleColor(ColAccent);
             _nameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _nameLabel.style.marginBottom = 6;
+            _nameLabel.style.marginBottom = Length.Percent(0.4f);
+            _nameLabel.style.flexShrink = 0;
             _nameLabel.style.unityTextAlign = TextAnchor.UpperLeft;
             _panelText.Add(_nameLabel);
 
@@ -534,6 +545,9 @@ namespace MRS.Core.UI
             _contentLabel.style.color = new StyleColor(ColText);
             _contentLabel.style.whiteSpace = WhiteSpace.Normal;
             _contentLabel.style.flexWrap = Wrap.Wrap;
+            _contentLabel.style.flexGrow = 1;
+            _contentLabel.style.flexShrink = 1;
+            _contentLabel.style.minWidth = 0;
             _panelText.Add(_contentLabel);
 
             // 「继续」提示：只在无选项且打字完成时出现
@@ -558,6 +572,8 @@ namespace MRS.Core.UI
             _tooltip.style.backgroundColor = new StyleColor(new Color(0.16f, 0.14f, 0.20f, 0.96f));
             _tooltip.style.color = new StyleColor(ColText);
             _tooltip.style.fontSize = 13;
+            _tooltip.style.whiteSpace = WhiteSpace.Normal;
+            _tooltip.style.maxWidth = Length.Percent(42);
             _tooltip.style.paddingTop = 7;
             _tooltip.style.paddingBottom = 7;
             _tooltip.style.paddingLeft = 10;
@@ -804,12 +820,13 @@ namespace MRS.Core.UI
                 var btn = new Button { text = "" };   // 文字交给子 Label，便于右侧放维度徽标
                 btn.style.flexDirection = FlexDirection.Row;
                 btn.style.alignItems = Align.Center;
-                btn.style.minHeight = 40;
+                btn.style.minHeight = 44;                       // 44 UI 单位：720p≈29px、800p≈31px 物理高度
+                btn.style.flexShrink = 0;                       // 选项不被挤压成窄条
                 btn.style.paddingTop = 9;
                 btn.style.paddingBottom = 9;
                 btn.style.paddingLeft = 14;
                 btn.style.paddingRight = 12;
-                btn.style.marginBottom = 8;
+                btn.style.marginBottom = Length.Percent(0.6f);  // ~8px @1280 宽
                 btn.style.borderTopLeftRadius = 8;
                 btn.style.borderTopRightRadius = 8;
                 btn.style.borderBottomLeftRadius = 8;
@@ -822,6 +839,8 @@ namespace MRS.Core.UI
                 var label = new Label(choice.text ?? "");
                 label.style.fontSize = 17;
                 label.style.flexGrow = 1;
+                label.style.flexShrink = 1;
+                label.style.minWidth = 0;                       // 长选项先换行，不顶掉右侧徽标
                 label.style.whiteSpace = WhiteSpace.Normal;
                 label.style.flexWrap = Wrap.Wrap;
                 btn.Add(label);
@@ -1198,8 +1217,23 @@ namespace MRS.Core.UI
             if (_tooltip == null || string.IsNullOrEmpty(reason)) return;
             _tooltip.text = reason;
             var b = anchor.worldBound;
-            _tooltip.style.left = b.x;
-            _tooltip.style.top = b.y + b.height + 4;
+            // worldBound 是 panel 坐标；style.left/top 是相对父元素局部坐标。
+            // Tooltip 挂在 _root，显式换算到父元素局部空间，避免混用两套坐标。
+            var parent = _tooltip.parent ?? _root;
+            var parentBounds = parent != null ? parent.worldBound : default;
+            float tipWidth = _tooltip.resolvedStyle.width > 0f ? _tooltip.resolvedStyle.width : 260f;
+
+            // 小屏/窄边距下把提示夹回可视区，避免溢出父元素右边或底边。
+            float left = b.xMin - parentBounds.xMin;
+            float maxLeft = parentBounds.width - tipWidth - 8f;
+            left = Mathf.Clamp(left, 8f, Mathf.Max(8f, maxLeft));
+
+            float top = b.yMax - parentBounds.yMin + 4f;
+            float maxTop = parentBounds.height - 48f;
+            top = Mathf.Clamp(top, 8f, Mathf.Max(8f, maxTop));
+
+            _tooltip.style.left = left;
+            _tooltip.style.top = top;
             _tooltip.style.display = DisplayStyle.Flex;
             _tooltip.BringToFront();
         }
