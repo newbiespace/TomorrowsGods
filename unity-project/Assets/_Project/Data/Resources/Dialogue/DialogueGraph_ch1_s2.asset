@@ -53,14 +53,14 @@ MonoBehaviour:
     choices: []
   - nodeId: s2_04
     speaker: "\u5C0F\u6EE1"
-    text: "\u2026\u2026\u5B83\u53EB\u65B0\u623F\u3002"
+    text: "\u2026\u2026\u5B83\u53EB\"\u65B0\u623F\"\u3002"
     portraitId: npc_xiaoman
     nextNodeId: s2_05
     jumpToGraphAddress: 
     jumpToNodeId: 
     nodeKind: 0
     collectCodexId: 
-    diaryNote: "\u5C0F\u6EE1\u7684\u732A\u53EB\u65B0\u623F\u3002\u90A3\u662F\u5979\u7528\u7238\u7238\u7684\u6728\u677F\u9489\u7684\u7BB1\u5B50\u3002"
+    diaryNote: "\u5C0F\u6EE1\u7684\u732A\u53EB\"\u65B0\u623F\"\u3002\u90A3\u662F\u5979\u7528\u7238\u7238\u7684\u6728\u677F\u9489\u7684\u7BB1\u5B50\u3002"
     choices: []
   - nodeId: s2_05
     speaker: "\u4E3B\u89D2"
@@ -75,7 +75,7 @@ MonoBehaviour:
     choices: []
   - nodeId: s2_06
     speaker: "\u5C0F\u6EE1"
-    text: "\u5B83\u4F4F\u7684\u90A3\u4E2A\u7BB1\u5B50\uFF0C\u662F\u6211\u7528\u7238\u7238\u7559\u4E0B\u7684\u6728\u677F\u9489\u7684\u3002\u5988\u5988\u8BF4\u662F\u65B0\u623F\u3002"
+    text: "\u5B83\u4F4F\u7684\u90A3\u4E2A\u7BB1\u5B50\uFF0C\u662F\u6211\u7528\u7238\u7238\u7559\u4E0B\u7684\u6728\u677F\u9489\u7684\u3002\u5988\u5988\u8BF4\u662F\"\u65B0\u623F\"\u3002"
     portraitId: npc_xiaoman
     nextNodeId: s2_07
     jumpToGraphAddress: 
@@ -212,7 +212,7 @@ MonoBehaviour:
     choices: []
   - nodeId: s2_14
     speaker: "\u5C0F\u706F"
-    text: "\u8FD9\u4E2A\u5730\u65B9\u2026\u2026\u6709\u53E6\u4E00\u4E2A\u5B83\u3002"
+    text: "\u8FD9\u4E2A\u5730\u65B9\u2026\u2026\u6709\u53E6\u4E00\u4E2A\"\u5B83\"\u3002"
     portraitId: 
     nextNodeId: s2_15
     jumpToGraphAddress: 
@@ -223,7 +223,7 @@ MonoBehaviour:
     choices: []
   - nodeId: s2_15
     speaker: "\u65C1\u767D"
-    text: "\u7B2C\u4E00\u6B21\u5FC3\u8C61\u5F02\u5E38\u63D0\u793A\uFF1A\u767D\u5929\u53D1\u73B0\uFF0C\u591C\u665A\u8FDB\u5165\u6620\u754C\u5BFB\u627E\u3002"
+    text: "\u7B2C\u4E00\u6B21\"\u5FC3\u8C61\u5F02\u5E38\"\u63D0\u793A\uFF1A\u767D\u5929\u53D1\u73B0\uFF0C\u591C\u665A\u8FDB\u5165\u6620\u754C\u5BFB\u627E\u3002"
     portraitId: 
     nextNodeId: 
     jumpToGraphAddress: game/dialogue/ch1_b_mirror_night

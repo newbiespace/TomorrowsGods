@@ -64,7 +64,7 @@ MonoBehaviour:
     choices: []
   - nodeId: c05
     speaker: "\u5C0F\u706F"
-    text: "\u6211\u6015\u8FD9\u91CC\u592A\u4EAE\uFF0C\u628A\u81EA\u5DF1\u7167\u5F97\u592A\u6E05\u695A\u3002"
+    text: "\u6211\u6015\u8FD9\u91CC\u592A\u4EAE\uFF0C\u6211\u628A\u81EA\u5DF1\u7167\u5F97\u592A\u6E05\u695A\u3002"
     portraitId: 
     nextNodeId: c06
     jumpToGraphAddress: 
