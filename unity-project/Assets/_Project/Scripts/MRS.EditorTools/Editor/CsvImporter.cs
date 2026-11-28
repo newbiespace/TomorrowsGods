@@ -36,7 +36,7 @@ namespace MRS.EditorTools
             ImportGeneric<NpcRecord>(
                 "npc",
                 "NpcRecord",
-                (id, fields) => new NpcRecord
+                (id, fields, headers, cells) => new NpcRecord
                 {
                     id = id,
                     displayName = Get(fields, "姓名"),
@@ -46,8 +46,108 @@ namespace MRS.EditorTools
                     regret = Get(fields, "遗憾"),
                     secret = Get(fields, "秘密"),
                     knotId = Get(fields, "心结"),
-                    homeArea = Get(fields, "居住区域")
-                }            );
+                    homeArea = Get(fields, "居住区域"),
+                    initialHearts = ParseInitialHearts(headers, cells),
+                    portraitId = ParsePortraitId(headers, cells)
+                });
+        }
+
+        /// <summary>
+        /// 按表头名定位列 index；不存在返回 -1。
+        /// 供 NPC 五维与头像解析共用同一套定位基准，避免两套互相冲突的列偏移逻辑。
+        /// </summary>
+        private static int FindHeaderIndex(string[] headers, string column)
+        {
+            for (int i = 0; i < headers.Length; i++)
+            {
+                if (string.Equals((headers[i] ?? "").Trim(), column, StringComparison.Ordinal))
+                    return i;
+            }
+            return -1;
+        }
+
+        /// <summary>
+        /// 从 npc.csv 的一行完整单元格解析 NPC 初始五维，返回 NpcRecord.initialHearts 的字符串格式。
+        ///
+        /// 【为什么必须单独解析】表头「初始五维」只占 1 列，但数据实际是连续 5 个整数
+        /// （勇气,温柔,知识,守护,童心），其后才是「头像」。通用 ParseLine 按表头一一对应取单列，
+        /// 只会读到第一个维度、其余串列丢失。故按表头名定位起始列，连续取 5 格，恰好不吞头像。
+        ///
+        /// 【错误处理】遵循 ImportGeneric 既有政策：非法/缺列/越界一律抛异常，
+        /// 由上层捕获并跳过该行（不写资产、不留部分写入）；不做静默归零或 clamp，
+        /// 因为那会改变数据含义。有效值域 [0,100] 与 SaveData.AddHeartDimension 一致。
+        /// 本函数为纯函数，不访问 Unity 资产数据库，可直接单元测试。
+        /// </summary>
+        public static string ParseInitialHearts(string[] headers, List<string> cells)
+        {
+            const string column = "初始五维";
+            const int count = 5;
+            const int max = 100;
+
+            if (headers == null) throw new ArgumentNullException(nameof(headers));
+            if (cells == null) throw new ArgumentNullException(nameof(cells));
+
+            int start = FindHeaderIndex(headers, column);
+            if (start < 0)
+                throw new InvalidDataException($"NPC CSV 缺少「{column}」列，无法解析初始五维");
+
+            if (start + count > cells.Count)
+                throw new InvalidDataException(
+                    $"NPC 初始五维缺列：从列 {start} 起需 {count} 个值，实际只有 {cells.Count} 列");
+
+            var values = new int[count];
+            for (int k = 0; k < count; k++)
+            {
+                string raw = (cells[start + k] ?? "").Trim();
+                if (raw.Length == 0 || !int.TryParse(raw, out values[k]))
+                    throw new FormatException(
+                        $"NPC 初始五维第 {k + 1} 项非法：'{(raw.Length == 0 ? "<空>" : raw)}'");
+                if (values[k] < 0 || values[k] > max)
+                    throw new ArgumentOutOfRangeException(nameof(cells), values[k],
+                        $"NPC 初始五维第 {k + 1} 项越界 [0,{max}]：{values[k]}");
+            }
+            return string.Join(",", values);
+        }
+
+        /// <summary>
+        /// 从 npc.csv 的一行完整单元格解析 NPC 头像 id，写入 NpcRecord.portraitId。
+        ///
+        /// 【为什么必须按五维起点推算，而不是按「头像」表头列号直取】
+        /// 表头「初始五维」只占 1 列（index 9），「头像」表头紧随其后（index 10）；
+        /// 但数据行里「初始五维」实际占连续 5 格（index 9~13），头像值落在第 6 格（index 14）。
+        /// 若按表头列号取 cells[10]，会误读到五维第 2 项；正确位置是「初始五维」起点 + 5。
+        /// 本函数与 <see cref="ParseInitialHearts"/> 共用 <see cref="FindHeaderIndex"/> 定位基准，
+        /// 不引入第二套列偏移逻辑；表头前置字段变化时仍能按列名定位。
+        ///
+        /// 【错误处理】遵循 ImportGeneric 既有政策：缺「初始五维」/「头像」表头、数据格数不足
+        /// 一律抛异常，由上层捕获并跳过该行（不写资产、不留部分写入）；不静默填默认头像 id。
+        /// 空头像是合法值（NpcRecord.portraitId 默认 ""、Validate 不校验），原样返回空串。
+        /// 本函数为纯函数，不访问 Unity 资产数据库，可直接单元测试。
+        /// </summary>
+        public static string ParsePortraitId(string[] headers, List<string> cells)
+        {
+            const string heartsColumn = "初始五维";
+            const string portraitColumn = "头像";
+            const int heartsCount = 5;
+
+            if (headers == null) throw new ArgumentNullException(nameof(headers));
+            if (cells == null) throw new ArgumentNullException(nameof(cells));
+
+            int heartsStart = FindHeaderIndex(headers, heartsColumn);
+            if (heartsStart < 0)
+                throw new InvalidDataException($"NPC CSV 缺少「{heartsColumn}」列，无法定位头像位置");
+
+            if (FindHeaderIndex(headers, portraitColumn) < 0)
+                throw new InvalidDataException($"NPC CSV 缺少「{portraitColumn}」列，无法解析头像");
+
+            // 头像值位于五维 5 格之后；该推算与「初始五维」表头是否紧邻「头像」无关，
+            // 只要五维起点确定即可，避免依赖会随前置字段变化的固定列号。
+            int portraitCell = heartsStart + heartsCount;
+            if (portraitCell >= cells.Count)
+                throw new InvalidDataException(
+                    $"NPC 头像缺列：五维之后应有头像值（列 {portraitCell}），实际只有 {cells.Count} 列");
+
+            return (cells[portraitCell] ?? "").Trim();
         }
 
         /// <summary>
@@ -609,7 +709,10 @@ namespace MRS.EditorTools
 
         // 必须是泛型委托：T 只有在这层才存在，
         // 写成 delegate T RecordFactory(...) 会让 T 脱离泛型作用域，报 CS0246。
-        private delegate T RecordFactory<out T>(string id, Dictionary<string, string> fields);
+        // headers/cells 一并提供给 factory：某些列（如 NPC 初始五维）表头占 1 列、
+        // 数据占多格，fields 按表头一一对应会串列，需用完整 cells 另行解析。
+        private delegate T RecordFactory<out T>(string id, Dictionary<string, string> fields,
+            string[] headers, List<string> cells);
 
         private static void ImportGeneric<T>(string fileName, string assetName, RecordFactory<T> factory)
             where T : ScriptableObject
@@ -641,6 +744,7 @@ namespace MRS.EditorTools
             {
                 if (string.IsNullOrWhiteSpace(lines[i])) continue;
 
+                var cells = SplitCsvLine(lines[i]);
                 var fields = ParseLine(lines[i], headers);
                 string id = Get(fields, "id");
 
@@ -652,7 +756,7 @@ namespace MRS.EditorTools
 
                 try
                 {
-                    var record = factory(id, fields);
+                    var record = factory(id, fields, headers, cells);
                     string assetPath = $"{assetDir}/{assetName}_{id}.asset";
 
                     var existing = AssetDatabase.LoadAssetAtPath<T>(assetPath);
@@ -694,8 +798,9 @@ namespace MRS.EditorTools
         /// <summary>
         /// 拆分 CSV 行，支持带引号的字段与字段内逗号。
         /// 比直接 Split(',') 正确得多 —— NPC 台词里经常有逗号。
+        /// public 化仅为让隔离测试能用真实引号行构造 cells；纯函数，生产逻辑不变。
         /// </summary>
-        private static List<string> SplitCsvLine(string line)
+        public static List<string> SplitCsvLine(string line)
         {
             var cells = new List<string>();
             var current = new System.Text.StringBuilder();
