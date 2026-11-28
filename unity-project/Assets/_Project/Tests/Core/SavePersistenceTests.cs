@@ -16,14 +16,15 @@ namespace MRS.Tests.Core
     /// 全部 Save/Load 都重定向到 <see cref="SaveSystem.SlotRootOverrideForTests"/> 指向的
     /// 临时目录，绝不触碰真实玩家存档（C-12-R3 的 save_0/1/auto 保持原样）。
     ///
-    /// 覆盖 T1~T7：
+    /// 覆盖 T1~T12：
     ///  T1 重复 SaveSystem：只有权威实例执行有效自动保存；
     ///  T2 章节步骤保存与恢复：推进到非初始步骤，重建静态状态后读档恢复；
     ///  T3 共鸣胜利保存与恢复：合法写入 resolvedKnots、去重、往返恢复；
-    ///  T4 自动存档完整性：自动槽含章节/日期/区域/层/位置字段；
+    ///  T4 自动存档完整性：自动槽含章节/日期/区域/层/位置/心尘字段；
     ///  T5 旧档兼容：v2 样本安全迁移，step 回填空串不误重置；
     ///  T6 手动存档不退化；
-    ///  T7 章节终态：finale 后保存恢复不回退到 surface_chat。
+    ///  T7 章节终态：finale 后保存恢复不回退到 surface_chat；
+    ///  T8~T12 心尘 JSON/存档往返、v1/v2 迁移、v3 保持及有效边界。
     /// </summary>
     [TestFixture]
     public class SavePersistenceTests
@@ -113,6 +114,13 @@ namespace MRS.Tests.Core
             _spawned.Add(go);
             var save = go.AddComponent<SaveSystem>();
             SetInstance(save);
+
+            // EditMode 下 AddComponent 不触发 Awake；显式登记真实内置迁移链，
+            // 使 Legacy v1/v2 用例覆盖生产迁移代码，而不是只靠类型默认值碰巧通过。
+            var register = typeof(SaveSystem).GetMethod(
+                "RegisterBuiltinMigrators", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(register, "SaveSystem 应保留内置迁移链注册入口");
+            register.Invoke(save, null);
             return save;
         }
 
@@ -211,6 +219,7 @@ namespace MRS.Tests.Core
             save.Current.currentLayer = 1;
             save.Current.playerX = 4.25f;
             save.Current.playerY = -0.9f;
+            save.Current.dust = 9;
 
             save.AutoSave();
             Assert.IsTrue(File.Exists(SlotPath(3)));
@@ -225,6 +234,7 @@ namespace MRS.Tests.Core
             Assert.AreEqual(1, save.Current.currentLayer, "自动档应含世界层");
             Assert.AreEqual(4.25f, save.Current.playerX, 0.0001f, "自动档应含玩家位置");
             Assert.AreEqual(-0.9f, save.Current.playerY, 0.0001f);
+            Assert.AreEqual(9, save.Current.dust, "自动档应含心尘");
             Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, save.Current.schemaVersion);
         }
 
@@ -308,6 +318,97 @@ namespace MRS.Tests.Core
             Assert.AreEqual("finale", Chapter1Director.CurrentStepId,
                 "finale 存档恢复后不得错误回退到 surface_chat");
             Assert.AreNotEqual("surface_chat", Chapter1Director.CurrentStepId);
+        }
+
+        // ============ T8：心尘 JSON 序列化往返 ============
+        [Test]
+        public void T8_Dust_JsonRoundTrip_PreservesValue()
+        {
+            var data = new SaveData
+            {
+                schemaVersion = SaveData.CURRENT_SCHEMA_VERSION,
+                dust = 13,
+            };
+
+            string json = JsonUtility.ToJson(data);
+            var restored = JsonUtility.FromJson<SaveData>(json);
+
+            Assert.IsNotNull(restored);
+            Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, restored.schemaVersion);
+            Assert.AreEqual(13, restored.dust, "JsonUtility 往返不得丢失心尘字段");
+        }
+
+        // ============ T9：当前 v3 非默认心尘保存/恢复 ============
+        [Test]
+        public void T9_CurrentV3Dust_NonDefaultValueSurvivesSaveLoad()
+        {
+            var save = NewAuthority();
+            save.Current.schemaVersion = SaveData.CURRENT_SCHEMA_VERSION;
+            save.Current.dust = 13;
+
+            Assert.IsTrue(save.Save(0));
+            string json = File.ReadAllText(SlotPath(0));
+            Assert.That(json, Does.Contain("\"dust\": 13"),
+                "v3 存档 JSON 应显式包含非默认心尘值");
+
+            ResetCurrent(save);
+            Assert.IsTrue(save.Load(0));
+            Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, save.Current.schemaVersion);
+            Assert.AreEqual(13, save.Current.dust, "v3 读档后非默认心尘应保持一致");
+        }
+
+        // ============ T10：v1 老档迁移后心尘默认值 ============
+        [Test]
+        public void T10_LegacyV1Save_DustDefaultsToZeroAfterLoad()
+        {
+            string legacy = @"{
+  ""schemaVersion"": 1,
+  ""chapterId"": ""ch1"",
+  ""gameDay"": 2,
+  ""resolvedKnots"": []
+}";
+            File.WriteAllText(SlotPath(0), legacy);
+
+            var save = NewAuthority();
+            Assert.IsTrue(save.Load(0));
+            Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, save.Current.schemaVersion);
+            Assert.AreEqual(0, save.Current.dust, "v1 老档没有心尘字段，迁移后必须为 0");
+        }
+
+        // ============ T11：v2 老档升级时保留心尘 ============
+        [Test]
+        public void T11_LegacyV2Save_DustPreservedWhenMigratingToV3()
+        {
+            string legacy = @"{
+  ""schemaVersion"": 2,
+  ""chapterId"": ""ch1"",
+  ""gameDay"": 3,
+  ""dust"": 16,
+  ""resolvedKnots"": []
+}";
+            File.WriteAllText(SlotPath(0), legacy);
+
+            var save = NewAuthority();
+            Assert.IsTrue(save.Load(0));
+            Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, save.Current.schemaVersion);
+            Assert.AreEqual(16, save.Current.dust, "v2 升级到 v3 不得丢失已有心尘");
+            Assert.AreEqual("", save.Current.chapterStepId, "v2 缺步骤字段时应补空串");
+        }
+
+        // ============ T12：心尘有效边界往返 ============
+        [TestCase(0)]
+        [TestCase(20)]
+        public void T12_Dust_ValidBoundaries_SurviveSaveLoad(int dust)
+        {
+            // 0 是清空边界；20 是 DustSystem 默认 dustMax（见 DustSystem.cs）。
+            var save = NewAuthority();
+            save.Current.schemaVersion = SaveData.CURRENT_SCHEMA_VERSION;
+            save.Current.dust = dust;
+
+            Assert.IsTrue(save.Save(0));
+            ResetCurrent(save);
+            Assert.IsTrue(save.Load(0));
+            Assert.AreEqual(dust, save.Current.dust, "有效边界心尘值应在存档往返中保持");
         }
     }
 }

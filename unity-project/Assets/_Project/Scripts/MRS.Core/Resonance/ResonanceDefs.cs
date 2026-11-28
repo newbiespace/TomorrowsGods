@@ -275,11 +275,14 @@ namespace MRS.Core.Resonance
 
         // —— 守护 ——
         public const int GuardCost = 2;
-        public const int GuardDamageReduction = 3;      // 减免本回合情绪伤害
+        public const int GuardDamageReduction = 3;          // 减免本回合情绪伤害（基础）
+        public const int GuardDamageReductionMatched = 4;   // 守护维度达标时的伤害减免（R2 加成）
+        // 注：对执念的削墙量 ObsessionGuardReduce 固定，不随维度加成（正解不设门槛）。
 
         // —— 想象 ——
         public const int ImagineCost = 1;
-        public const int ImagineSurgeReduce = 4;        // 大幅降 Surge
+        public const int ImagineSurgeReduce = 4;            // 大幅降 Surge（基础）
+        public const int ImagineSurgeReduceMatched = 5;     // 童心维度达标时的 Surge 降幅（R2 加成）
 
         // —— 沉默 ——
         public const int SilenceCost = 1;

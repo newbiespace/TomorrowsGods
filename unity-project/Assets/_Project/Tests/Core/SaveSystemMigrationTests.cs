@@ -13,8 +13,9 @@ namespace MRS.Tests.Core
     /// 存档系统单测（EditMode）。
     ///
     /// 护城河目标：未来改 SaveData 字段 / 加版本时，下面这些不变量能在 CI 或本地跑测试时立刻报警：
-    ///  1) v1→v2 迁移必须补全所有 null 字段（string→""、List/Dictionary→非空），否则读档成功却随后空引用。
-    ///  2) 损坏 / 非法的 JSON 进入 Load 时，必须安全降级（返回 false、绝不抛异常、不动 Current）。
+    ///  1) v1→v2 迁移必须补全所有 null 字段（string→""、List/Dictionary→非空）、dust 归零，否则读档成功却随后空引用或继承错误值。
+    ///  2) v2→v3 与当前版本迁移不得改写已有 dust 值。
+    ///  3) 损坏 / 非法的 JSON 进入 Load 时，必须安全降级（返回 false、绝不抛异常、不动 Current）。
     ///
     /// 迁移逻辑通过抽出的纯静态类 <see cref="SaveMigrations"/> 驱动，无需构造 MonoBehaviour。
     /// 损坏 JSON 通过真实文件 + SaveSystem.Load 的公共路径验证 —— 但文件位于
@@ -60,6 +61,7 @@ namespace MRS.Tests.Core
                 avatarId = null,
                 fragmentId = null,
                 fragmentEntryAnchor = null,
+                dust = 99,
                 unlockedCodex = null,
                 resolvedKnots = null,
                 diary = null,
@@ -81,8 +83,8 @@ namespace MRS.Tests.Core
             Assert.AreEqual("", data.fragmentEntryAnchor);
             Assert.AreEqual("ch1", data.chapterId, "原有非空字段也不得被迁移改写/清空");
 
-            // 标量默认值
-            Assert.AreEqual(0, data.dust, "v2 新增的 dust 应补默认 0");
+            // 标量默认值：v1 不存在 dust，即使输入对象残留错误值也必须归零。
+            Assert.AreEqual(0, data.dust, "v1 老档迁移后 dust 必须为默认值 0");
             Assert.IsFalse(data.isInsideFragment);
 
             // 集合字段：必须非空，否则后续写入会空引用
@@ -117,6 +119,26 @@ namespace MRS.Tests.Core
         }
 
         [Test]
+        public void V2ToV3_PreservesDust()
+        {
+            var data = new SaveData
+            {
+                schemaVersion = 2,
+                chapterId = "ch1",
+                chapterStepId = null,
+                dust = 17,
+            };
+
+            var migrators = new Dictionary<int, Action<SaveData>>();
+            SaveMigrations.RegisterBuiltins(migrators);
+            SaveMigrations.Migrate(data, migrators, SaveData.CURRENT_SCHEMA_VERSION);
+
+            Assert.AreEqual(SaveData.CURRENT_SCHEMA_VERSION, data.schemaVersion);
+            Assert.AreEqual(17, data.dust, "v2 升级到 v3 不得丢失已有心尘");
+            Assert.AreEqual("", data.chapterStepId, "v2 缺步骤字段时应补空串");
+        }
+
+        [Test]
         public void AlreadyCurrentVersion_NoOp()
         {
             // 当前版本存档再跑一次迁移，必须是空操作（不改写、不丢字段）
@@ -124,6 +146,7 @@ namespace MRS.Tests.Core
             {
                 schemaVersion = SaveData.CURRENT_SCHEMA_VERSION,
                 playerName = "阿萤",
+                dust = 13,
             };
 
             var migrators = new Dictionary<int, Action<SaveData>>();
@@ -131,6 +154,7 @@ namespace MRS.Tests.Core
             SaveMigrations.Migrate(data, migrators, SaveData.CURRENT_SCHEMA_VERSION);
 
             Assert.AreEqual("阿萤", data.playerName, "当前版本迁移不应改写既有字段");
+            Assert.AreEqual(13, data.dust, "当前 v3 迁移空操作应保留心尘");
         }
 
         [Test]

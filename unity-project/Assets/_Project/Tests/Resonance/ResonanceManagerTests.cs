@@ -270,5 +270,121 @@ namespace MRS.Tests.Resonance
             Assert.AreEqual(10, ctx2.Wall, "墙不应被动");
             Assert.AreEqual(0, ctx2.Turn, "回合不应推进");
         }
+
+        // =========================================================
+        //  TG-WB-SOUL-02-R2：Guard / Imagine 五维达标加成
+        //  裁决：基础效果保留；Protection/Childlike >= DimensionMatchThreshold 时加成。
+        // =========================================================
+        [TestCase(0, ResonanceTuning.GuardDamageReduction)]
+        [TestCase(1, ResonanceTuning.GuardDamageReduction)]
+        [TestCase(2, ResonanceTuning.GuardDamageReductionMatched)]
+        [TestCase(100, ResonanceTuning.GuardDamageReductionMatched)]
+        public void R2_Guard_ProtectionBoostsDamageReduction(int protection, int expectedReduction)
+        {
+            var dims = new MindDimensions { Protection = protection };
+            var ctx = NewCtx(KnotType.Fear, dims);
+            Assert.AreEqual(expectedReduction, ResonanceManager.EffectiveGuardDamageReduction(ctx),
+                "守护伤害减免应按 Protection 是否达标取值");
+
+            // 实际回合：高 Surge 让 Fear 的情绪伤害足够大，以便区分减免 3 与 4
+            var cfg = new ResonanceConfig { Wall = 10, Surge = 10, Focus = 15, FocusMax = 20, Copies = 1 };
+            var ctx2 = NewCtx(KnotType.Fear, dims, cfg);
+            var r = ResonanceManager.Simulate(ref ctx2, PlayerAction.Guard);
+            int damageBeforeReduction = ResonanceTuning.FearFocusDrainBase + (cfg.Surge - 1);
+            int expectedFocusDelta = -ResonanceTuning.GuardCost
+                - (damageBeforeReduction - expectedReduction)
+                + ResonanceTuning.FocusRegenPerTurn;
+            Assert.AreEqual(expectedFocusDelta, r.FocusDelta,
+                "Protection 达标时情绪伤害应少损失 1 点专注，基础效果不得丢失");
+        }
+
+        [TestCase(0, ResonanceTuning.ImagineSurgeReduce)]
+        [TestCase(1, ResonanceTuning.ImagineSurgeReduce)]
+        [TestCase(2, ResonanceTuning.ImagineSurgeReduceMatched)]
+        [TestCase(100, ResonanceTuning.ImagineSurgeReduceMatched)]
+        public void R2_Imagine_ChildlikeBoostsSurgeReduction(int childlike, int expectedReduce)
+        {
+            // Surge 足够大，避免 min 夹紧掩盖 4 与 5 的差异
+            var cfg = new ResonanceConfig { Wall = 10, Surge = 20, Focus = 6, FocusMax = 20, Copies = 1 };
+            var dims = new MindDimensions { Childlike = childlike };
+            var ctx = NewCtx(KnotType.Fear, dims, cfg);
+
+            var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Imagine);
+
+            Assert.AreEqual(-expectedReduce, r.SurgeDelta,
+                $"Childlike={childlike} 时的 Surge 降幅应为 -{expectedReduce}");
+            Assert.AreEqual(cfg.Surge - expectedReduce, ctx.Surge, "想象后的当前 Surge");
+        }
+
+        [Test]
+        public void R2_Imagine_NearZeroSurge_NeverNegative()
+        {
+            // Childlike 满级降幅 5 > 当前 Surge 2，实际降幅必须被夹到 2，Surge 不得为负
+            var cfg = new ResonanceConfig { Wall = 10, Surge = 2, Focus = 6, FocusMax = 20, Copies = 1 };
+            var dims = new MindDimensions { Childlike = 100 };
+            var ctx = NewCtx(KnotType.Fear, dims, cfg);
+
+            var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Imagine);
+
+            Assert.AreEqual(-2, r.SurgeDelta, "实际降幅不得超过当前 Surge");
+            Assert.AreEqual(0, ctx.Surge, "Surge 不得为负");
+        }
+
+        [Test]
+        public void R2_Guard_NearZeroDamage_FocusNeverNegative()
+        {
+            // Surge=1 → Fear 情绪伤害 = 1，小于守护减免（含加成 4），减免后伤害为 0
+            var cfg = new ResonanceConfig { Wall = 10, Surge = 1, Focus = 2, FocusMax = 20, Copies = 1 };
+            var dims = new MindDimensions { Protection = 100 };
+            var ctx = NewCtx(KnotType.Fear, dims, cfg);
+
+            var r = ResonanceManager.Simulate(ref ctx, PlayerAction.Guard);
+
+            Assert.IsTrue(r.Valid, "专注恰好等于消耗时守护仍合法");
+            Assert.GreaterOrEqual(ctx.Focus, 0, "专注不得为负");
+            Assert.AreEqual(0, r.FocusDelta + ResonanceTuning.GuardCost - ResonanceTuning.FocusRegenPerTurn,
+                "伤害被减到 0 后，专注损失仅来自消耗与回合恢复");
+        }
+
+        [Test]
+        public void R2_Guard_ZeroDimensions_StillWinsObsession()
+        {
+            // R2 加成不得破坏既有不变量：五维全 0 仍能凭守护赢执念
+            var ctx = NewCtx(KnotType.Obsession, Zero());
+            int turns = 0;
+            while (ctx.Status == BattleStatus.Ongoing && turns < 12)
+            {
+                ResonanceManager.Simulate(ref ctx, PlayerAction.Guard);
+                turns++;
+            }
+            Assert.AreEqual(BattleStatus.Resonated, ctx.Status,
+                "R2 加成不得给守护加维度门槛，全零维度仍须可胜执念");
+            Assert.LessOrEqual(turns, 6, "守护路径仍应在 6 回合内结束");
+        }
+
+        [Test]
+        public void R2_OtherActions_Unchanged()
+        {
+            // 直说：勇气不足激怒、达标破墙，均不受本轮改动影响
+            var cfg = new ResonanceConfig { Wall = 10, Surge = 1, Focus = 10, FocusMax = 20, Copies = 1 };
+
+            var cLow = NewCtx(KnotType.Fear, Zero(), cfg);
+            var rSpeakLow = ResonanceManager.Simulate(ref cLow, PlayerAction.Speak);
+            Assert.AreEqual(ResonanceTuning.SpeakSurgePenalty, rSpeakLow.SurgeDelta,
+                "勇气不足仍激怒（Surge +3）");
+
+            var dimsCourage = new MindDimensions { Courage = ResonanceTuning.DimensionMatchThreshold };
+            var cHigh = NewCtx(KnotType.Fear, dimsCourage, cfg);
+            var rSpeakHigh = ResonanceManager.Simulate(ref cHigh, PlayerAction.Speak);
+            Assert.AreEqual(-ResonanceTuning.SpeakMatchedReduce, rSpeakHigh.WallDelta,
+                "勇气达标仍大幅破墙");
+
+            // 共情：温柔达标削墙强度不变
+            var dimsTender = new MindDimensions { Tenderness = ResonanceTuning.DimensionMatchThreshold };
+            var cEmp = NewCtx(KnotType.Fear, dimsTender, cfg);
+            var rEmp = ResonanceManager.Simulate(ref cEmp, PlayerAction.Empathize);
+            Assert.AreEqual(-ResonanceTuning.EmpathizeMatchedReduce, rEmp.WallDelta,
+                "温柔达标共情强度不变");
+        }
     }
 }

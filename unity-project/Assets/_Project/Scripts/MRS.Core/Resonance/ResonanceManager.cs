@@ -103,6 +103,16 @@ namespace MRS.Core.Resonance
         public static TurnResult Simulate(ref ResonanceBattleContext ctx, PlayerAction action)
             => Step(ref ctx, action);
 
+        /// <summary>
+        /// 守护维度（Protection）达标时的实际伤害减免。
+        /// R2 裁决：基础值保留 3，达标提升到 4；阈值复用 DimensionMatchThreshold。
+        /// 仅影响"伤害减免"，不影响执念削墙（ObsessionGuardReduce 固定 3）。
+        /// </summary>
+        public static int EffectiveGuardDamageReduction(ResonanceBattleContext ctx)
+            => ctx.Dimensions[Dimension.Protection] >= ResonanceTuning.DimensionMatchThreshold
+                ? ResonanceTuning.GuardDamageReductionMatched
+                : ResonanceTuning.GuardDamageReduction;
+
         /// <summary>该行动消耗的专注（UI 用于置灰不可行动按钮）。</summary>
         public static int FocusCost(PlayerAction a) => a switch
         {
@@ -310,6 +320,7 @@ namespace MRS.Core.Resonance
 
                     // 执念：守护 = 正解的另一半 —— 护住它想缠住的东西，藤蔓才会松手。
                     // 同样不设维度门槛：愿意挡在前面是一个选择，不是一项属性。
+                    // R2：守护维度的加成只提升"伤害减免"，此处的削墙量固定为 ObsessionGuardReduce。
                     if (ctx.Knot == KnotType.Obsession)
                     {
                         int g = ResonanceTuning.ObsessionGuardReduce;
@@ -325,8 +336,11 @@ namespace MRS.Core.Resonance
                 }
                 case PlayerAction.Imagine:
                 {
-                    // 想象：改变场景，大幅降 Surge（§5.3）
-                    int s = Math.Min(ctx.Surge, ResonanceTuning.ImagineSurgeReduce);
+                    // 想象：改变场景，大幅降 Surge（§5.3）。
+                    // R2：童心（Childlike）达标时降幅从基础 4 提升到 5；实际减少量不超过当前 Surge。
+                    bool matched = ctx.Dimensions[Dimension.Childlike] >= ResonanceTuning.DimensionMatchThreshold;
+                    int reduce = matched ? ResonanceTuning.ImagineSurgeReduceMatched : ResonanceTuning.ImagineSurgeReduce;
+                    int s = Math.Min(ctx.Surge, reduce);
                     ctx.Surge -= s;
                     result.SurgeDelta -= s;
                     result.Log += "你把战场变成它怀念的地方，它的情绪平复。";
@@ -402,7 +416,7 @@ namespace MRS.Core.Resonance
                         result.Log += " 它缠得比刚才松了一点。";
                     }
 
-                    if (ctx.GuardedThisTurn) repair = Math.Max(0, repair - ResonanceTuning.GuardDamageReduction);
+                    if (ctx.GuardedThisTurn) repair = Math.Max(0, repair - EffectiveGuardDamageReduction(ctx));
                     ctx.Wall = Math.Min(ctx.WallMax, ctx.Wall + repair);
                     result.WallDelta += repair;
 
@@ -447,7 +461,7 @@ namespace MRS.Core.Resonance
 
             // 守护减免本回合情绪伤害（执念已在上面单独处理过修复抑制）
             if (ctx.GuardedThisTurn && ctx.Knot != KnotType.Obsession)
-                damage = Math.Max(0, damage - ResonanceTuning.GuardDamageReduction);
+                damage = Math.Max(0, damage - EffectiveGuardDamageReduction(ctx));
 
             if (damage > 0)
             {

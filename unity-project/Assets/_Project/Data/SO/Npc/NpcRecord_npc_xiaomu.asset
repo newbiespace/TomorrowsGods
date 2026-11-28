@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e26f997a243b38547b4428ae5909747e, type: 3}
+  m_Name: NpcRecord_npc_xiaomu
+  m_EditorClassIdentifier: MRS.Data::MRS.Data.NpcRecord
+  id: npc_xiaomu
+  displayName: "\u5C0F\u7A46"
+  age: 15
+  homeArea: school
+  surfaceDream: "\u60F3\u6210\u4E3A esports \u9009\u624B"
+  trueDream: "\u60F3\u88AB\u540C\u5B66\u8BA4\u53EF"
+  regret: "\u603B\u5728\u88AB\u4EBA\u6BD4\u8F83\u91CC\u957F\u5927"
+  secret: "\u4ED6\u5077\u5077\u5F55\u4E0B\u8FC7\u81EA\u5DF1\u88AB\u4EBA\u5632\u7B11\u7684\u90A3\u6BB5\u8BDD\u7559\u7740\u63D0\u9192\u81EA\u5DF1\u522B\u53D8"
+  knotId: knot_jealousy
+  initialHearts: 30,10,15,10,15
+  portraitId: xiaomu
+  authorNote: 

@@ -227,6 +227,7 @@ GameObject:
   - component: {fileID: 11083733}
   - component: {fileID: 11083732}
   - component: {fileID: 11083731}
+  - component: {fileID: 11083734}
   m_Layer: 0
   m_Name: DialogueUI
   m_TagString: Untagged
@@ -302,6 +303,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &11083734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 11083730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c33cf24d5a84536a4d9eff8521cf9f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MRS.Core::MRS.Core.Dialogue.NpcDialogueBinding
+  npcRecords:
+  - {fileID: 11400000, guid: 5e389f3de087ef148be42b870ccded1e, type: 2}
+  - {fileID: 11400000, guid: 01afeb87a8936594989d3117db313e7a, type: 2}
+  - {fileID: 11400000, guid: 50ab87e066e56a24991632b6073d5f9d, type: 2}
+  - {fileID: 11400000, guid: 0990a6582a84a404eb73822696fa4ef9, type: 2}
+  - {fileID: 11400000, guid: b63c58842b26cd547961024edb3d8ad9, type: 2}
 --- !u!1 &33585444
 GameObject:
   m_ObjectHideFlags: 0

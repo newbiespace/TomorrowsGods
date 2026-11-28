@@ -2,6 +2,7 @@
     "name": "MRS.Core",
     "rootNamespace": "MRS.Core",
     "references": [
+        "MRS.Data",
         "Unity.InputSystem",
         "Unity.Localization",
         "Unity.ResourceManager"

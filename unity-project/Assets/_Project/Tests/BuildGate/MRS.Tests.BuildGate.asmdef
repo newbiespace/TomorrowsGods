@@ -3,6 +3,8 @@
     "rootNamespace": "MRS.Tests.BuildGate",
     "references": [
         "MRS.EditorTools",
+        "MRS.Core",
+        "MRS.Data",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

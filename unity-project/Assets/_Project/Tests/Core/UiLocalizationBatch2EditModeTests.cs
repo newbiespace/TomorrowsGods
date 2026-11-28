@@ -250,10 +250,20 @@ namespace MRS.Tests.Core
             Assert.That(f13, Is.Not.Null, "找不到 f13 节点");
             Assert.That(f13.collectCodexId, Is.EqualTo("codex_note_animal_2"),
                 "f13 应接线到阿萤手册条目");
-            // 剧本 §7.2 对白内容、说话人与跳转关系不得因接线改变
+            // 对白内容、说话人与跳转关系不得因接线改变。
+            // 断言来源：L10N-04（TG-CH01-L10N-04）裁决为最终正典——
+            //   第一章 v1.0 定稿剧本 §7.2 L309 逐字文本；CONTENT_CONFLICTS.md §1
+            //   将 66 字 S10-A 扩写登记为 RuntimeTextSuperseded（扩写里的手账正文
+            //   已拆到独立 Key UI_CODEX_NOTE_SWINE_SENSE_*，不得拼回对白）。
+            //   c86a9f6 / 76b5e7c 之后的本地化链路与 PlayMode F13 用例均采用此 26 字短文；
+            //   不存在更晚的 66 字正式批准。落点：dialogue_ch1.csv:125 /
+            //   dialogue_ch1_ending.csv:22 的 text 列及两张 DialogueGraph 的 f13.text。
             Assert.That(f13.speaker, Is.EqualTo("阿萤"));
             Assert.That(f13.text,
-                Is.EqualTo("它闻不出味道。它能靠鼻子找到食物，也靠鼻子认出同类。"));
+                Is.EqualTo("它闻不出味道。它能靠鼻子找到食物，也靠鼻子认出同类。"),
+                "f13 对白应与 L10N-04 批准的定稿正典逐字一致（26 字，接线不得改台词）");
+            Assert.That(f13.locKey, Is.EqualTo("DLG_CH1_AYING_002"),
+                "f13 本地化引用 Key 不得因接线改变");
             Assert.That(f13.nextNodeId, Is.EqualTo("f14"), "跳转关系不得改变");
             Assert.That(f13.choices, Is.Null.Or.Empty, "f13 无选项，接线不得引入选项");
 
