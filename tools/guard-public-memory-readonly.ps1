@@ -8,7 +8,9 @@
 #   - 不联网、不访问账户级记忆、不自动修复或清理；报告默认输出到控制台，
 #     -Json 时输出 JSON 到标准输出；不默认在仓库创建报告文件。
 #   - 为保证 git 只读命令不刷新 index，全程设置 GIT_OPTIONAL_LOCKS=0。
-# 退出码：只读模式恒为 0（含发现 P0/P1/P2）；脚本自身技术错误输出明确信息。
+# 退出码：只读模式恒为 0（含发现 P0/P1/P2 及扫描不完整/失败）；报告字段照常表达风险与状态。
+# 风险发现、扫描不完整、扫描错误仍分别通过 findings / p0-p1-p2 / scanStatus / scanErrors 字段表达，
+# 不因退出码恒 0 而伪装为扫描成功；未来阻断模式须独立设计退出码与阻断策略，不得复用只读约定。
 
 [CmdletBinding()]
 param(
@@ -22,7 +24,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$RuleVersion = 'guard-public-memory-readonly/1.1-fix'
+$RuleVersion = 'guard-public-memory-readonly/1.2-c1c3'
 
 # 保存并恢复调用方环境变量与控制台编码，避免影响后续 Git/命令行操作
 $script:gitOptionalLocksExisted = Test-Path Env:GIT_OPTIONAL_LOCKS
@@ -352,6 +354,23 @@ function Test-HighRiskPath {
     return $false
 }
 
+# 设计 §4 1a（A 裁决批准）：已知 AI 私有记忆目录路径判定（只看目录段，不看文件名）。
+# 命中时不读取文件正文，仅按路径与类型报告，避免扫描器接触私有记忆内容。
+# 边界：仅精确清单 $highRiskDirs 与"点开头+AI 工具关键词"变体；不含 publicDotDirs，
+#       也不含"任意点开头未知目录"弱特征，以控制误报。文件名命中（如 memory.md）不走此通道。
+function Test-KnownPrivateMemoryPath {
+    param([string]$Rel)
+    $r = Normalize-RelPath $Rel
+    $segments = @($r -split '/' | Where-Object { $_ })
+    if ($segments.Count -lt 2) { return $false }   # 最后一段是文件名，无目录段则不命中
+    for ($i=0; $i -lt ($segments.Count - 1); $i++) {
+        $d = $segments[$i].ToLowerInvariant()
+        foreach ($known in $highRiskDirsLower) { if ($d -eq $known) { return $true } }
+        if ($d.StartsWith('.') -and ($d -match $aiToolKeywords)) { return $true }
+    }
+    return $false
+}
+
 function Get-ExcludedDirRule {
     param([string]$Rel)
     $r = (Normalize-RelPath $Rel).ToLowerInvariant()
@@ -371,6 +390,99 @@ function Get-Rel {
     $r = $Full.Substring($repoRoot.Length)
     $r = $r.TrimStart([char]'\',[char]'/')
     return ($r -replace '\\','/')
+}
+
+# 设计 §5/§12（B 裁决批准）：真实文件系统路径边界保护（fail-closed）。
+# 仅靠字符串 ".." 无法证明路径不越界：符号链接 / junction / mount point 等 reparse point
+# 可指向工程根之外，且 GetFullPath 本身不解析链接目标。本函数以三重条件判断：
+#   1) GetFullPath 规范化绝对路径（消除 ./.. 与冗余分隔符）；
+#   2) 规范化后必须位于工程根之内（Windows 大小写不敏感， OrdinalIgnoreCase）；
+#   3) 路径对象不得带 ReparsePoint 属性（覆盖 symlink / junction / mount point 等）。
+# 任何无法安全确认的情况一律返回 safe=$false，由调用方跳过正文读取并登记盲区/未扫描范围。
+function Test-RealPathBoundary {
+    param([string]$Full)
+
+    $result = [PSCustomObject]@{ safe=$false; reason=''; kind='' }
+
+    # 1) + 2) 规范化 + 工程根边界
+    try {
+        $fullNorm = [System.IO.Path]::GetFullPath($Full)
+        $rootNorm = [System.IO.Path]::GetFullPath($stats.repoPath)
+        $rootTrim = $rootNorm.TrimEnd([char]'\',[char]'/')
+        $rootWithSep = $rootTrim + [System.IO.Path]::DirectorySeparatorChar
+        $isSelf = [string]::Equals($fullNorm, $rootTrim, [System.StringComparison]::OrdinalIgnoreCase)
+        $isUnder = $fullNorm.StartsWith($rootWithSep, [System.StringComparison]::OrdinalIgnoreCase)
+        if (-not ($isSelf -or $isUnder)) {
+            $result.kind = 'outside-root'
+            $result.reason = "规范化路径位于工程根之外：$fullNorm"
+            return $result
+        }
+    } catch {
+        $result.kind = 'normalize-failed'
+        $result.reason = "路径规范化失败：$($_.Exception.Message)"
+        return $result
+    }
+
+    # 3) reparse point（符号链接 / junction / mount point）
+    try {
+        $fi = Get-Item -LiteralPath $Full -Force -ErrorAction Stop
+        if (($fi.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+            $linkType = 'unknown'
+            if ($fi.PSObject.Properties['LinkType']) { $linkType = "$($fi.LinkType)" }
+            $result.kind = 'reparse-point'
+            $result.reason = "路径为 reparse point（LinkType=$linkType），目标可能指向工程根之外：$Full"
+            return $result
+        }
+    } catch {
+        $result.kind = 'stat-failed'
+        $result.reason = "无法读取路径属性以确认边界：$($_.Exception.Message)"
+        return $result
+    }
+
+    # 设计 §5/§12（B 裁决批准）父目录链边界检查（纵深防御）：
+    # GetFullPath 仅做词法规范化，不解析符号链接 / junction / mount point。若 $Full 的任一
+    # 祖先目录（上溯至工程根）为 reparse point 或越出工程根，则读取正文会跟随链接越界，
+    # 即使目标本身属性正常。此处在读取入口独立校验父目录链，消除"只检查目标、不检查父目录"
+    # 的缺口；任何无法安全确认的情况一律 fail-closed。不改变 P0/P1/P2 判定契约。
+    try {
+        $rootFull = [System.IO.Path]::GetFullPath($stats.repoPath).TrimEnd([char]'\',[char]'/')
+        $rootWithSep = $rootFull + [System.IO.Path]::DirectorySeparatorChar
+        # 设计 §5/§12（B 裁决批准）：输入恰为工程根本身（isSelf=true）时，其父目录天然位于工程根之外，
+        # 属于正常情况，不应判为 parent-outside-root。此处短路跳过父目录链检查：
+        #   1) 目标自身的 ReparsePoint 检查已在上方 §3 独立执行，不被跳过；
+        #   2) 根外路径在第一段 outside-root 判定即返回，isSelf 不可能为 true，不放行；
+        #   3) 普通文件 isSelf=false，父目录链校验照常执行，不被削弱。
+        if ($isSelf) {
+            $result.safe = $true
+            $result.reason = '工程根目录本身：根边界与根自身 reparse 检查已通过，父目录链不适用'
+            return $result
+        }
+        $cursor = [System.IO.Path]::GetDirectoryName($fullNorm)
+        while (-not [string]::IsNullOrEmpty($cursor)) {
+            $cursorTrim = $cursor.TrimEnd([char]'\',[char]'/')
+            if ([string]::Equals($cursorTrim, $rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { break }
+            if (-not $cursorTrim.StartsWith($rootWithSep, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $result.kind = 'parent-outside-root'
+                $result.reason = "祖先目录越出工程根：$cursor"
+                return $result
+            }
+            $dirItem = Get-Item -LiteralPath $cursor -Force -ErrorAction Stop
+            if (($dirItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+                $result.kind = 'parent-reparse-point'
+                $result.reason = "祖先目录为 reparse point（链接越界风险）：$cursor"
+                return $result
+            }
+            $cursor = [System.IO.Path]::GetDirectoryName($cursor)
+        }
+    } catch {
+        $result.kind = 'parent-stat-failed'
+        $result.reason = "无法校验祖先目录边界：$($_.Exception.Message)"
+        return $result
+    }
+
+    $result.safe = $true
+    $result.reason = '规范化路径位于工程根内且非 reparse point（含父目录链校验）'
+    return $result
 }
 
 function Get-GitStateMap {
@@ -659,6 +771,24 @@ $baseline = [System.Collections.Generic.List[object]]::new()
 $configTemplateNames = @('.gitignore','.gitattributes','.editorconfig')
 function Add-Baseline {
     param([string]$Rel,[string]$Full)
+    # 设计 §11.3/§14（B、C 裁决批准）统一安全入口：在任何 Get-Sha256 / Get-FileHash / Read-ScanText 之前
+    # 先做真实路径边界校验（Test-RealPathBoundary 含父目录链 + reparse point 检测）。
+    # E_req（固定白名单治理文件）与 E_opt（memory/*.md 枚举）两类来源均经此入口，故
+    # memory/ 目录本身若为 junction/symlink 亦由父目录链校验覆盖。
+    # 不安全时：不算哈希、不读正文、不跟随链接、不构建有效基线指纹；登记盲区 + 未扫描
+    # 范围（kind=baseline-boundary-unsafe-*），并传播基线发现不完整，禁止误判 no-match-complete。
+    $blBoundary = Test-RealPathBoundary $Full
+    if (-not $blBoundary.safe) {
+        $stats.metadataScanned++
+        $blReason = "基线来源路径边界不安全：$($blBoundary.reason)"
+        Add-UnscannedRange $Rel "基线构建边界不安全，未读取正文/未计算哈希/未建立有效基线：$($blBoundary.reason)" "baseline-boundary-unsafe-$($blBoundary.kind)" | Out-Null
+        $blindSpots.Add([PSCustomObject]@{ path=$Rel; reason="基线边界保护（baseline-boundary-unsafe-$($blBoundary.kind)）：未读取正文、未计算哈希、未建立有效基线指纹；$($blBoundary.reason)" }) | Out-Null
+        Add-ScanError 'baseline-boundary-unsafe' $Rel $blReason '该基线未建立，副本检测覆盖不完整，禁止 no-match-complete' | Out-Null
+        Register-ActualCopyDegradation
+        $stats.baselineMethodFailed += 3
+        $stats.baselineDiscoveryComplete = $false
+        return
+    }
     # 三个方法独立执行：逐个 try/catch，任一失败不阻断其余方法（C3-3）。
     $shaState  = Get-Sha256  $Full $Rel
     $normState = $null; $paraState = $null
@@ -707,16 +837,29 @@ foreach ($rel in $expectedRequired) {
 # --- E_opt：memory/*.md 可选来源——枚举成功但空 ≠ 枚举失败（E1-3） ---
 $memDir = Join-Path $repoRoot 'memory'
 if (Test-Path -LiteralPath $memDir -PathType Container) {
+    # 设计 §11.3/§14（B、C 裁决批准）：memory/ 目录本身先做真实路径边界检查（含父目录链 + reparse point）。
+    # 防止 Get-ChildItem 跟随 junction/symlink 将 E_opt 枚举引向工程外；不安全则整段跳过。
+    $memDirBoundary = Test-RealPathBoundary $memDir
     $memFiles = $null
     $enumFailed = $false
-    try {
-        $memFiles = @(Get-ChildItem -LiteralPath $memDir -File -Filter '*.md' -ErrorAction Stop)
-    } catch {
+    if (-not $memDirBoundary.safe) {
         $enumFailed = $true
-        Add-ScanError 'baseline-enum-failed' 'memory/' "E_opt 枚举失败：$($_.Exception.Message)" 'memory 来源枚举失败，基线发现完整性无法证明，禁止 no-match-complete' | Out-Null
+        Add-UnscannedRange 'memory/' "E_opt memory 目录边界不安全，跳过枚举：$($memDirBoundary.reason)" "baseline-boundary-unsafe-$($memDirBoundary.kind)" | Out-Null
+        $blindSpots.Add([PSCustomObject]@{ path='memory/'; reason="E_opt memory 目录边界保护（baseline-boundary-unsafe-$($memDirBoundary.kind)）：未枚举、未读取正文；$($memDirBoundary.reason)" }) | Out-Null
+        Add-ScanError 'baseline-boundary-unsafe' 'memory/' "E_opt memory 目录边界不安全：$($memDirBoundary.reason)" 'memory 来源未枚举，基线发现完整性无法证明，禁止 no-match-complete' | Out-Null
         $stats.baselineEnumFailure++
         Register-ActualCopyDegradation
         $stats.baselineDiscoveryComplete = $false
+    } else {
+        try {
+            $memFiles = @(Get-ChildItem -LiteralPath $memDir -File -Filter '*.md' -ErrorAction Stop)
+        } catch {
+            $enumFailed = $true
+            Add-ScanError 'baseline-enum-failed' 'memory/' "E_opt 枚举失败：$($_.Exception.Message)" 'memory 来源枚举失败，基线发现完整性无法证明，禁止 no-match-complete' | Out-Null
+            $stats.baselineEnumFailure++
+            Register-ActualCopyDegradation
+            $stats.baselineDiscoveryComplete = $false
+        }
     }
     # 枚举成功（含"成功但零文件"）：逐个纳入；不因零文件报缺失（E1-3）
     if (-not $enumFailed -and $null -ne $memFiles) {
@@ -975,6 +1118,41 @@ function Judge-File {
 
     # 高风险路径证据：按路径段匹配，支持任意层级，匹配大小写不敏感
     $hrHit = Test-HighRiskPath $Rel
+
+    # 设计 §5/§12（B 裁决批准）读取入口边界防御（fail-closed）：
+    #   先做廉价字符串判定（".." 段），再做真实文件系统判定 Test-RealPathBoundary
+    #   （GetFullPath 规范化 + 工程根边界 + reparse point）。任一不安全即跳过正文读取，
+    #   登记盲区与未扫描范围，按 P2 报告待人工核验，不改变其余判定链。
+    #   注意：字符串 ".." 只是快速信号，不构成边界证明；真正的越界由 Test-RealPathBoundary 判定。
+    $dotdotHit = ($Rel -split '/' -contains '..')
+    $boundary = Test-RealPathBoundary $Full
+    if ($dotdotHit -or (-not $boundary.safe)) {
+        $stats.metadataScanned++
+        $kind = if ($dotdotHit -and $boundary.safe) { 'path-boundary-dotdot' } else { "path-boundary-$($boundary.kind)" }
+        $b = @("路径边界不安全：$Rel", "字符串'..'命中=$dotdotHit；真实边界安全=$($boundary.safe)", "判定依据：$($boundary.reason)", '设计 §5/§12：未读取正文')
+        Add-UnscannedRange $Rel "路径边界不安全，跳过正文读取：$($boundary.reason)" $kind | Out-Null
+        $blindSpots.Add([PSCustomObject]@{ path=$Rel; reason="路径边界保护（$kind）：未读取正文；$($boundary.reason)" }) | Out-Null
+        Add-Finding $Rel 'path-boundary-anomaly' 'P2' $b 'metadata' $gitDesc $kind '人工核验路径来源；不读取正文、不自动清理' $true $null
+        return
+    }
+
+    # 设计 §4 1a（A 裁决批准）：已知 AI 私有记忆目录下的文件，仅报告路径与违规类型，不读取正文。
+    # 分类契约：仅凭路径元数据（已知私有目录段）能支持的最高等级为 P1，与原 $hrHit 单证据
+    # 分支 "high-risk-path" 一致；P0 原需 "路径 + 正文知识特征" 双证据，在不读正文时无法成立，
+    # 不得伪造。正文是否含知识/副本证据标记为 UNKNOWN 并登记盲区，等待人工核验。
+    if (Test-KnownPrivateMemoryPath $Rel) {
+        $stats.metadataScanned++
+        $b = @(
+            "已知 AI 私有记忆目录命中：$Rel",
+            '仅报告路径与类型；按设计 §4 1a 未读取文件正文',
+            "高风险路径证据=$hrHit",
+            '内容证据=UNKNOWN：正文未读取，无法确认是否含知识特征或公共记忆副本；不得据此升 P0'
+        )
+        $blindSpots.Add([PSCustomObject]@{ path=$Rel; reason='已知私有记忆目录：为保护私有正文未读取内容，内容证据 UNKNOWN' }) | Out-Null
+        Add-Finding $Rel 'private-memory-path' 'P1' $b 'metadata' $gitDesc 'known-private-dir-body-not-read' '报告高度疑似（P1），等待人工核验；不读取正文、不自动清理或迁移' $true $null
+        return
+    }
+
     $ext = [System.IO.Path]::GetExtension($Full).ToLowerInvariant()
     $isRuntime = Test-AnyMatch $Rel $runtimeConfigRules
     $isBusinessDoc = ($Rel -match $businessDocRule)
@@ -1230,6 +1408,17 @@ function Walk-ExcludedLight {
             $script:excludedLightCount++
             if (-not (Test-ScanBudget "排除目录轻量检测 $RuleRel")) { return }
             if ($child.PSIsContainer) {
+                # 设计 §5/§12（B 裁决批准）：与主遍历 Walk-Dir 保持一致——排除目录内子目录入队前亦做
+                # 真实路径边界校验，防止 junction / 符号链接把轻量检测引向工程外；不安全则
+                # 登记未扫描范围与盲区后跳过（不跟随）。$child.FullName 由 Get-ChildItem 产生，
+                # 不含 '..'，真实越界由 Test-RealPathBoundary（含父目录链校验）判定。
+                $lightBoundary = Test-RealPathBoundary $child.FullName
+                if (-not $lightBoundary.safe) {
+                    $lightRel = Normalize-RelPath (Get-Rel $child.FullName)
+                    Add-UnscannedRange $lightRel "排除目录轻量检测：子目录边界不安全，不跟随：$($lightBoundary.reason)" "enum-light-boundary-$($lightBoundary.kind)" | Out-Null
+                    $blindSpots.Add([PSCustomObject]@{ path=$lightRel; reason="排除目录轻量检测边界保护（$($lightBoundary.kind)）：$($lightBoundary.reason)；未进入该子目录" }) | Out-Null
+                    continue
+                }
                 $queue.Enqueue([PSCustomObject]@{ Path=$child.FullName; Depth=($node.Depth+1) })
             } else {
                 $lrel = Normalize-RelPath (Get-Rel $child.FullName)
@@ -1260,6 +1449,18 @@ function Walk-Dir {
         foreach ($item in (Get-ChildItem -LiteralPath $Dir -Force -ErrorAction Stop)) {
             if (-not (Test-ScanBudget "目录 $(Get-Rel $item.FullName)")) { return }
             $rel = Normalize-RelPath (Get-Rel $item.FullName)
+
+            # 设计 §5/§12（B 裁决批准）枚举阶段边界保护：目录项（含 junction / symlink）若指向工程根之外
+            # 或为 reparse point，不跟随递归；文件项由 Judge-File 读取入口再次校验。
+            # 这样可防止 junction 目录将扫描引向工程外的持久化路径。
+            if ($item.PSIsContainer) {
+                $dirBoundary = Test-RealPathBoundary $item.FullName
+                if (-not $dirBoundary.safe) {
+                    Add-UnscannedRange $rel "枚举阶段路径边界不安全，跳过该目录（不跟随）：$($dirBoundary.reason)" "enum-boundary-$($dirBoundary.kind)" | Out-Null
+                    $blindSpots.Add([PSCustomObject]@{ path=$rel; reason="枚举阶段路径边界保护：$($dirBoundary.reason)；未进入该目录" }) | Out-Null
+                    continue
+                }
+            }
 
             if ($item.PSIsContainer) {
                 $exRule = Get-ExcludedDirRule $rel
@@ -1306,7 +1507,11 @@ Restore-GitOptionalLocks
 $stats.gitOptionalLocksRestored = Test-GitOptionalLocksRestored
 # 注意：控制台编码不在此时恢复，必须等到下方 JSON/文本全部输出到 stdout 之后，
 # 由 finally 中的 Restore-ConsoleEncoding 恢复，否则中文输出会按系统 ANSI 编码乱码。
-$violations = $stats.p0 + $stats.p1 + $stats.p2
+# 设计 §12/§14（C 裁决批准）：恢复只读模式退出码恒为 0 的既有设计约定。
+# 风险发现、扫描不完整与扫描错误一律通过既有报告字段表达（findings / p0-p1-p2 /
+# scanStatus / scanStatusReason / scanErrors / blindSpots / unscannedRanges），不伪装为扫描成功。
+$script:exitCode = 0
+
 $summaryLine = "SUMMARY: scan=$($stats.scanStatus) P0=$($stats.p0) P1=$($stats.p1) P2=$($stats.p2) INFO=$($stats.info) | files=$($stats.totalFiles) full=$($stats.fullyScanned) meta=$($stats.metadataScanned) notscanned=$($stats.notScanned) unparseable=$($stats.unparseable) oversize=$($stats.overSizeLimit) overDepthDirs=$($stats.overDepthDirs) excludedDirs=$($stats.excludedDirs) errors=$($stats.scanErrors) degraded=$($stats.copyDetectionDegraded) methodFailures=$($stats.copyMethodFailures) verdicts[confirmed=$($stats.copyVerdicts['confirmedCopy']) nomatch=$($stats.copyVerdicts['noMatchComplete']) indet=$($stats.copyVerdicts['indeterminate']) notEval=$($stats.copyVerdicts['notEvaluated'])] unscannedRanges=$($stats.unscannedRanges) | elapsed=$([math]::Round($sw.Elapsed.TotalSeconds,2))s"
 
 if ($Json) {
@@ -1327,7 +1532,7 @@ if ($Json) {
     }
     $result | ConvertTo-Json -Depth 12
 } else {
-    Write-Output "=== 阶段B公共记忆只读扫描器 v1.1-fix ==="
+    Write-Output "=== 阶段B公共记忆只读扫描器 $RuleVersion ==="
     Write-Output "repo: $repoRoot"
     Write-Output "branch: $($stats.branch)"
     Write-Output "ruleVersion: $RuleVersion"
@@ -1355,4 +1560,4 @@ if ($Json) {
     Restore-ConsoleEncoding
 }
 
-exit 0
+exit $script:exitCode
