@@ -280,6 +280,70 @@ namespace MRS.Tests.BuildGate
                 CsvImporter.ParsePortraitId(Headers, null));
         }
 
+        // ========== TG-WB-DEV-03：头像列位置契约（表头与真实读取位置必须一致）==========
+
+        // ===== 25. 当前合法 npc.csv 布局满足契约 =====
+        [Test]
+        public void ParsePortraitId_RealCsvLayout_ContractSatisfied()
+        {
+            var cells = Row("5", "10", "20", "30", "40");
+            Assert.AreEqual(9, Array.IndexOf(Headers, "初始五维"));
+            Assert.AreEqual(10, Array.IndexOf(Headers, "头像"), "表头「头像」必须紧随「初始五维」");
+            Assert.AreEqual(Headers.Length + 4, cells.Count, "五维 1 列展开为 5 格，数据应比表头多 4 格");
+            Assert.AreEqual("portrait_x", CsvImporter.ParsePortraitId(Headers, cells));
+        }
+
+        // ===== 26. 头像表头被移动（五维与头像之间新增表头列）→ 抛异常 =====
+        [Test]
+        public void ParsePortraitId_PortraitHeaderMoved_Throws()
+        {
+            var headers = new[] { "id", "姓名", "初始五维", "备注", "头像" };
+            var cells = new List<string>
+            {
+                "npc_test", "测试NPC", "1", "2", "3", "4", "5", "额外值", "portrait_y"
+            };
+            Assert.Throws<InvalidDataException>(() =>
+                CsvImporter.ParsePortraitId(headers, cells),
+                "五维与头像之间插入表头列时，固定偏移会误读「额外值」，必须显式报错");
+        }
+
+        // ===== 27. 仅在数据行五维与头像之间插入额外格 → 抛异常 =====
+        [Test]
+        public void ParsePortraitId_ExtraDataCellBetweenHeartsAndPortrait_Throws()
+        {
+            var cells = Row("1", "2", "3", "4", "5");
+            cells.Insert(14, "意外列"); // 表头不变，只在数据里多一格
+            Assert.Throws<InvalidDataException>(() =>
+                CsvImporter.ParsePortraitId(Headers, cells),
+                "数据格数与表头展开规则不一致时不得静默读取错误头像");
+        }
+
+        // ===== 28. 头像之后追加新列（表头与数据同步）→ 合法，仍按五维顺延取值 =====
+        [Test]
+        public void ParsePortraitId_TrailingColumnAfterPortrait_StillParses()
+        {
+            var headers = new List<string>(Headers) { "备注" };
+            var cells = Row("1", "2", "3", "4", "5");
+            cells.Add("新列值");
+            Assert.AreEqual("portrait_x", CsvImporter.ParsePortraitId(headers.ToArray(), cells),
+                "新增列在头像之后不改变头像位置，不应被误判为非法结构");
+        }
+
+        // ===== 29. 既有五名 NPC 的初始五维与头像不回归 =====
+        [TestCase("npc_xiaoman", "5,5,10,10,20", "xiaoman")]
+        [TestCase("npc_liuyi", "10,40,20,30,5", "liuyi")]
+        [TestCase("npc_laoyi", "20,30,40,20,5", "laoyi")]
+        [TestCase("npc_xiaomu", "30,10,15,10,15", "xiaomu")]
+        [TestCase("npc_chenjiayi", "10,50,15,35,10", "chenjiayi")]
+        public void ParsePortraitId_KnownFiveNpcs_NoRegression(string id, string hearts, string portrait)
+        {
+            var cells = Row(hearts.Split(','));
+            cells[0] = id;
+            cells[14] = portrait;
+            Assert.AreEqual(hearts, CsvImporter.ParseInitialHearts(Headers, cells));
+            Assert.AreEqual(portrait, CsvImporter.ParsePortraitId(Headers, cells));
+        }
+
         /// <summary>npc.csv 小满行原文，含被双引号包裹且带转义引号/逗号的台词字段。</summary>
         private const string RealXiaomanLine =
             "npc_xiaoman,小满,11,oldstreet,\"让\"\"小猪\"\"住进自己钉的小屋\",想让妈妈回来住一次," +

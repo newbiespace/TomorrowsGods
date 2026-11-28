@@ -137,9 +137,12 @@ namespace MRS.EditorTools
         /// 若按表头列号取 cells[10]，会误读到五维第 2 项；正确位置是「初始五维」起点 + 5。
         /// 本函数与 <see cref="ParseInitialHearts"/> 共用 <see cref="FindHeaderIndex"/> 定位基准，
         /// 不引入第二套列偏移逻辑；表头前置字段变化时仍能按列名定位。
+        /// 但「头像」表头必须紧随「初始五维」表头，且数据格数须等于表头数 +4（五维 1 列展开为 5 格），
+        /// 否则按偏移读取会静默串列，属于非法 CSV 结构。
         ///
-        /// 【错误处理】遵循 ImportGeneric 既有政策：缺「初始五维」/「头像」表头、数据格数不足
-        /// 一律抛异常，由上层捕获并跳过该行（不写资产、不留部分写入）；不静默填默认头像 id。
+        /// 【错误处理】遵循 ImportGeneric 既有政策：缺「初始五维」/「头像」表头、列结构不符、
+        /// 数据格数不足或多余一律抛异常，由上层捕获并跳过该行（不写资产、不留部分写入）；
+        /// 不静默填默认头像 id。
         /// 空头像是合法值（NpcRecord.portraitId 默认 ""、Validate 不校验），原样返回空串。
         /// 本函数为纯函数，不访问 Unity 资产数据库，可直接单元测试。
         /// </summary>
@@ -156,11 +159,28 @@ namespace MRS.EditorTools
             if (heartsStart < 0)
                 throw new InvalidDataException($"NPC CSV 缺少「{heartsColumn}」列，无法定位头像位置");
 
-            if (FindHeaderIndex(headers, portraitColumn) < 0)
+            int portraitHeader = FindHeaderIndex(headers, portraitColumn);
+            if (portraitHeader < 0)
                 throw new InvalidDataException($"NPC CSV 缺少「{portraitColumn}」列，无法解析头像");
 
-            // 头像值位于五维 5 格之后；该推算与「初始五维」表头是否紧邻「头像」无关，
-            // 只要五维起点确定即可，避免依赖会随前置字段变化的固定列号。
+            // 列位置契约：「头像」表头必须紧随「初始五维」表头。
+            // 数据行里「初始五维」由 1 个表头格展开为 5 个数值格，因此「头像」表头
+            // 的下一列正好对应五维之后的第 6 格。若两者之间插入额外列，按固定偏移
+            // 读取会静默取到错误字段，必须显式报错并让上层跳过该行。
+            if (portraitHeader != heartsStart + 1)
+                throw new InvalidDataException(
+                    $"NPC CSV 列结构不符：「{portraitColumn}」表头应在「{heartsColumn}」之后一列（列 {heartsStart + 1}），" +
+                    $"实际在列 {portraitHeader}；不得在五维与头像之间插入额外列");
+
+            // 数据格数必须与表头一一对应，唯一例外是「初始五维」1 列展开为 5 格（+4）。
+            // 该约束同时挡住「只在数据行插入额外列」与「缺列」两类静默串列。
+            int expectedCells = headers.Length + heartsCount - 1;
+            if (cells.Count != expectedCells)
+                throw new InvalidDataException(
+                    $"NPC CSV 列数与表头不一致：表头 {headers.Length} 列，「{heartsColumn}」展开 {heartsCount} 格后" +
+                    $"应为 {expectedCells} 格数据，实际 {cells.Count} 格");
+
+            // 头像值位于五维 5 格之后；表头关系已校验，这里只做防御性越界检查。
             int portraitCell = heartsStart + heartsCount;
             if (portraitCell >= cells.Count)
                 throw new InvalidDataException(
