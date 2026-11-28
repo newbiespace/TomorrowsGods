@@ -877,6 +877,28 @@ namespace MRS.Core.UI
             for (int i = 0; i < count; i++)
             {
                 var choice = list[i];
+                if (choice == null)
+                {
+                    // 非法数据不能把对话界面直接打崩；保留一个不可用占位行以维持
+                    // _rows 下标与 runner.Choose(index) 的原始 choices 下标对齐。
+                    Debug.LogWarning($"[DialogueUI] 节点 {node.nodeId} 的第 {i} 个选项为 null，已降级为不可用项；请修复对话图数据。");
+                    var invalidBtn = new Button { text = "" };
+                    invalidBtn.SetEnabled(false);
+                    var invalidLabel = new Label("（无效选项）");
+                    invalidBtn.Add(invalidLabel);
+                    var invalidRow = new ChoiceRow
+                    {
+                        Button = invalidBtn,
+                        Label = invalidLabel,
+                        Available = false,
+                        Reason = "该选项数据无效",
+                    };
+                    ApplyRowStyle(invalidRow, false);
+                    _choices.Add(invalidBtn);
+                    _rows.Add(invalidRow);
+                    continue;
+                }
+
                 bool available = EvaluateCondition(choice.condition, out int dimIndex, out string symbol);
                 string reason = available ? "" : BuildUnavailableReason(dimIndex, symbol);
 
@@ -1168,11 +1190,13 @@ namespace MRS.Core.UI
             var parts = condition.Split(':');
             if (parts.Length != 3) return false;
 
-            dimIndex = Array.IndexOf(DimKeys, parts[0].Trim());
+            // 三处解析统一不做显式 Trim：维度/符号位精确匹配，数值位沿用 int.TryParse 对空白的既有宽容。
+            // 维度或符号带空格按未知条件处理，与 Runner 的宽容放行一致。
+            dimIndex = Array.IndexOf(DimKeys, parts[0]);
             if (dimIndex < 0) return false;
 
-            symbol = parts[1].Trim();
-            if (!int.TryParse(parts[2].Trim(), out target)) return false;
+            symbol = parts[1];
+            if (!int.TryParse(parts[2], out target)) return false;
 
             return symbol == "ge" || symbol == "gt" || symbol == "le"
                    || symbol == "lt" || symbol == "eq" || symbol == "ne";

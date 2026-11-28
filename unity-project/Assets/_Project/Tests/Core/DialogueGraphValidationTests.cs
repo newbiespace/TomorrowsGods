@@ -193,6 +193,32 @@ namespace MRS.Tests.Core
             Assert.IsEmpty(_warnings);
         }
 
+        // ===== 7b. null 选项：非法数据必须明确报错 =====
+
+        [Test]
+        public void NullChoice_ReportsExplicitError()
+        {
+            _graph.nodes.Add(Node("null_choice", (DialogueChoice)null));
+
+            Check();
+
+            Assert.AreEqual(1, _errors.Count, "null 选项必须产生确定 ERROR");
+            Assert.IsTrue(_errors[0].Contains("null_choice"));
+            Assert.IsTrue(_errors[0].Contains("null 选项"));
+        }
+
+        [Test]
+        public void NullChoice_WithValidChoice_StillReportsErrorButNoDeadlock()
+        {
+            _graph.nodes.Add(Node("mixed_null", null, Choice("")));
+
+            Check();
+
+            Assert.AreEqual(1, _errors.Count, "null 选项 ERROR 不因同节点存在合法选项而消失");
+            Assert.IsTrue(_errors[0].Contains("null 选项"));
+            Assert.IsEmpty(_warnings, "合法无条件选项不应触发全灰死锁警告");
+        }
+
         // ===== 8. 运行时宽容策略：空条件 / 格式错误 / 未知维度 =====
 
         [TestCase((string)null)]
