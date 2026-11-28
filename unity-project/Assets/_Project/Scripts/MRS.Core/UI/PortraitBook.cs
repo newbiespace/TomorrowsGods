@@ -51,9 +51,11 @@ namespace MRS.Core.UI
                 { "主角", CharProtagonist },
                 { "小满", CharXiaoman },
                 { "npc_xiaoman", CharXiaoman },
+                { "xiaoman", CharXiaoman },     // NpcRecord.portraitId 短名（TG-WB-NPC-07）
                 { "小灯", CharXiaodeng },
                 { "老周", CharLaozhou },
                 { "npc_laoyi", CharLaozhou },   // CSV 里老周行的 portraitId，兼容 ResolvePortrait 显式调用
+                { "laoyi", CharLaozhou },       // NpcRecord.portraitId 短名（TG-WB-NPC-07）
                 { "母亲", CharMother },
                 { "老板", CharBoss },
                 { "阿萤", CharAying },

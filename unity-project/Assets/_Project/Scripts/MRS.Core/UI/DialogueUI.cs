@@ -83,6 +83,66 @@ namespace MRS.Core.UI
         /// </summary>
         public static Func<string, Sprite> PortraitResolver { get; set; }
 
+        /// <summary>
+        /// NPC 显示名解析委托（TG-WB-NPC-07，可选注入）。
+        /// 入参 (speaker, portraitId)，返回非空字符串时覆盖名字栏；返回 null / 空则沿用 speaker 原文。
+        /// 注入方通常为 MRS.Data.NpcDialogueResolver.TryGetDisplayName 适配：仅当 speaker 是 npc id
+        /// 时才替换为 NpcRecord.displayName，已是中文显示名（如「小满」）时返回 null，
+        /// 因此不会覆盖现有正确显示文本，也不影响正文的本地化（L.Get 只作用于正文）。
+        /// 未注入时行为与接入前逐字一致。
+        /// </summary>
+        public static Func<string, string, string> NpcNameResolver { get; set; }
+
+        /// <summary>
+        /// NPC 头像标识解析委托（TG-WB-NPC-07，可选注入）。
+        /// 入参 (speaker, portraitId)，返回非空字符串时作为头像标识交给
+        /// <see cref="PortraitResolver"/>；返回 null / 空则沿用旧行为（直接传 speaker）。
+        /// 注入方通常返回 NpcRecord.portraitId（短名），不假定它与 npc id 相同。
+        /// 未注入时行为与接入前逐字一致。
+        /// </summary>
+        public static Func<string, string, string> NpcPortraitKeyResolver { get; set; }
+
+        /// <summary>
+        /// 解析名字栏文本。供委托注入方与 EditMode 测试复用；未注入 NpcNameResolver 时
+        /// 直接返回 speaker 原文，与接入前一致。
+        /// </summary>
+        public static string ResolveDisplayName(string speaker, string portraitId)
+        {
+            if (NpcNameResolver != null)
+            {
+                try
+                {
+                    string resolved = NpcNameResolver(speaker, portraitId);
+                    if (!string.IsNullOrWhiteSpace(resolved)) return resolved;
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"[DialogueUI] NpcNameResolver 抛异常（speaker={speaker}）：{e.Message}");
+                }
+            }
+            return speaker ?? "";
+        }
+
+        /// <summary>
+        /// 解析头像标识。未注入 NpcPortraitKeyResolver 时返回 speaker，与接入前一致。
+        /// </summary>
+        public static string ResolvePortraitKey(string speaker, string portraitId)
+        {
+            if (NpcPortraitKeyResolver != null)
+            {
+                try
+                {
+                    string resolved = NpcPortraitKeyResolver(speaker, portraitId);
+                    if (!string.IsNullOrWhiteSpace(resolved)) return resolved;
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogWarning($"[DialogueUI] NpcPortraitKeyResolver 抛异常（speaker={speaker}）：{e.Message}");
+                }
+            }
+            return speaker ?? "";
+        }
+
         /// <summary>打字音素材占位（当前未接入；将来接入时由 OnTypeBlip 订阅方消费，或直接在此播放）。</summary>
         [Header("打字音（占位，未接入）")]
         [Tooltip("预留：将来用真实打字音 clip 替换程序化占位音。当前不会发声。")]
@@ -610,14 +670,17 @@ namespace MRS.Core.UI
             }
             _container.style.display = DisplayStyle.Flex;
 
-            _nameLabel.text = node.speaker ?? "";
+            // 名字栏：先走 NPC 数据解析（可选注入），回落仍是 speaker 原文。
+            // 正文的本地化（L.Get）在下方独立进行，名字解析不触碰它。
+            string displayName = ResolveDisplayName(node.speaker, node.portraitId);
+            _nameLabel.text = displayName;
             // 旁白节点没有 speaker：整行收掉，不留一条空白
-            _nameLabel.style.display = string.IsNullOrWhiteSpace(node.speaker)
+            _nameLabel.style.display = string.IsNullOrWhiteSpace(displayName)
                 ? DisplayStyle.None
                 : DisplayStyle.Flex;
 
-            // 立绘槽位：按说话人解析；无图自动隐藏（排版回退到纯文本）
-            RefreshPortrait(node.speaker);
+            // 立绘槽位：按 NPC 数据解析出的头像标识（可选注入）；无图自动隐藏（排版回退到纯文本）
+            RefreshPortrait(ResolvePortraitKey(node.speaker, node.portraitId));
 
             _continueHint.style.display = DisplayStyle.None;
             BuildChoices(node);
