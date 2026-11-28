@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e26f997a243b38547b4428ae5909747e, type: 3}
+  m_Name: NpcRecord_npc_chenjiayi
+  m_EditorClassIdentifier: MRS.Data::MRS.Data.NpcRecord
+  id: npc_chenjiayi
+  displayName: "\u9648\u963F\u59E8"
+  age: 45
+  homeArea: market
+  surfaceDream: "\u60F3\u8BA9\u751F\u610F\u597D\u8D77\u6765"
+  trueDream: "\u60F3\u6709\u4E2A\u5973\u513F"
+  regret: "\u5E74\u8F7B\u65F6\u72EC\u81EA\u5E26\u5927\u4E24\u4E2A\u5B69\u5B50"
+  secret: "\u5979\u62BD\u5C49\u91CC\u6536\u7740\u5973\u513F\u5C0F\u65F6\u5019\u7684\u753B\u4E00\u76F4\u6CA1\u820D\u5F97\u6254"
+  knotId: knot_regret
+  initialHearts: 10,50,15,35,10
+  portraitId: chenjiayi
+  authorNote: 

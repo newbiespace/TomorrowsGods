@@ -329,8 +329,10 @@ t=1.40–2.00  orthographicSize 回弹至 6.0，交还控制权
 
 ```
 Assets/_Project/Data/CSV/npc.csv
-Assets/_Project/Data/SO/Npc/*.asset
+Assets/_Project/Data/SO/Npc/NpcRecord_<npcId>.asset
 ```
+
+NPC 正式资产统一放在独立 `Assets/_Project/Data/SO/Npc/` 子目录，文件名使用完整 `npcId` 后缀（如 `NpcRecord_npc_xiaoman.asset`，不得省略 `npc_` 前缀）；`CsvImporter` 菜单默认导入路径按此执行，覆盖既有资产需另行授权。
 
 工具要点：字段类型映射、空值容错、变更后增量刷新、导入日志（明确报出"第 42 行字段缺失"）。
 

@@ -33,23 +33,42 @@ namespace MRS.EditorTools
         [MenuItem("MRS/工具/从 CSV 导入 NPC 数据 %#I")]
         public static void ImportNpc()
         {
+            ImportNpc(
+                Path.Combine(Application.dataPath, "_Project/Data/CSV/npc.csv"),
+                "Assets/_Project/Data/SO/Npc/");
+        }
+
+        /// <summary>
+        /// 可测试入口：把 CSV 源路径与资产输出目录显式化，供隔离端到端验证调用。
+        /// 菜单入口仍走默认正式参数；本重载与菜单入口共用同一个 ImportGeneric/AssetDatabase
+        /// 写入链路，不为测试复制一份逻辑。assetDir 必须是 Assets/ 下的 Unity 工程相对路径。
+        /// </summary>
+        public static void ImportNpc(string csvPath, string assetDir)
+        {
             ImportGeneric<NpcRecord>(
-                "npc",
+                csvPath,
                 "NpcRecord",
-                (id, fields, headers, cells) => new NpcRecord
+                (id, fields, headers, cells) =>
                 {
-                    id = id,
-                    displayName = Get(fields, "姓名"),
-                    age = GetInt(fields, "年龄"),
-                    surfaceDream = Get(fields, "梦想表层"),
-                    trueDream = Get(fields, "梦想真实"),
-                    regret = Get(fields, "遗憾"),
-                    secret = Get(fields, "秘密"),
-                    knotId = Get(fields, "心结"),
-                    homeArea = Get(fields, "居住区域"),
-                    initialHearts = ParseInitialHearts(headers, cells),
-                    portraitId = ParsePortraitId(headers, cells)
-                });
+                    // 先解析再创建：非法行在 CreateInstance 之前抛出，连临时对象都不留；
+                    // ScriptableObject 必须用 CreateInstance，new 会触发 Unity 警告且对象不完整。
+                    string hearts = ParseInitialHearts(headers, cells);
+                    string portrait = ParsePortraitId(headers, cells);
+                    var record = ScriptableObject.CreateInstance<NpcRecord>();
+                    record.id = id;
+                    record.displayName = Get(fields, "姓名");
+                    record.age = GetInt(fields, "年龄");
+                    record.surfaceDream = Get(fields, "梦想表层");
+                    record.trueDream = Get(fields, "梦想真实");
+                    record.regret = Get(fields, "遗憾");
+                    record.secret = Get(fields, "秘密");
+                    record.knotId = Get(fields, "心结");
+                    record.homeArea = Get(fields, "居住区域");
+                    record.initialHearts = hearts;
+                    record.portraitId = portrait;
+                    return record;
+                },
+                assetDir);
         }
 
         /// <summary>
@@ -714,10 +733,19 @@ namespace MRS.EditorTools
         private delegate T RecordFactory<out T>(string id, Dictionary<string, string> fields,
             string[] headers, List<string> cells);
 
-        private static void ImportGeneric<T>(string fileName, string assetName, RecordFactory<T> factory)
+        private static void ImportGeneric<T>(string csvPath, string assetName,
+            RecordFactory<T> factory, string assetDir)
             where T : ScriptableObject
         {
-            string csvPath = Path.Combine(Application.dataPath, "_Project/Data/CSV", fileName + ".csv");
+            if (string.IsNullOrWhiteSpace(csvPath))
+                throw new ArgumentException("CSV 路径不能为空", nameof(csvPath));
+            if (string.IsNullOrWhiteSpace(assetDir))
+                throw new ArgumentException("资产目录不能为空", nameof(assetDir));
+
+            assetDir = assetDir.Replace('\\', '/').TrimEnd('/');
+            if (!assetDir.StartsWith("Assets/", StringComparison.Ordinal))
+                throw new ArgumentException("资产目录必须是 Assets/ 下的 Unity 工程相对路径", nameof(assetDir));
+
             if (!File.Exists(csvPath))
             {
                 Debug.LogError($"[CSV] 找不到文件：{csvPath}");
@@ -732,10 +760,9 @@ namespace MRS.EditorTools
             }
 
             string[] headers = lines[0].Split(',');
-            string outDir = Path.Combine(Application.dataPath, "_Project/Data/SO");
+            string outDir = Path.Combine(Application.dataPath, assetDir.Substring("Assets/".Length));
             Directory.CreateDirectory(outDir);
             AssetDatabase.Refresh();
-            string assetDir = "Assets/_Project/Data/SO";
 
             int success = 0;
             var errors = new List<string>();
