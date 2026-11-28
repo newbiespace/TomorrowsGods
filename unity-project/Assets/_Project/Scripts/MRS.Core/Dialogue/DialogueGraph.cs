@@ -221,8 +221,9 @@ namespace MRS.Core.Dialogue
             var parts = condition.Split(':');
             if (parts.Length != 3) return ChoiceStaticState.Selectable;
 
-            // 与 DialogueRunner.CheckCondition 的解析逐字一致（后者不 Trim）：
-            // 带空格等「看似容错」的写法在运行时会被判为未知维度/未知符号并放行，
+            // 三处条件解析（DialogueRunner.CheckCondition / DialogueUI.TryParseCondition / 本方法）
+            // 统一约定：不做显式 Trim。维度/符号位必须精确匹配；数值位沿用 int.TryParse
+            // 对空白的既有宽容。维度或符号带空格一律按未知条件处理并放行；
             // 静态校验绝不能把它误判成恒假。宁可漏报，不可误报。
             if (System.Array.IndexOf(HeartKeys, parts[0]) < 0)
                 return ChoiceStaticState.Selectable;
@@ -268,6 +269,7 @@ namespace MRS.Core.Dialogue
         /// IsTransparentJump 也要求无选项。因此有选项节点不存在自动出口，
         /// 唯一出路是被选中的某个选项；全部恒假即必然卡死。
         /// 无选项节点（线性续接 / 跨图跳转 / 结束）不属于本检查范围。
+        /// null 选项是非法数据，单独报 ERROR；UI 层同步做安全降级，避免异常资产直接崩溃。
         /// </summary>
         /// <param name="errors">确定死锁（ERROR），进入 QA 阻断清单。</param>
         /// <param name="warnings">具体可述的风险（WARNING），仅提示、不改判定；可传 null。</param>
@@ -287,10 +289,20 @@ namespace MRS.Core.Dialogue
                 // 有选项时 Advance() 先 return，这两个字段运行时根本不会被读取；
                 // 跨图目标是否可达同样不影响结论 —— 它一样走不到。
 
+                string nodeLabel = $"{name}: 节点「{n.nodeId}」";
                 int selectable = 0, runtimeDependent = 0, unselectable = 0;
+                bool hasNullChoice = false;
                 foreach (var c in n.choices)
                 {
-                    if (c == null) { selectable++; continue; }
+                    // null 选项是非法数据：DialogueUI.BuildChoices 无法读取其 condition，
+                    // 静态校验必须明确报错，不能把它当成「无条件可选」而放过。
+                    if (c == null)
+                    {
+                        hasNullChoice = true;
+                        errors.Add($"{nodeLabel}存在 null 选项；DialogueUI.BuildChoices 无法读取其 condition，属于非法对话图数据");
+                        continue;
+                    }
+
                     switch (ClassifyChoice(c.condition))
                     {
                         case ChoiceStaticState.Selectable: selectable++; break;
@@ -299,9 +311,9 @@ namespace MRS.Core.Dialogue
                     }
                 }
 
+                // 已明确报出非法数据，不再叠加「全灰死锁」这类推断性结论。
+                if (hasNullChoice) continue;
                 if (selectable > 0) continue; // 至少一个确定可选 → 合法出路
-
-                string nodeLabel = $"{name}: 节点「{n.nodeId}」";
 
                 if (runtimeDependent == 0)
                 {

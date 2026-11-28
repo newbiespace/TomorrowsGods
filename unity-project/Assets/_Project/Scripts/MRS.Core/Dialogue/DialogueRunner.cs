@@ -425,6 +425,11 @@ namespace MRS.Core.Dialogue
             if (choiceIndex < 0 || choiceIndex >= _current.choices.Count) return;
 
             var choice = _current.choices[choiceIndex];
+            if (choice == null)
+            {
+                Debug.LogWarning($"[Dialogue] 选项 {choiceIndex} 为 null，已忽略；请修复对话图数据。");
+                return;
+            }
 
             if (!CheckCondition(choice.condition))
             {
@@ -748,6 +753,9 @@ namespace MRS.Core.Dialogue
         /// <summary>
         /// 极简条件校验：格式为 维度:符号:值
         /// 例：courage:ge:20
+        /// 空白字符约定：不做显式 Trim（与 DialogueUI.TryParseCondition / DialogueGraph.ClassifyChoice 一致）。
+        /// 维度/符号位必须精确匹配；数值位沿用 int.TryParse 对空白的既有宽容。
+        /// 维度或符号带空格、未知符号一律按未知条件处理并放行。
         /// </summary>
         private bool CheckCondition(string condition)
         {
