@@ -180,6 +180,17 @@ namespace MRS.Core.Save
         public SaveData Current { get; private set; } = new SaveData();
 
         /// <summary>
+        /// 新游戏初始化：只把内存中的 Current 换成全新 SaveData，不删档、不写盘。
+        ///
+        /// 【TG-DEV-08】开局控制器需要「开始新游戏」与「继续游戏」有明确的内存状态边界，
+        /// 但不能因此覆盖玩家既有槽位。真正的写盘仍只发生在玩家确认自定义或游戏自身 AutoSave。
+        /// </summary>
+        public void PrepareNewGame()
+        {
+            Current = new SaveData();
+        }
+
+        /// <summary>
         /// 可用槽位数量上限，合法下标为 <c>0..MaxSlots-1</c>。
         ///
         /// 【为什么对 Inspector 输入做兜底】

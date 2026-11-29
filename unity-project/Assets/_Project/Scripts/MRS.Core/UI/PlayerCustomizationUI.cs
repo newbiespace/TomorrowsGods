@@ -37,6 +37,15 @@ namespace MRS.Core.UI
         /// <summary>覆盖层是否已显示。</summary>
         public bool IsVisible => _overlay != null && _overlay.style.display == DisplayStyle.Flex;
 
+        /// <summary>用户确认并成功写盘后触发，供开局控制器推进流程。</summary>
+        public event Action OnConfirmed;
+
+        /// <summary>用户取消（返回修改）时触发；草稿已回滚，调用方不应推进流程。</summary>
+        public event Action OnCancelled;
+
+        /// <summary>用户明确跳过自定义时触发；不写盘，调用方可推进流程。</summary>
+        public event Action OnSkipped;
+
         private SaveSystem Save => saveSystem != null ? saveSystem : (saveSystem = SaveSystem.Instance);
 
         private PlayerCustomizationDraft CreateDraft()
@@ -109,16 +118,30 @@ namespace MRS.Core.UI
 
             bool ok = save.Save(0);
             if (!ok) SetError("存档写入失败");
-            else Hide();
+            else
+            {
+                Hide();
+                OnConfirmed?.Invoke();
+            }
             return ok;
         }
 
-        /// <summary>取消/跳过：回滚草稿到上次确认值，不清空已有合法存档数据。</summary>
+        /// <summary>取消：回滚草稿到上次确认值，不清空已有合法存档数据，也不推进开局流程。</summary>
         public void Cancel()
         {
             LoadFromSaved();
             SetError("");
             Hide();
+            OnCancelled?.Invoke();
+        }
+
+        /// <summary>跳过：同样回滚草稿且不写盘，但允许开局控制器继续进入游戏。</summary>
+        public void Skip()
+        {
+            LoadFromSaved();
+            SetError("");
+            Hide();
+            OnSkipped?.Invoke();
         }
 
         /// <summary>仅在已有 UIDocument 时构建覆盖层；没有文档时控制器仍可测试与使用。</summary>
@@ -214,7 +237,7 @@ namespace MRS.Core.UI
             var actions = new VisualElement();
             actions.style.flexDirection = FlexDirection.Row;
             actions.style.marginTop = 18;
-            actions.Add(new Button(() => { Cancel(); }) { text = L.Get("UI_PLAYER_CUSTOM_SKIP", "跳过自定义") });
+            actions.Add(new Button(() => { Skip(); }) { text = L.Get("UI_PLAYER_CUSTOM_SKIP", "跳过自定义") });
             actions.Add(new Button(() => { Confirm(); }) { text = L.Get("UI_PLAYER_CUSTOM_CONFIRM", "就这样开始") });
             _overlay.Add(actions);
 
