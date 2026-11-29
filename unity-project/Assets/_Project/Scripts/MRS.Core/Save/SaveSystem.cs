@@ -273,12 +273,46 @@ namespace MRS.Core.Save
             WorldStateDirector.SaveRequest = AutoSave;
         }
 
+        private static string _slotRootOverrideForTests;
+
         /// <summary>
         /// 仅供自动化测试：把存档根目录重定向到隔离的临时目录。
         /// 生产代码禁止调用；传 null 恢复默认的 Application.persistentDataPath。
         /// 用途：让 T1~T7 的 Save/Load 往返不触碰真实玩家存档（见测试设施约束）。
+        ///
+        /// TG-DEV-05：setter 不再是露天自动属性。任何非 null 值必须通过
+        /// <see cref="SavePathPolicy.TryValidateIsolationRoot"/> 的 fail-closed 校验；
+        /// 非法值立即抛异常并保持原值，绝不静默回退到真实存档目录。
+        /// 非 Editor 构建完全禁止设置覆盖，避免测试状态泄漏进普通游戏运行流程。
         /// </summary>
-        public static string SlotRootOverrideForTests { get; set; }
+        public static string SlotRootOverrideForTests
+        {
+            get { return _slotRootOverrideForTests; }
+            set
+            {
+                if (value == null)
+                {
+                    _slotRootOverrideForTests = null;
+                    return;
+                }
+#if UNITY_EDITOR
+                string normalized;
+                string reason;
+                if (!SavePathPolicy.TryValidateIsolationRoot(value, out normalized, out reason))
+                {
+                    string message = "[Save] 拒绝测试存档覆盖路径（" + reason + "）：" + value
+                        + "。覆盖根必须是系统临时目录内、已存在、无重解析点的子目录，"
+                        + "且不得指向真实存档或项目源码。";
+                    Debug.LogError(message);
+                    throw new ArgumentException(message, "value");
+                }
+                _slotRootOverrideForTests = normalized;
+#else
+                Debug.LogError("[Save] 非 Editor 构建禁止设置存档覆盖路径，拒绝：" + value);
+                throw new InvalidOperationException("非 Editor 构建禁止设置存档覆盖路径。");
+#endif
+            }
+        }
 
         private void OnDestroy()
         {
@@ -296,13 +330,34 @@ namespace MRS.Core.Save
             }
         }
 
-        private string GetSlotPath(int slot)
+        /// <summary>
+        /// 解析槽位写盘路径。覆盖根存在时逐次复核其安全状态（防 TOCTOU）：
+        /// 一旦目录被删除或替换成重解析点，立即拒绝，绝不回退到真实存档目录。
+        /// </summary>
+        private bool TryGetSlotPath(int slot, out string path)
         {
+            path = null;
             // 自动槽位单独一个文件名：玩家在资源管理器里找存档时，
             // 一眼能分清「我自己存的」和「系统帮我存的」。
             string fileName = slot == AutoSlotIndex ? "save_auto.json" : $"save_{slot}.json";
-            string root = SlotRootOverrideForTests ?? Application.persistentDataPath;
-            return Path.Combine(root, fileName);
+            string root = _slotRootOverrideForTests;
+            if (root != null)
+            {
+                string normalized;
+                string reason;
+                if (!SavePathPolicy.TryValidateIsolationRoot(root, out normalized, out reason))
+                {
+                    Debug.LogError("[Save] 存档覆盖根安全校验失败，拒绝本次 I/O（不回退真实存档）：" + reason);
+                    return false;
+                }
+                root = normalized;
+            }
+            else
+            {
+                root = Application.persistentDataPath;
+            }
+            path = Path.Combine(root, fileName);
+            return true;
         }
 
         /// <summary>存档到指定槽位。</summary>
@@ -318,6 +373,15 @@ namespace MRS.Core.Save
 
             try
             {
+                // TG-DEV-05：先复核目标根路径再触发任何副作用；失败即拒绝，绝不回退真实存档。
+                string path;
+                if (!TryGetSlotPath(slot, out path))
+                {
+                    Debug.LogError($"[Save] 槽位 {slot} 目标路径安全校验失败，拒绝存档。");
+                    OnSaved?.Invoke(slot, false);
+                    return false;
+                }
+
                 // 先让桥接层把实时状态灌进来，再写时间戳 —— 顺序反了会把上一帧的位置写进档
                 OnBeforeSave?.Invoke(Current);
                 EnsureCollections(Current);
@@ -326,7 +390,7 @@ namespace MRS.Core.Save
                 Current.schemaVersion = SaveData.CURRENT_SCHEMA_VERSION;
 
                 string json = JsonUtility.ToJson(Current, prettyPrint: true);
-                File.WriteAllText(GetSlotPath(slot), json);
+                File.WriteAllText(path, json);
                 Debug.Log($"[Save] 已存档到槽位 {slot}（第 {Current.gameDay} 天）");
                 OnSaved?.Invoke(slot, true);
                 // 预留：每次存盘成功后同步 Steam 云存档（未接入 Steamworks 时仅 Log，零开销）。
@@ -367,7 +431,13 @@ namespace MRS.Core.Save
                 return false;
             }
 
-            string path = GetSlotPath(slot);
+            string path;
+            if (!TryGetSlotPath(slot, out path))
+            {
+                Debug.LogError($"[Save] 槽位 {slot} 目标路径安全校验失败，拒绝读档。");
+                OnLoaded?.Invoke(slot, false);
+                return false;
+            }
             if (!File.Exists(path))
             {
                 Debug.Log($"[Save] 槽位 {slot} 没有存档");
@@ -409,7 +479,8 @@ namespace MRS.Core.Save
         {
             if (!IsValidSlot(slot)) return null;
 
-            string path = GetSlotPath(slot);
+            string path;
+            if (!TryGetSlotPath(slot, out path)) return null;
             if (!File.Exists(path)) return null;
 
             try
@@ -431,7 +502,8 @@ namespace MRS.Core.Save
         {
             if (!IsValidSlot(slot)) return false;
 
-            string path = GetSlotPath(slot);
+            string path;
+            if (!TryGetSlotPath(slot, out path)) return false;
             if (!File.Exists(path)) return false;
 
             try
@@ -471,7 +543,11 @@ namespace MRS.Core.Save
         /// 指定槽位是否有存档。槽位非法时返回 false。
         /// 【为什么这里不打日志】HasSave 属于查询，可能被 UI 每帧轮询；非法槽位若刷 Error 会淹没 Console。
         /// </summary>
-        public bool HasSave(int slot = 0) => IsValidSlot(slot) && File.Exists(GetSlotPath(slot));
+        public bool HasSave(int slot = 0)
+        {
+            string path;
+            return IsValidSlot(slot) && TryGetSlotPath(slot, out path) && File.Exists(path);
+        }
 
         private int lastSlot = 0;
 
