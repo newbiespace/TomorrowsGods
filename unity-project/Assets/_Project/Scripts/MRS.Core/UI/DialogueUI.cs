@@ -103,6 +103,15 @@ namespace MRS.Core.UI
         public static Func<string, string, string> NpcPortraitKeyResolver { get; set; }
 
         /// <summary>
+        /// 对白正文/选项文本的显示层后处理器（TG-DEV-07 / WP-C）。
+        ///
+        /// 默认由 <see cref="PlayerDialogueTextResolver"/> 从当前存档替换 {PLY_*} 占位符；
+        /// 测试可注入标记函数验证「DialogueUI 确实在显示前调用」。
+        /// 注入点只影响显示，不改写 DialogueGraph 原文、条件或跳转。
+        /// </summary>
+        public static Func<string, string> TextPostProcessor { get; set; }
+
+        /// <summary>
         /// 解析名字栏文本。供委托注入方与 EditMode 测试复用；未注入 NpcNameResolver 时
         /// 直接返回 speaker 原文，与接入前一致。
         /// </summary>
@@ -686,7 +695,8 @@ namespace MRS.Core.UI
             BuildChoices(node);
 
             // 【L10N 试点】locKey 非空时经 L.Get 查表（未命中回退原中文）；为空时行为与旧版完全一致。
-            string text = MRS.Core.L.Get(node.locKey, node.text ?? "");
+            // TG-DEV-07：查表后、打字机前做一次显示层替换；原文资产与存档内容都不被改写。
+            string text = ResolveDialogueText(MRS.Core.L.Get(node.locKey, node.text ?? ""));
             bool replay = skipTypingOnReplay && IsRead(node.nodeId) && !HasChoices(node);
             if (replay)
             {
@@ -921,7 +931,7 @@ namespace MRS.Core.UI
                 btn.style.borderLeftWidth = 1;
                 btn.style.borderRightWidth = 1;
 
-                var label = new Label(choice.text ?? "");
+                var label = new Label(ResolveDialogueText(choice.text ?? ""));
                 label.style.fontSize = 17;
                 label.style.flexGrow = 1;
                 label.style.flexShrink = 1;
@@ -1176,6 +1186,26 @@ namespace MRS.Core.UI
             if (Input.GetKeyDown(KeyCode.UpArrow)) return -1;
             return 0;
 #endif
+        }
+
+        /// <summary>
+        /// 显示层文本后处理：先走可注入钩子，未注入时用当前存档驱动占位符替换。
+        /// 任何异常都降级为原文，绝不让主角自定义把一个对话节点打崩。
+        /// </summary>
+        private string ResolveDialogueText(string raw)
+        {
+            try
+            {
+                var hook = TextPostProcessor;
+                if (hook != null) return hook(raw) ?? "";
+                var save = Save;
+                return PlayerDialogueTextResolver.Resolve(raw, save != null ? save.Current : null) ?? "";
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[DialogueUI] 文本后处理失败，回退原文：{e.Message}");
+                return raw ?? "";
+            }
         }
 
         // ============ 条件判定 ============
