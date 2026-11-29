@@ -888,6 +888,8 @@ namespace MRS.EditorTools
             _phase = PhaseSaved;
             string dir = SessionState.GetString(SessionDirKey, string.Empty);
             string actual = SaveSystem.SlotRootOverrideForTests;
+            string saveToken = SessionState.GetString(SessionTokenKey, string.Empty);
+            bool isolationStillValid = IsValidIsolationDirectory(dir, saveToken);
 
             if (SaveSystem.Instance == null || actual != dir || string.IsNullOrEmpty(dir))
             {
@@ -895,6 +897,19 @@ namespace MRS.EditorTools
                 WriteEvidence("03_save_skipped.txt",
                     "UTC=" + DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) + Environment.NewLine
                     + "INSTANCE=" + (SaveSystem.Instance != null) + Environment.NewLine
+                    + "OVERRIDE=" + (actual ?? "<null>") + Environment.NewLine
+                    + "EXPECTED=" + dir + Environment.NewLine);
+                EditorApplication.isPlaying = false;
+                return;
+            }
+
+            // TG-DEV-05：字符串一致不等于物理边界安全；写盘前复核目录状态（防 TOCTOU）。
+            if (!isolationStillValid)
+            {
+                Debug.LogError(Tag + " 受控保存前目录状态复核失败（可能被重解析/移除），不触发保存。");
+                WriteEvidence("03_save_skipped.txt",
+                    "UTC=" + DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) + Environment.NewLine
+                    + "REASON=ISOLATION_DIRECTORY_INVALID_AT_SAVE" + Environment.NewLine
                     + "OVERRIDE=" + (actual ?? "<null>") + Environment.NewLine
                     + "EXPECTED=" + dir + Environment.NewLine);
                 EditorApplication.isPlaying = false;
@@ -1176,6 +1191,13 @@ namespace MRS.EditorTools
                     if (SaveSystem.Instance == null)
                     {
                         AbortDynamicVisual("受控保存前 SaveSystem.Instance 为空。");
+                        return;
+                    }
+                    // TG-DEV-05：写盘前复核隔离目录物理状态，防字符串一致但目录被替换的 TOCTOU。
+                    if (!IsValidIsolationDirectory(expectedDir,
+                            SessionState.GetString(SessionTokenKey, string.Empty)))
+                    {
+                        AbortDynamicVisual("受控保存前隔离目录状态复核失败（可能被重解析/移除），不触发保存。");
                         return;
                     }
                     SaveSystem.Instance.AutoSave();

@@ -56,13 +56,36 @@ namespace MRS.Core.Diary
             return sb.ToString();
         }
 
-        /// <summary>导出为纯文本文件（持久化目录），返回路径；失败时返回空串。</summary>
+        /// <summary>
+        /// 导出为纯文本文件，返回路径；失败时返回空串。
+        /// TG-DEV-05：导出根跟随 SaveSystem 的隔离覆盖——生产仍写 persistentDataPath（正式功能不变），
+        /// 测试/受控会话则写入已校验的隔离目录，绝不绕过 TG-ART 隔离写真实玩家存档目录。
+        /// </summary>
         public static string ExportToFile(SaveData save)
         {
             string text = Build(save);
-            string path = System.IO.Path.Combine(Application.persistentDataPath, "life_summary.txt");
             try
             {
+                string root = SaveSystem.SlotRootOverrideForTests;
+                if (root != null)
+                {
+                    string normalized;
+                    string reason;
+                    if (!SavePathPolicy.TryValidateIsolationRoot(root, out normalized, out reason))
+                    {
+                        Debug.LogWarning("[Life] 导出被拒绝：隔离覆盖目录校验失败（" + reason
+                            + "），不写真实玩家存档目录。");
+                        return string.Empty;
+                    }
+                    root = normalized;
+                }
+                else
+                {
+                    // 正式游戏合法导出：保持原有数据行为。
+                    root = Application.persistentDataPath;
+                }
+
+                string path = System.IO.Path.Combine(root, "life_summary.txt");
                 System.IO.File.WriteAllText(path, text);
                 return path;
             }
