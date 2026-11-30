@@ -1380,6 +1380,12 @@ namespace MRS.Core.UI
 
         private void OnDialogueEnded()
         {
+            // DialogueRunner.End() 的契约是「先 _onComplete，再 OnDialogueEnded」：
+            // ch0 的 startDialogue 步会在 _onComplete 内同步启动下一幕，并已触发
+            // OnNodeChanged → Render(p30)。此时若仍按旧对话结束来清 UI，下一幕会
+            // 变成“有节点、无输入”的软锁。只有 runner 确实没有当前节点时才收起面板。
+            if (runner != null && runner.CurrentNode != null) return;
+
             _current = null;
             _rows.Clear();
             _choices.Clear();

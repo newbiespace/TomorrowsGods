@@ -4,11 +4,13 @@ using System.Reflection;
 using MRS.Core.Chapter;
 using MRS.Core.Dialogue;
 using MRS.Core.Save;
+using MRS.Core.UI;
 using MRS.Core.World;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace MRS.Tests.PlayMode
 {
@@ -38,6 +40,24 @@ namespace MRS.Tests.PlayMode
                 save.gameObject.SetActive(false);
         }
 
+        private static DialogueNode UiCurrentNode(DialogueUI ui)
+        {
+            var field = typeof(DialogueUI).GetField("_current",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, "DialogueUI._current 字段缺失");
+            return field.GetValue(ui) as DialogueNode;
+        }
+
+        private static DisplayStyle UiContainerDisplay(DialogueUI ui)
+        {
+            var field = typeof(DialogueUI).GetField("_container",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, "DialogueUI._container 字段缺失");
+            var container = field.GetValue(ui) as VisualElement;
+            Assert.That(container, Is.Not.Null, "DialogueUI._container 为空");
+            return container.style.display.value;
+        }
+
         [UnityTest]
         public IEnumerator AdjacentStartDialogueSteps_AdvanceThroughThreeActs()
         {
@@ -58,11 +78,25 @@ namespace MRS.Tests.PlayMode
             runner.OnNodeChanged += onNode;
             runner.OnDialogueEnded += onEnd;
 
+            bool checkedUiAfterAct1 = false;
             int guard = 0;
             while (endCount < 3 && guard++ < 1200)
             {
                 if (runner.CurrentNode != null) runner.Advance();
                 yield return null;
+
+                // TG-DEV-16 回归：幕① End 的 _onComplete 已同步启动幕② p30 并渲染 UI。
+                // 旧实现随后被 OnDialogueEnded 清掉 _current / 隐藏面板，玩家看到 p30 却无法推进。
+                if (endCount == 1 && !checkedUiAfterAct1)
+                {
+                    var dialogueUi = Object.FindFirstObjectByType<DialogueUI>();
+                    Assert.That(dialogueUi, Is.Not.Null, "PrologueScene 没有 DialogueUI");
+                    Assert.That(UiCurrentNode(dialogueUi)?.nodeId, Is.EqualTo("p30"),
+                        "幕①结束后 UI 应继续显示回调启动的 p30，不能被 End 事件清掉");
+                    Assert.That(UiContainerDisplay(dialogueUi), Is.EqualTo(DisplayStyle.Flex),
+                        "幕①结束后对话面板应保持可见");
+                    checkedUiAfterAct1 = true;
+                }
             }
 
             runner.OnNodeChanged -= onNode;
