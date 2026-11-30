@@ -218,6 +218,52 @@ namespace MRS.Tests.Core
             Assert.That(_completed, Is.EqualTo(new[] { GameOpeningController.OpeningMode.NewGame }));
         }
 
+        /// <summary>
+        /// TG-DEV-10 重点核对：已有手动槽 0 → 确认覆盖 → 跳过自定义 → 进入序章，
+        /// 此路径不得写 slot 0（旧档原样保留），也不得产生任何其它写盘；skip 只回滚草稿并推进流程。
+        /// 进入序章后自动槽与手动槽隔离，故跳过不会间接覆盖旧存档。
+        /// </summary>
+        [Test]
+        public void OverwriteConfirmed_CustomizationSkipped_KeepsOldSave_NoWrite()
+        {
+            SeedSave("旧角色");
+            // 整目录快照（文件名 + 完整字节）：捕获任何绕过 SaveSystem 的直写或非 slot 0 文件写入。
+            string Snapshot()
+            {
+                var sb = new System.Text.StringBuilder();
+                foreach (var file in Directory.GetFiles(_tempRoot).OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    sb.Append(Path.GetFileName(file)).Append(':')
+                        .Append(Convert.ToBase64String(File.ReadAllBytes(file))).Append('\n');
+                }
+                return sb.ToString();
+            }
+            string before = Snapshot();
+            _savedSlots.Clear();
+
+            _menu.OnNewGameClicked();
+            Assert.That(_menu.OverwritePromptRequested, Is.True);
+
+            _menu.ConfirmOverwriteAndStartNewGame();
+            Assert.That(_menu.OverwriteConfirmed, Is.True);
+            Assert.That(_controller.IsFlowActive, Is.True);
+            Assert.That(Snapshot(), Is.EqualTo(before),
+                "确认覆盖提示后仍未写盘，必须等自定义确认才落盘");
+
+            Assert.That(_ui.TrySetName("临时名"), Is.True);
+            Assert.That(_ui.Draft.Name, Is.EqualTo("临时名"));
+            _ui.Skip();
+
+            Assert.That(_savedSlots, Is.Empty, "跳过自定义不得触发任何写盘");
+            Assert.That(Snapshot(), Is.EqualTo(before),
+                "跳过自定义进入序章不得间接覆盖旧档 slot 0，也不得写入任何其它文件");
+            Assert.That(_ui.Draft.Name, Is.Empty, "skip 必须回滚草稿");
+            Assert.That(Current.playerName, Is.Empty, "跳过应保持空值默认显示规则");
+            Assert.That(_completed, Is.EqualTo(new[] { GameOpeningController.OpeningMode.NewGame }));
+            Assert.That(_menu.SceneLoadRequests, Is.EqualTo(1));
+            Assert.That(_menu.LastRequestedScene, Is.EqualTo(MainMenuUI.PrologueScenePath));
+        }
+
         [Test]
         public void OverwriteCancelled_KeepsOldSave_NoFlowNoSceneLoad()
         {
