@@ -207,6 +207,18 @@ namespace MRS.Core.Save
         public int AutoSlotIndex => MaxSlots;
 
         /// <summary>
+        /// 运行时调整自动存档间隔（秒）。0 = 关闭。
+        ///
+        /// 【TG-DEV-09】主菜单停留期间必须暂停自动存档，否则玩家在菜单里等待超过默认间隔时，
+        /// 一份尚未开始游戏的空 Current 会写进自动槽；进入正式场景前再恢复默认间隔。
+        /// </summary>
+        public void SetAutoSaveInterval(float seconds)
+        {
+            autoSaveInterval = Mathf.Max(0f, seconds);
+            _autoSaveTimer = 0f;
+        }
+
+        /// <summary>
         /// 槽位下标是否合法。<c>maxSlots</c> 这个字段存在的全部意义就是这道防线：
         /// 没有它，<c>Save(99)</c> 会真的写出一个 <c>save_99.json</c>。
         /// 自动槽位额外放行 —— 它不在手动区间内，但同样是合法目标。
@@ -430,6 +442,17 @@ namespace MRS.Core.Save
             if (Instance != null && Instance != this) return;
             OnAutoSaveStarting?.Invoke();
             Save(AutoSlotIndex);
+        }
+
+        /// <summary>
+        /// 场景切换完成后重放一次 OnAfterLoad，让目标场景的桥接层应用同一份已读数据。
+        ///
+        /// 【TG-DEV-09】继续游戏在主菜单完成 Load(0)，此时目标场景的 SaveStateBridge 尚未订阅；
+        /// 若不重放，玩家位置与世界层恢复会丢失。只广播事件，不读盘、不写盘、不改 Current。
+        /// </summary>
+        public void ReapplyLoadedStateForScene()
+        {
+            if (Current != null) OnAfterLoad?.Invoke(Current);
         }
 
         public bool Load(int slot = 0)

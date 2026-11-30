@@ -8,11 +8,11 @@ namespace MRS.Core.UI
     /// <summary>
     /// 开局流程控制器（TG-DEV-08 / WP-C）。
     ///
-    /// 【正式入口状态：PENDING_DESIGN】
-    /// UI-01 §1 已设计「主菜单 → 继续游戏 / 开始新游戏」，CHAR-01 §4 已规定「开始新游戏 →
-    /// S1–S4 自定义 → 序章」，但当前工程没有主菜单场景，Build Settings 首场景仍是
-    /// LayerSandbox.unity。本组件因此不自动挂到任何场景、不加载场景、不改 Build Settings，
-    /// 只提供可复用、可测试的新游戏/继续游戏入口状态机，等待主菜单裁决后挂载。
+    /// 【正式入口状态：BOUND_TO_MAIN_MENU】
+    /// UI-01 §1 的最小菜单（开始新游戏 / 继续游戏 / 退出游戏）已由 TG-DEV-09 落地为
+    /// MainMenu.unity，并成为 Build Settings 启动场景。CHAR-01 §4 的 S1–S4 自定义流程继续由
+    /// PlayerCustomizationUI 承担；本组件挂载在主菜单，负责内存初始化、回显、写盘时机与事件幂等。
+    /// 场景加载不在这里做，由 MainMenuUI 订阅 FlowCompleted 后按正式章节入口路由。
     ///
     /// 【本轮边界】不重复实现 DEV-07 的输入校验、持久化与占位符引擎；只负责触发时机、
     /// 回显、写盘前后流程推进与事件幂等。
@@ -21,11 +21,21 @@ namespace MRS.Core.UI
     [DisallowMultipleComponent]
     public class GameOpeningController : MonoBehaviour
     {
-        /// <summary>正式入口挂载状态。未裁决前不得宣称已接入正式主菜单。</summary>
-        public const string EntryBindingStatus = "PENDING_DESIGN";
+        /// <summary>正式入口挂载状态。主菜单已由 TG-DEV-09 接入并成为启动场景。</summary>
+        public const string EntryBindingStatus = "BOUND_TO_MAIN_MENU";
 
-        /// <summary>当前正式首场景，仅作契约记录；本组件不负责加载它。</summary>
-        public const string FormalEntryScene = "Assets/_Project/Scenes/LayerSandbox.unity";
+        /// <summary>正式启动场景；本组件不负责加载它。</summary>
+        public const string FormalEntryScene = MainMenuUI.MainMenuScenePath;
+
+        /// <summary>新游戏完成自定义后进入的正式序章场景（ch0，2026-11-17 用户裁决）。</summary>
+        public const string PrologueEntryScene = MainMenuUI.PrologueScenePath;
+
+        /// <summary>继续第一章时进入的正式场景。</summary>
+        public const string Chapter1EntryScene = MainMenuUI.Chapter1ScenePath;
+
+        /// <summary>新游戏首档必须落在新游戏实际进入的正式章节，否则再次继续会跳到 ch1。</summary>
+        public const string NewGameChapterId = "ch0";
+        public const string NewGameStepId = "prologue_arrive";
 
         public enum OpeningMode
         {
@@ -93,6 +103,10 @@ namespace MRS.Core.UI
             _completionSent = false;
 
             saveSystem.PrepareNewGame();
+            // TC-09 审查 H1：S4 确认会立即把这个内存状态写进 slot 0。
+            // 若不登记 ch0 首步，"继续游戏"会把新档误判成 ch1 并跳过整段序章。
+            saveSystem.Current.chapterId = NewGameChapterId;
+            saveSystem.Current.chapterStepId = NewGameStepId;
             Chapter1Director.ResetProgress();
 
             if (customizationUI != null) customizationUI.BindSave(saveSystem);

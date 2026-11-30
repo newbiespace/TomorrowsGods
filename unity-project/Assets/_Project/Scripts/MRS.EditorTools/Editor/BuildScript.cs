@@ -36,7 +36,7 @@ namespace MRS.EditorTools
     ///
     /// 【P6 新增：Demo 打包档位】
     /// Demo 与"全量构建"是两件事，不能混用同一份场景表：
-    ///   · Demo 只带 LayerSandbox（启动）+ FragmentSandbox，不含任何测试/沙盒场景；
+    ///   · Demo 只带 MainMenu（启动）+ PrologueScene + LayerSandbox + FragmentSandbox，不含任何测试/沙盒场景；
     ///   · 场景表由菜单显式写入，而不是"当前 EditorBuildSettings 里启用着的场景"——
     ///     后者取决于上次谁手改过，出包那天最容易翻车（把 DialogueTest 打进玩家包，
     ///     玩家一启动就进测试场景，而打包的人自己完全看不出来）。
@@ -52,9 +52,14 @@ namespace MRS.EditorTools
         /// <summary>Demo 场景表：第一个即启动场景。顺序 = Build Settings 顺序。</summary>
         private static readonly string[] DemoSceneNames =
         {
-            "LayerSandbox",     // 启动场景：现实便利店 / 映界 / 猪圈
+            "MainMenu",         // TG-DEV-09 正式启动场景：最小主菜单
+            "PrologueScene",    // 正式序章 ch0（新游戏入口）
+            "LayerSandbox",     // 第一章正式场景（继续游戏 / 序章出口）
             "FragmentSandbox",  // 缩小穿越目的地（由代码 LoadScene 加载）
         };
+
+        /// <summary>供构建门禁测试读取的唯一场景表，避免测试再复制一份常量导致漂移。</summary>
+        public static string[] DemoSceneNamesForTests => (string[])DemoSceneNames.Clone();
 
         /// <summary>永不进 Demo 包的场景（测试与灰盒实验场）。</summary>
         private static readonly string[] ExcludedSceneNames =
@@ -65,7 +70,7 @@ namespace MRS.EditorTools
 
         // ============ 菜单：Demo 打包 ============
 
-        [MenuItem("MRS/构建/Demo/① 配置 Demo 场景表（LayerSandbox 启动）")]
+        [MenuItem("MRS/构建/Demo/① 配置 Demo 场景表（MainMenu 启动）")]
         public static void ConfigureDemoScenes()
         {
             var scenes = new List<EditorBuildSettingsScene>();
@@ -354,7 +359,7 @@ namespace MRS.EditorTools
             if (!startupOk)
                 errors.Add($"启动场景错误：应为 {(expectedNames.Count > 0 ? expectedNames[0] : "<无>")}，实际为 {(actualNames.Count > 0 ? actualNames[0] : "<无>")}");
 
-            // 8) 排除项泄漏（PrologueScene 在当前白名单下属于"多余场景"，由第 4 条覆盖）
+            // 8) 排除项泄漏（DialogueTest / Sandbox 等；PrologueScene 已是正式入口，由白名单覆盖）
             foreach (var bad in excludedNames)
                 if (actualNameSet.Contains(bad))
                     errors.Add($"排除场景被错误启用：{bad}");
