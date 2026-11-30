@@ -95,10 +95,14 @@ namespace MRS.Tests.Core
         // ---------- 入口契约 ----------
 
         [Test]
-        public void EntryContract_IsPendingDesign_AndBuildSettingsUnchanged()
+        public void EntryContract_IsBoundToMainMenu_AndBuildSettingsUseIt()
         {
-            Assert.That(GameOpeningController.EntryBindingStatus, Is.EqualTo("PENDING_DESIGN"));
+            Assert.That(GameOpeningController.EntryBindingStatus, Is.EqualTo("BOUND_TO_MAIN_MENU"));
             Assert.That(GameOpeningController.FormalEntryScene,
+                Is.EqualTo("Assets/_Project/Scenes/MainMenu.unity"));
+            Assert.That(GameOpeningController.PrologueEntryScene,
+                Is.EqualTo("Assets/_Project/Scenes/PrologueScene.unity"));
+            Assert.That(GameOpeningController.Chapter1EntryScene,
                 Is.EqualTo("Assets/_Project/Scenes/LayerSandbox.unity"));
             Assert.That(EditorBuildSettings.scenes.Length, Is.GreaterThan(0));
             Assert.That(EditorBuildSettings.scenes[0].path,
@@ -108,7 +112,7 @@ namespace MRS.Tests.Core
         [Test]
         public void Chapter1Entry_HasNoApprovedCustomizationTriggerYet()
         {
-            // 控制器不加载场景、不改 Build Settings，也不推进章节；正式入口仍待主菜单裁决。
+            // 控制器本身不加载场景、不改 Build Settings，也不自行推进章节；入口挂载由 MainMenuUI 负责。
             Assert.That(_controller.CurrentMode, Is.EqualTo(GameOpeningController.OpeningMode.None));
             Assert.That(Chapter1Director.CurrentStepId, Is.Null.Or.Empty);
         }

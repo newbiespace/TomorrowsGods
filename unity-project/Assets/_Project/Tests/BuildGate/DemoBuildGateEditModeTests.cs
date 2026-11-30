@@ -18,11 +18,7 @@ namespace MRS.Tests.BuildGate
     /// </summary>
     public class DemoBuildGateEditModeTests
     {
-        private static readonly string[] Expected =
-        {
-            "LayerSandbox",
-            "FragmentSandbox",
-        };
+        private static readonly string[] Expected = BuildScript.DemoSceneNamesForTests;
 
         private static readonly string[] Excluded =
         {
@@ -67,18 +63,18 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void ExactMatch_Passes()
         {
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox"));
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox"));
             Assert.IsTrue(result.Passed, string.Join("; ", result.Errors));
             Assert.AreEqual(0, result.Errors.Count);
             StringAssert.Contains("最终检查结果：PASS", result.Report);
-            StringAssert.Contains("实际 enabled（2）", result.Report);
+            StringAssert.Contains("实际 enabled（4）", result.Report);
         }
 
         // 2) 缺少必需场景 → FAIL
         [Test]
         public void MissingRequiredScene_Fails()
         {
-            var result = Validate(Paths("LayerSandbox"));
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("缺少必需场景") && e.Contains("FragmentSandbox")),
                 string.Join("; ", result.Errors));
@@ -88,7 +84,7 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void UnexpectedEnabledScene_Fails()
         {
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox", "ExtraScene"));
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox", "ExtraScene"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("多余的 enabled 场景") && e.Contains("ExtraScene")),
                 string.Join("; ", result.Errors));
@@ -98,19 +94,19 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void ExcludedSceneEnabled_Fails()
         {
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox", "DialogueTest"));
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox", "DialogueTest"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("排除场景被错误启用") && e.Contains("DialogueTest")),
                 string.Join("; ", result.Errors));
         }
 
-        // 5) 当前白名单下意外启用 PrologueScene → FAIL
+        // 5) 正式入口缺少 PrologueScene → FAIL（TG-DEV-09 已把序章纳入正式场景表）
         [Test]
-        public void PrologueSceneUnexpectedlyEnabled_Fails()
+        public void MissingPrologueScene_Fails()
         {
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox", "PrologueScene"));
+            var result = Validate(Paths("MainMenu", "LayerSandbox", "FragmentSandbox"));
             Assert.IsFalse(result.Passed);
-            Assert.IsTrue(result.Errors.Exists(e => e.Contains("PrologueScene")),
+            Assert.IsTrue(result.Errors.Exists(e => e.Contains("缺少必需场景") && e.Contains("PrologueScene")),
                 string.Join("; ", result.Errors));
             StringAssert.Contains("FAIL", result.Report);
         }
@@ -119,7 +115,7 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void WrongOrder_Fails()
         {
-            var result = Validate(Paths("FragmentSandbox", "LayerSandbox"));
+            var result = Validate(Paths("MainMenu", "LayerSandbox", "PrologueScene", "FragmentSandbox"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("场景顺序不匹配")),
                 string.Join("; ", result.Errors));
@@ -129,7 +125,7 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void WrongStartupScene_Fails()
         {
-            var result = Validate(Paths("FragmentSandbox", "LayerSandbox"));
+            var result = Validate(Paths("PrologueScene", "MainMenu", "LayerSandbox", "FragmentSandbox"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("启动场景错误")),
                 string.Join("; ", result.Errors));
@@ -139,7 +135,7 @@ namespace MRS.Tests.BuildGate
         [Test]
         public void DuplicateScenePath_Fails()
         {
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox", "LayerSandbox"));
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox", "LayerSandbox"));
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("重复场景路径")),
                 string.Join("; ", result.Errors));
@@ -150,7 +146,7 @@ namespace MRS.Tests.BuildGate
         public void InvalidSceneAsset_Fails()
         {
             Func<string, bool> rejectFragment = path => !path.Contains("FragmentSandbox");
-            var result = Validate(Paths("LayerSandbox", "FragmentSandbox"), rejectFragment);
+            var result = Validate(Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox"), rejectFragment);
             Assert.IsFalse(result.Passed);
             Assert.IsTrue(result.Errors.Exists(e => e.Contains("无效场景资源")),
                 string.Join("; ", result.Errors));
@@ -169,10 +165,10 @@ namespace MRS.Tests.BuildGate
             bool ok = BuildScript.RunDemoBuildGate(
                 Expected,
                 Excluded,
-                Paths("LayerSandbox"), // 缺 FragmentSandbox → 校验失败
+                Paths("MainMenu", "PrologueScene", "LayerSandbox"), // 缺 FragmentSandbox → 校验失败
                 AllValid,
                 scenes => { buildCalls++; return true; },
-                Paths("LayerSandbox", "FragmentSandbox", "DialogueTest"),
+                Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox", "DialogueTest"),
                 out validation);
 
             Assert.IsFalse(ok);
@@ -190,7 +186,7 @@ namespace MRS.Tests.BuildGate
             bool ok = BuildScript.RunDemoBuildGate(
                 Expected,
                 Excluded,
-                Paths("LayerSandbox", "FragmentSandbox"),
+                Paths("MainMenu", "PrologueScene", "LayerSandbox", "FragmentSandbox"),
                 AllValid,
                 scenes => { buildCalls++; passedScenes = scenes; return true; },
                 null,
@@ -200,8 +196,8 @@ namespace MRS.Tests.BuildGate
             Assert.AreEqual(1, buildCalls);
             Assert.IsTrue(validation.Passed);
             Assert.IsNotNull(passedScenes);
-            Assert.AreEqual(2, passedScenes.Length);
-            Assert.AreEqual("LayerSandbox", System.IO.Path.GetFileNameWithoutExtension(passedScenes[0]));
+            Assert.AreEqual(4, passedScenes.Length);
+            Assert.AreEqual("MainMenu", System.IO.Path.GetFileNameWithoutExtension(passedScenes[0]));
         }
     }
 }
