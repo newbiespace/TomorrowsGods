@@ -305,7 +305,7 @@ namespace MRS.Tests.Core
         }
 
         [Test]
-        public void CustomizationCancel_KeepsFlowActive_NoSceneLoad()
+        public void CustomizationCancel_KeepsFlowActive_NoSceneLoad_AndMenuCanStartAgain()
         {
             _menu.OnNewGameClicked();
             _ui.TrySetName("临时名");
@@ -316,6 +316,14 @@ namespace MRS.Tests.Core
             Assert.That(_completed, Is.Empty);
             Assert.That(_savedSlots, Is.Empty);
             Assert.That(_menu.SceneLoadRequests, Is.Zero);
+            Assert.That(_menu.LastMessage, Does.Contain("已取消自定义"));
+            Assert.That(_ui.Draft.Name, Is.Empty, "取消必须回滚草稿");
+
+            // TG-DEV-14：取消后主菜单必须仍可操作，再次点击开始新游戏要重新进入自定义。
+            _menu.OnNewGameClicked();
+            Assert.That(_requested, Is.EqualTo(2));
+            Assert.That(_menu.SceneLoadRequests, Is.Zero);
+            Assert.That(_savedSlots, Is.Empty);
         }
 
         // ---------- 继续游戏 ----------
