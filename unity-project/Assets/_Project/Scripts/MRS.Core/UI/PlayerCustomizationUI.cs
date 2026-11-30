@@ -237,6 +237,11 @@ namespace MRS.Core.UI
             var actions = new VisualElement();
             actions.style.flexDirection = FlexDirection.Row;
             actions.style.marginTop = 18;
+            actions.Add(new Button(() => { Cancel(); })
+            {
+                name = "player-customization-cancel",
+                text = L.Get("UI_PLAYER_CUSTOM_CANCEL", "返回")
+            });
             actions.Add(new Button(() => { Skip(); }) { text = L.Get("UI_PLAYER_CUSTOM_SKIP", "跳过自定义") });
             actions.Add(new Button(() => { Confirm(); }) { text = L.Get("UI_PLAYER_CUSTOM_CONFIRM", "就这样开始") });
             _overlay.Add(actions);

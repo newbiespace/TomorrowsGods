@@ -45,6 +45,7 @@ namespace MRS.Core.UI
         private Button _continueButton;
         private Label _hintLabel;
         private GameOpeningController _subscribedController;
+        private PlayerCustomizationUI _subscribedCustomizationUi;
 
         private bool _newGameStarted;
         private bool _sceneLoadIssued;
@@ -119,12 +120,21 @@ namespace MRS.Core.UI
             customizationUI = ui;
 
             if (_subscribedController != null && !ReferenceEquals(_subscribedController, controller))
-                Unsubscribe();
+                UnsubscribeController();
 
             if (controller != null && !ReferenceEquals(_subscribedController, controller))
             {
                 controller.FlowCompleted += OnFlowCompleted;
                 _subscribedController = controller;
+            }
+
+            if (_subscribedCustomizationUi != null && !ReferenceEquals(_subscribedCustomizationUi, ui))
+                UnsubscribeCustomization();
+
+            if (ui != null && !ReferenceEquals(_subscribedCustomizationUi, ui))
+            {
+                ui.OnCancelled += OnCustomizationCancelled;
+                _subscribedCustomizationUi = ui;
             }
 
             RefreshMenuState();
@@ -468,9 +478,32 @@ namespace MRS.Core.UI
 
         private void Unsubscribe()
         {
+            UnsubscribeController();
+            UnsubscribeCustomization();
+        }
+
+        private void UnsubscribeController()
+        {
             if (_subscribedController == null) return;
             _subscribedController.FlowCompleted -= OnFlowCompleted;
             _subscribedController = null;
+        }
+
+        private void UnsubscribeCustomization()
+        {
+            if (_subscribedCustomizationUi == null) return;
+            _subscribedCustomizationUi.OnCancelled -= OnCustomizationCancelled;
+            _subscribedCustomizationUi = null;
+        }
+
+        private void OnCustomizationCancelled()
+        {
+            if (_sceneLoadIssued) return;
+            _newGameStarted = false;
+            OverwriteConfirmed = false;
+            LastMessage = "已取消自定义，未开始新游戏。";
+            ShowMenu();
+            RefreshMenuState();
         }
     }
 }
