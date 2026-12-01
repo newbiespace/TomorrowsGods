@@ -73,7 +73,9 @@ namespace MRS.EditorTools.Skin
         [MenuItem("MRS/换皮/创建默认皮肤配置 (DefaultSkinConfig)")]
         public static void CreateDefaultSkinConfig()
         {
-            const string dir = "Assets/_Project/Data/Resources/Skins";
+            // 本类型只存在于 Editor-only 的 MRS.EditorTools 程序集。配置资产不得放在 Resources 下，
+            // 否则 Player 启动时会自动反序列化 Editor-only 类型，产生 serialization layout mismatch。
+            const string dir = "Assets/_Project/Data/Skins";
             const string assetPath = dir + "/DefaultSkinConfig.asset";
 
             var existing = AssetDatabase.LoadAssetAtPath<SceneSkinConfig>(assetPath);
@@ -84,8 +86,8 @@ namespace MRS.EditorTools.Skin
                 return;
             }
 
-            if (!Directory.Exists(Path.Combine(Application.dataPath, "_Project/Data/Resources/Skins")))
-                AssetDatabase.CreateFolder("Assets/_Project/Data/Resources", "Skins");
+            if (!Directory.Exists(Path.Combine(Application.dataPath, "_Project/Data/Skins")))
+                AssetDatabase.CreateFolder("Assets/_Project/Data", "Skins");
 
             var cfg = CreateInstance<SceneSkinConfig>();
             cfg.sprites = new List<SpriteBinding>
