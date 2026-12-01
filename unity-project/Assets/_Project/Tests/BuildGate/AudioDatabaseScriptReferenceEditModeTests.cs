@@ -25,6 +25,11 @@ namespace MRS.Tests.BuildGate
             Assert.IsNotNull(script, "AudioDatabase.cs 必须可作为 MonoScript 加载");
             Assert.AreEqual(ScriptGuid, AssetDatabase.AssetPathToGUID(ScriptPath),
                 "AudioDatabase.cs 的 GUID 不得变化");
+            Assert.AreEqual(typeof(AudioDatabase), script.GetClass(),
+                "AudioDatabase.cs 的主类型必须是 AudioDatabase，不能回退到同文件中的其他类");
+
+            AudioDatabase database = AssetDatabase.LoadAssetAtPath<AudioDatabase>(AssetPath);
+            Assert.IsNotNull(database, "AudioDatabase.asset 必须能反序列化为 AudioDatabase");
 
             string yaml = File.ReadAllText(Path.Combine(Application.dataPath,
                 AssetPath.Substring("Assets/".Length)));
