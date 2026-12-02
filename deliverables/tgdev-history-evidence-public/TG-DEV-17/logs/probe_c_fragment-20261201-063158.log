@@ -1,0 +1,35 @@
+06:31:59.599 PROBE_SUBSYSTEM_REGISTRATION
+06:32:02.235 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+06:32:02.238 SERIALIZATION_CONTEXT stack=
+06:32:02.268 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:32:02.396 SESSION=c_fragment-20261201-063158
+06:32:02.399 IDENTITY company=TGDev17Isolated product=Chapter1Flow isEditor=False
+06:32:02.408 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev17Isolated/Chapter1Flow
+06:32:02.416 PATH data=<TEST_ROOT>/Build/Windows/TGDev17Player_Data
+06:32:02.424 SCENE_BOOT name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:32:02.433 SCENARIO_START c_fragment
+06:32:03.153 OBSERVERS_ATTACHED scene=LayerSandbox graph=game/dialogue/ch1_s1_shop_night binding=True records=5 resolved=0 duplicates=0 directors=1 saves=1
+06:32:03.155 ENTRY_OBSERVE scene=LayerSandbox step=surface_chat layer=Surface chapter=
+06:32:03.167 INPUT_DIRECT seed chapter=ch1 dims=c0/t0/k0/p0/y0
+06:32:03.174 INPUT_DIRECT SceneManager.LoadScene FragmentSandbox (test-only scene preparation)
+06:32:04.050 SCENE_LOADED name=FragmentSandbox path=Assets/_Project/Scenes/FragmentSandbox.unity buildIndex=3
+06:32:04.168 OBSERVERS_ATTACHED scene=FragmentSandbox graph=game/dialogue/ch1_c_fragment binding=False records=-1 resolved=-1 duplicates=-1 directors=1 saves=1
+06:32:04.196 INPUT_DIRECT StartDialogueAt graph=game/dialogue/ch1_c_fragment node=c01
+06:32:04.214 NODE id=c01 text=纸板屋边缘被放大。纸纤维变成峡谷，稻草变成树林。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:32:04.267 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:04.657 STATE scene=FragmentSandbox node=c01 ends=0 visited=1 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:32:06.311 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:32:06.313 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:06.357 NODE id=c02 text=储蓄罐内壁，铺着一整座纸做的小镇。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:32:06.410 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:06.529 STATE scene=FragmentSandbox node=c02 ends=0 visited=2 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:32:08.467 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:32:08.470 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:08.505 NODE id=c03 text=……我从来没进来过。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:32:08.561 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:08.874 STATE scene=FragmentSandbox node=c03 ends=0 visited=3 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:32:10.654 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:32:10.657 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:32:10.688 NODE id=c04 text=你害怕？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:32:10.749 STATE scene=FragmentSandbox node=c04 ends=0 visited=4 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:32:10.752 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11

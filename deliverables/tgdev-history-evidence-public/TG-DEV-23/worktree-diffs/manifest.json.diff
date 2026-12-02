@@ -1,0 +1,12 @@
+diff --git a/unity-project/Packages/manifest.json b/unity-project/Packages/manifest.json
+index 3b0156e..586c337 100644
+--- a/unity-project/Packages/manifest.json
++++ b/unity-project/Packages/manifest.json
+@@ -43,7 +43,6 @@
+     "com.unity.modules.vr": "1.0.0",
+     "com.unity.modules.wind": "1.0.0",
+     "com.unity.modules.xr": "1.0.0",
+-    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main",
+     "com.unity.nuget.newtonsoft-json": "3.0.2"
+   }
+ }

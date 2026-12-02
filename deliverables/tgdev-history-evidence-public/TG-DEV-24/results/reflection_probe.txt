@@ -1,0 +1,38 @@
+TYPE UnityEngine.UIElements.Button
+METHOD UnityEngine.UIElements.Button.get_clickable()
+METHOD UnityEngine.UIElements.Button.set_clickable(UnityEngine.UIElements.Clickable value)
+METHOD UnityEngine.UIElements.Button.add_onClick(System.Action value)
+METHOD UnityEngine.UIElements.Button.remove_onClick(System.Action value)
+METHOD UnityEngine.UIElements.Button.add_clicked(System.Action value)
+METHOD UnityEngine.UIElements.Button.remove_clicked(System.Action value)
+METHOD UnityEngine.UIElements.TextElement.get_doubleClickSelectsWord()
+METHOD UnityEngine.UIElements.TextElement.set_doubleClickSelectsWord(System.Boolean value)
+METHOD UnityEngine.UIElements.TextElement.get_tripleClickSelectsLine()
+METHOD UnityEngine.UIElements.TextElement.set_tripleClickSelectsLine(System.Boolean value)
+METHOD UnityEngine.UIElements.VisualElement.SendEvent(UnityEngine.UIElements.EventBase e)
+METHOD UnityEngine.UIElements.VisualElement.SendEvent(UnityEngine.UIElements.EventBase e, UnityEngine.UIElements.DispatchMode dispatchMode)
+METHOD UnityEngine.UIElements.VisualElement.SendToBack()
+EVENT UnityEngine.UIElements.Button.onClick type=System.Action
+EVENT UnityEngine.UIElements.Button.clicked type=System.Action
+TYPE UnityEngine.UIElements.Clickable
+METHOD UnityEngine.UIElements.Clickable.add_clickedWithEventInfo(System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] value)
+METHOD UnityEngine.UIElements.Clickable.remove_clickedWithEventInfo(System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] value)
+METHOD UnityEngine.UIElements.Clickable.add_clicked(System.Action value)
+METHOD UnityEngine.UIElements.Clickable.remove_clicked(System.Action value)
+METHOD UnityEngine.UIElements.Clickable.get_acceptClicksIfDisabled()
+METHOD UnityEngine.UIElements.Clickable.set_acceptClicksIfDisabled(System.Boolean value)
+METHOD UnityEngine.UIElements.Clickable.SimulateSingleClick(UnityEngine.UIElements.EventBase evt, System.Int32 delayMs)
+EVENT UnityEngine.UIElements.Clickable.clickedWithEventInfo type=System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+EVENT UnityEngine.UIElements.Clickable.clicked type=System.Action
+BUTTON_CLICKABLE_PROPERTY=UnityEngine.UIElements.Clickable
+BUTTON_CLICKABLE_INSTANCE=UnityEngine.UIElements.Clickable
+TYPE UnityEngine.UIElements.Clickable
+METHOD UnityEngine.UIElements.Clickable.add_clickedWithEventInfo(System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] value)
+METHOD UnityEngine.UIElements.Clickable.remove_clickedWithEventInfo(System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] value)
+METHOD UnityEngine.UIElements.Clickable.add_clicked(System.Action value)
+METHOD UnityEngine.UIElements.Clickable.remove_clicked(System.Action value)
+METHOD UnityEngine.UIElements.Clickable.get_acceptClicksIfDisabled()
+METHOD UnityEngine.UIElements.Clickable.set_acceptClicksIfDisabled(System.Boolean value)
+METHOD UnityEngine.UIElements.Clickable.SimulateSingleClick(UnityEngine.UIElements.EventBase evt, System.Int32 delayMs)
+EVENT UnityEngine.UIElements.Clickable.clickedWithEventInfo type=System.Action`1[[UnityEngine.UIElements.EventBase, UnityEngine.UIElementsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+EVENT UnityEngine.UIElements.Clickable.clicked type=System.Action

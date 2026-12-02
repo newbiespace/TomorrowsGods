@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_runtime_exception",
+    "scenario":  "fault_runtime_exception",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "FAIL",
+    "resultReason":  "SCENARIO_ENDED_WITHOUT_TERMINAL",
+    "runId":  "20261201020651406_be0c4d38",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_runtime_exception.result.json",
+    "resultSha256":  "CF8797FEF39D0B790AAFE2380CE9582B60A95D52B29835F06C3F5551CAEEE3F6",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_runtime_exception.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_runtime_exception.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}

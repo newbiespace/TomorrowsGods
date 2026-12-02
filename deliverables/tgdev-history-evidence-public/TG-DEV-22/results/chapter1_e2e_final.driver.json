@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg22.driver.v1",
+    "session":  "chapter1_e2e_final",
+    "scenario":  "chapter",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "CHAPTER1_E2E_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261202015211175_42ff9099",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  true,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev22Player\\Results\\chapter1_e2e_final.result.json",
+    "resultSha256":  "4D083F5BAD1567F6277046486869CD233635D627217941FAAD833B442553C97C",
+    "probeLog":  "D:\\TGDev22Player\\Logs\\probe_chapter1_e2e_final.log",
+    "playerLog":  "D:\\TGDev22Player\\Logs\\player_chapter1_e2e_final.log",
+    "assertionCount":  67,
+    "failedAssertionCount":  0
+}

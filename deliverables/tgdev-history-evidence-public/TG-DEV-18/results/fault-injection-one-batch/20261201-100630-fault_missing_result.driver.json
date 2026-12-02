@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_missing_result",
+    "scenario":  "fault_missing_result",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "MISSING_RESULT_CORRECTLY_REJECTED",
+    "resultState":  "MISSING",
+    "resultReason":  "",
+    "runId":  "",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_missing_result.result.json",
+    "resultSha256":  "",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_missing_result.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_missing_result.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}

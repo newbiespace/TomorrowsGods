@@ -1,0 +1,7 @@
+{
+  "schema": "tg18.editor.audit.v1",
+  "unityVersion": "6000.3.13f1",
+  "projectPath": "<TEST_ROOT>/Project/unity-project",
+  "records": [{"guid":"5e389f3de087ef148be42b870ccded1e","path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaoman.asset","loaded":true,"type":"MRS.Data.NpcRecord","id":"npc_xiaoman","portraitId":"xiaoman","initialHearts":"5,5,10,10,20"}, {"guid":"01afeb87a8936594989d3117db313e7a","path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_liuyi.asset","loaded":true,"type":"MRS.Data.NpcRecord","id":"npc_liuyi","portraitId":"liuyi","initialHearts":"10,40,20,30,5"}, {"guid":"50ab87e066e56a24991632b6073d5f9d","path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_laoyi.asset","loaded":true,"type":"MRS.Data.NpcRecord","id":"npc_laoyi","portraitId":"laoyi","initialHearts":"20,30,40,20,5"}, {"guid":"b63c58842b26cd547961024edb3d8ad9","path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_chenjiayi.asset","loaded":true,"type":"MRS.Data.NpcRecord","id":"npc_chenjiayi","portraitId":"chenjiayi","initialHearts":"10,50,15,35,10"}, {"guid":"0990a6582a84a404eb73822696fa4ef9","path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaomu.asset","loaded":true,"type":"MRS.Data.NpcRecord","id":"npc_xiaomu","portraitId":"xiaomu","initialHearts":"30,10,15,10,15"}],
+  "loadedCount": 5
+}

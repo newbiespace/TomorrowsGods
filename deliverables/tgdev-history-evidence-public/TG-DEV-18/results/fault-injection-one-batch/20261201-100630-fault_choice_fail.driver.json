@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_choice_fail",
+    "scenario":  "fault_choice_fail",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "FAIL",
+    "resultReason":  "ASSERT_FAIL choice-available-fault-choice-index hasChoices=False",
+    "runId":  "20261201020638280_e3c2db34",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_choice_fail.result.json",
+    "resultSha256":  "4DF39BD06A831AC4A97F0E80C16F990E072E5E5C7932EFA148BCAC75B138F049",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_choice_fail.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_choice_fail.log",
+    "assertionCount":  1,
+    "failedAssertionCount":  1
+}

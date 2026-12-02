@@ -1,0 +1,6 @@
+{
+  "title": "fix(dialogue): prevent prologue act-two UI soft-lock",
+  "head": "TG-DEV-16-DialogueUI-EndRace",
+  "base": "main",
+  "body": "## 背景\n\nTG-DEV-16 独立 Player 动态验收在 ch0 幕①→幕②交界处复现软锁：日志已有 `p30`，但玩家按空格无法推进。\n\n## 根因\n\n`DialogueRunner.End()` 按既有契约先执行 `_onComplete`，再广播 `OnDialogueEnded`。ch0 的 `startDialogue` 步会在 `_onComplete` 内同步启动下一幕并触发 `Render(p30)`；随后 `DialogueUI.OnDialogueEnded()` 无条件清空 `_current` 并隐藏面板，导致下一幕有节点、无输入。\n\n## 修复\n\n仅在 `DialogueRunner.CurrentNode == null` 时收起对话 UI。保持 `End()` 的回调顺序契约不变。\n\n## 验证\n\n- 完整 EditMode：296/296 PASS。\n- 定向 PlayMode `PrologueChapterFlowPlayModeTests.AdjacentStartDialogueSteps_AdvanceThroughThreeActs`：1/1 PASS，新增断言覆盖幕①结束后 UI 保持 `p30` 与面板可见。\n- 隔离 Player：build8/build9 成功；`prologue_new`、`continue_existing`、`corrupt`、`keep_slot0` 四场景 PASS。\n- 主路径节点序列 `p01…p29 > p30…p49 > p60…p79`，三次 End，出口按钮真实点击，进入 LayerSandbox 后 `surface_chat`。\n\n## 安全边界\n\n动态验收在物理隔离 Player 中完成；未进入正式 Editor Play Mode，未访问真实存档，未改冻结剧情 / Save Schema v3 / AGENTS.md / NPC GUID，未处理两个受保护未跟踪文件。虚构主角数据经生产 API 直接设置并明确标记；TextField 物理键盘 / IME 仍按 TG-DEV-15 保持未验证。\n\n## Review\n\nAI 辅助技术审查；无独立人工 Approval。"
+}

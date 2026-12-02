@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_write_pass_after_fail",
+    "scenario":  "fault_write_pass_after_fail",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "FAIL",
+    "resultReason":  "INTENTIONAL_FAIL_BEFORE_PASS",
+    "runId":  "20261201020657338_0b5ea360",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_write_pass_after_fail.result.json",
+    "resultSha256":  "C221C5E74F009B871F7B8DE12AB74D9C44C4E2D08491A20DF8F87A796961D711",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_write_pass_after_fail.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_write_pass_after_fail.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}

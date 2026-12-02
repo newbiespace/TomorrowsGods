@@ -1,0 +1,11 @@
+diff --git a/unity-project/Assets/AddressableAssetsData.meta b/unity-project/Assets/AddressableAssetsData.meta
+index fa3bae7..24d3d70 100644
+--- a/unity-project/Assets/AddressableAssetsData.meta
++++ b/unity-project/Assets/AddressableAssetsData.meta
+@@ -1,5 +1,5 @@
+ fileFormatVersion: 2
+-guid: 122ac17781a1d9a46b212118d6e2dd85
++guid: 1f7a6105bfdf7b0448dc775427adc6e2
+ folderAsset: yes
+ DefaultImporter:
+   externalObjects: {}

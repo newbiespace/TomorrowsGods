@@ -1,0 +1,13 @@
+{
+  "schema": "tg23.build.v1",
+  "expectedMainSha": "b0eb862827f4d1fc920253e1ff7ab4540e706793",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev23Isolated",
+  "product": "Chapter1Presentation",
+  "output": "<TEST_ROOT>/Build/Windows/TGDev23Player.exe",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 8,
+  "scenes": ["Assets/_Project/Scenes/LayerSandbox.unity", "Assets/_Project/Scenes/MainMenu.unity", "Assets/_Project/Scenes/PrologueScene.unity", "Assets/_Project/Scenes/FragmentSandbox.unity"],
+  "assetHashes": [{"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaoman.asset","sha256":"ff7c74489640507a6801bb1cc39693412632b7fe772e8549b6c5012f60f34d0a"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_liuyi.asset","sha256":"0828de2d844a3ba1f0fdc80852f74d98af2079eb01966410f9939aac14b3f922"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_laoyi.asset","sha256":"0aaf3959e65f24b4b55039060a34a23473bc9feae38ebef875c016f01a504bfd"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_chenjiayi.asset","sha256":"15a456a2bf6c56067cc1453e14dc21a9d031b75b2c5b998348921fffc7b011b5"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaomu.asset","sha256":"3024f971d37f1465fb840b04f777e7c77df24259d9168aacfef7fcee0e1b0d51"}, {"path":"Assets/_Project/Scripts/MRS.Data/NpcDialogueResolver.cs","sha256":"e73502da6f51bc87928bf7b253be5ce468560c8fdc6bbb4eecf7cb8e873001e0"}, {"path":"Assets/_Project/Scripts/MRS.Core/Dialogue/NpcDialogueBinding.cs","sha256":"7ee1b7fdbff3765842c83f9afd4057240de2a04642be2123a2933b650247e48f"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/DialogueUI.cs","sha256":"48266f8e7952a5d15271172edf777e211fd9e9ab5a8ccc5bbbddccb971777f06"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/PortraitBook.cs","sha256":"67577afd956274f4be413b370d22371665d6f69c46d039cd5dbfb729500fd87b"}, {"path":"Assets/_Project/Scenes/LayerSandbox.unity","sha256":"e77ea08cb9a63517929e22d30fe714c4530a5aa60d6a54264ddc03684d0570ad"}, {"path":"Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_s2.asset","sha256":"3716aa1c7e231981dc3c47865942e0748829a3ff8879efdbba4fc739679db6e6"}, {"path":"Assets/_Project/Data/Resources/Dialogue/DialogueGraph_ch1_s1_shop_night.asset","sha256":"5885ba4aa084dfa729e329d4476f43c41d3acc1d535430bd0bf78eee67a392f3"}]
+}

@@ -1,0 +1,21 @@
+06:50:55.676 PROBE_SUBSYSTEM_REGISTRATION
+06:50:58.327 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+06:50:58.330 SERIALIZATION_CONTEXT stack=
+06:50:58.359 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:50:58.490 SESSION=save_restore-20261201-065054
+06:50:58.493 IDENTITY company=TGDev17Isolated product=Chapter1Flow isEditor=False
+06:50:58.504 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev17Isolated/Chapter1Flow
+06:50:58.516 PATH data=<TEST_ROOT>/Build/Windows/TGDev17Player_Data
+06:50:58.524 SCENE_BOOT name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:50:58.533 SCENARIO_START save_restore
+06:50:59.266 OBSERVERS_ATTACHED scene=LayerSandbox graph=game/dialogue/ch1_s1_shop_night binding=True records=5 resolved=0 duplicates=0 directors=1 saves=1
+06:50:59.268 ENTRY_OBSERVE scene=LayerSandbox step=surface_chat layer=Surface chapter=
+06:50:59.282 INPUT_DIRECT seed restore dims=c1/t0/k2/p0/y0 step=reflectia
+06:50:59.322 SAVE_MANUAL slot=0 hash=AFF3C72CF235BD76 dims=c1/t0/k2/p0/y0
+06:50:59.436 INPUT_DIRECT AutoSave slot=3 hash=AFF3C72CF235BD76
+06:50:59.807 INPUT_DIRECT PrepareNewGame before load dims=c0/t0/k0/p0/y0
+06:51:00.694 LOAD_MANUAL chapter=ch1 savedStep=surface_chat runtimeStep=surface_chat dims=c1/t0/k2/p0/y0
+06:51:00.697 SCENARIO_FAIL step not restored
+06:51:00.723 LOAD_AUTO slot=3 savedStep=surface_chat runtimeStep=surface_chat dims=c1/t0/k2/p0/y0
+06:51:00.725 SCENARIO_PASS save_restore manual=AFF3C72CF235BD76 auto=AFF3C72CF235BD76
+06:51:01.071 STATE scene=LayerSandbox node= ends=0 visited=0 step=surface_chat layer=Surface chapter=ch1 savedStep=surface_chat day=1 save0=True auto=True dims=c1/t0/k2/p0/y0 errors=1

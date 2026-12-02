@@ -1,0 +1,13 @@
+{
+  "schema": "tg25.build.v1",
+  "expectedMainSha": "b0eb862827f4d1fc920253e1ff7ab4540e706793",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev25Isolated",
+  "product": "VisualAcceptance",
+  "output": "<TEST_ROOT>/Build/Windows/TGDev25Player.exe",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 8,
+  "scenes": ["Assets/_Project/Scenes/MainMenu.unity", "Assets/_Project/Scenes/PrologueScene.unity", "Assets/_Project/Scenes/LayerSandbox.unity", "Assets/_Project/Scenes/FragmentSandbox.unity"],
+  "assetHashes": [{"path":"Assets/_Project/Scripts/MRS.Core/Save/PlayerCustomization.cs","sha256":"6e3e7e68454350b780197cdaa56dba1755e1372d03349f2ae01e11e729251b90"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/PlayerCustomizationUI.cs","sha256":"e150e03c3d88500ecb67468d1bb219f51251cf4983fbd72cb47cee3aed90829b"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/PortraitBook.cs","sha256":"67577afd956274f4be413b370d22371665d6f69c46d039cd5dbfb729500fd87b"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/DialogueUI.cs","sha256":"48266f8e7952a5d15271172edf777e211fd9e9ab5a8ccc5bbbddccb971777f06"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/MainMenuUI.cs","sha256":"2d3d38646762675029b6dbab67344170511abd1532084f524c433f7ae6a76acb"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/GameOpeningController.cs","sha256":"5ab92056f404d7ab7d997393f8efd272f909c69716feb7d711b61eec3563d766"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/DemoEndScreen.cs","sha256":"96c233943bf70a0689f28fb43ea238a65bc423d1f608286d7791a5104d433a10"}, {"path":"Assets/_Project/Scripts/MRS.Core/Save/SaveSystem.cs","sha256":"6220b397df0c52570219ad3e2b6e2ecbfce571d971db35a10a026c890af6bc5d"}, {"path":"Assets/_Project/Scenes/MainMenu.unity","sha256":"33ecf397dc6e439c41e565905293d48b182a4a2b4d59a29fb34b6c53ade422cf"}, {"path":"Assets/_Project/Scenes/PrologueScene.unity","sha256":"e6e96bf8d20bb98867eef0fb357a08c19f29a2251aa0162b4c85368a87eacfa3"}, {"path":"Assets/_Project/Scenes/LayerSandbox.unity","sha256":"e77ea08cb9a63517929e22d30fe714c4530a5aa60d6a54264ddc03684d0570ad"}, {"path":"Assets/_Project/Scenes/FragmentSandbox.unity","sha256":"1ce13d0239b748840d9f65326e6a7ab6d0eb1be42c91b7f9c712cf665b830bb9"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_protagonist_neutral.png","sha256":"b4c0b086c47ebf631a3286fc3450737e60f520b6ff846671ad66f05336da02b4"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_xiaoman_neutral.png","sha256":"657a72f20938354360df1fdce6050d7bbd20242bdee52382fc1bd36f23b5a568"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_laozhou_neutral.png","sha256":"df54556c184891ac95938238d80e125d630dc594d6f992ac3461644a40aa5853"}]
+}

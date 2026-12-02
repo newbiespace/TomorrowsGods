@@ -1,0 +1,360 @@
+2026-11-30T19:50:20.7753295+00:00 PROBE_SUBSYSTEM_REGISTRATION
+2026-11-30T19:50:20.7808607+00:00 SCENARIO_SEED clean slot0+auto3
+2026-11-30T19:50:23.1924462+00:00 SCENE_LOADED name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T19:50:23.3587611+00:00 SESSION=prologue_new_final-20261201-035019
+2026-11-30T19:50:23.3597623+00:00 IDENTITY company=TGDev16Isolated product=PrologueFlow isEditor=False
+2026-11-30T19:50:23.3695600+00:00 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev16Isolated/PrologueFlow
+2026-11-30T19:50:23.3760901+00:00 PATH data=<TEST_ROOT>/Build/Windows/TGDev16Player_Data
+2026-11-30T19:50:23.3831162+00:00 SCENE_BOOT name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T19:50:23.3926584+00:00 SCENARIO_START prologue_new
+2026-11-30T19:50:23.4057530+00:00 MENU_DIAG beforeWait screen=1280x720 docs=1
+2026-11-30T19:50:23.4178200+00:00 ROOT_DIAG beforeWait doc=MainMenuUI active=True bound=0,0,-2147483648x-2147483648 scale=0.6666667
+2026-11-30T19:50:24.1225515+00:00 ROOT_BOUND scene=MainMenu
+2026-11-30T19:50:25.0792448+00:00 MENU_DIAG afterWait screen=1280x720 docs=1
+2026-11-30T19:50:25.0812542+00:00 ROOT_DIAG afterWait doc=MainMenuUI active=True bound=0,0,1920x1080 scale=0.6666667
+2026-11-30T19:50:25.0897934+00:00 BUTTON_DIAG afterWait name=main-menu-new-game enabled=True display=Flex bound=912,573,96x42
+2026-11-30T19:50:25.0988384+00:00 BUTTON_DIAG afterWait name=main-menu-continue enabled=False display=Flex bound=920,618,82x42
+2026-11-30T19:50:25.1073650+00:00 BUTTON_DIAG afterWait name=main-menu-quit enabled=True display=Flex bound=920,663,82x42
+2026-11-30T19:50:25.1163911+00:00 BUTTON_DIAG afterWait name=main-menu-overwrite-confirm enabled=True display=Flex bound=0,0,0x0
+2026-11-30T19:50:25.1244230+00:00 BUTTON_DIAG afterWait name=main-menu-overwrite-cancel enabled=True display=Flex bound=0,0,0x0
+2026-11-30T19:50:25.2234988+00:00 CLICK scene=MainMenu target=main-menu-new-game button=main-menu-new-game text=开始新游戏
+2026-11-30T19:50:25.2396444+00:00 INPUT_UI mode=InputSystemQueueState target=main-menu-new-game mapping=scaledInvertedY ui=960,594 device=640,324 hit=True actualTarget=main-menu-new-game
+2026-11-30T19:50:25.8767696+00:00 STATE scene=MainMenu menu=False custom=True overwrite=False menuReqs=0 committed=False node= ends=0 visited=0 step= layer=null chapter=ch0 savedStep=prologue_arrive save0=False auto=False dims=c0/t0/k0/p0/y0 errors=0
+2026-11-30T19:50:25.8848392+00:00 INPUT_DIRECT fictionalHero nameOk=True pronounOk=True avatarOk=True reason=TG_DEV_15_text_input_unavailable dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:26.0163239+00:00 CLICK scene=MainMenu target= button= text=就这样开始
+2026-11-30T19:50:26.0183259+00:00 INPUT_UI mode=InputSystemQueueState target=text:就这样开始 mapping=scaledInvertedY ui=338,534 device=225,364 hit=True actualTarget=
+2026-11-30T19:50:26.1238910+00:00 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes) Did you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+2026-11-30T19:50:26.1525137+00:00 SCENE_LOADED name=PrologueScene path=Assets/_Project/Scenes/PrologueScene.unity buildIndex=1
+2026-11-30T19:50:26.1551385+00:00 OBSERVERS_ATTACHED runner=True dialogueUI=True directors=1 saves=2 worlds=1 exits=1
+2026-11-30T19:50:26.2068497+00:00 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes) Did you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+2026-11-30T19:50:26.2304394+00:00 NODE id=p01 speaker=旁白 text=主角靠在窗边。外套拉链没拉，手里攥着一张对折的纸。纸角被捏得发白。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:26.2344635+00:00 ROOT_BOUND scene=PrologueScene
+2026-11-30T19:50:26.5617283+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p01 ends=0 visited=1 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=False dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:26.5742629+00:00 SAVE_CHECK afterConfirm slot0=85946415416C0A5D52FF8522868573C6494F85AAE085410E51F92AE6C6292699 before=missing auto3=missing beforeAuto=missing
+2026-11-30T19:50:26.5933793+00:00 PROLOGUE_ENTRY step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive dims=c2/t3/k4/p5/y6 runners=1 directors=1 saves=1
+2026-11-30T19:50:26.6270570+00:00 INPUT_DIRECT AutoSave slot=3 auto3=85946415416C0A5D52FF8522868573C6494F85AAE085410E51F92AE6C6292699 slot0=85946415416C0A5D52FF8522868573C6494F85AAE085410E51F92AE6C6292699 slot0Unchanged=True
+2026-11-30T19:50:26.6562328+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p01
+2026-11-30T19:50:26.7484307+00:00 INPUT_UI typewriterComplete node=p01
+2026-11-30T19:50:26.7504396+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p01
+2026-11-30T19:50:26.7835746+00:00 NODE id=p02 speaker= text=辞职之后 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:26.8738531+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p02
+2026-11-30T19:50:26.9682117+00:00 INPUT_UI typewriterComplete node=p02
+2026-11-30T19:50:26.9702141+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p02
+2026-11-30T19:50:26.9997965+00:00 NODE id=p03 speaker=旁白 text=广播报了下一站。有人收拾行李，拉链声很响。主角没动。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:27.0308553+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p03 ends=0 visited=3 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:27.0923714+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p03
+2026-11-30T19:50:27.1860563+00:00 INPUT_UI typewriterComplete node=p03
+2026-11-30T19:50:27.1880669+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p03
+2026-11-30T19:50:27.2196949+00:00 NODE id=p04 speaker=旁白 text=车过一座桥。他记得小时候桥栏杆上刻过名字，现在刷了漆，看不出来了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:27.3117941+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p04
+2026-11-30T19:50:27.4366482+00:00 INPUT_UI typewriterComplete node=p04
+2026-11-30T19:50:27.4376552+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p04
+2026-11-30T19:50:27.4679280+00:00 NODE id=p05 speaker=邻座 text=你也到青禾镇？ choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:27.5308532+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p05 ends=0 visited=5 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:27.5621212+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p05
+2026-11-30T19:50:27.6546267+00:00 INPUT_UI typewriterComplete node=p05
+2026-11-30T19:50:27.6571639+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p05
+2026-11-30T19:50:27.6888088+00:00 NODE id=p06 speaker=主角 text=嗯。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:27.7804998+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p06
+2026-11-30T19:50:27.8117165+00:00 NODE id=p07 speaker=邻座 text=回来长住？ choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:27.9045234+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p07
+2026-11-30T19:50:27.9996134+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p07 ends=0 visited=7 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:28.0006106+00:00 INPUT_UI typewriterComplete node=p07
+2026-11-30T19:50:28.0116529+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p07
+2026-11-30T19:50:28.0307414+00:00 NODE id=p08 speaker=主角 text=不是。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:28.1241230+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p08
+2026-11-30T19:50:28.2176874+00:00 INPUT_UI typewriterComplete node=p08
+2026-11-30T19:50:28.2192115+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p08
+2026-11-30T19:50:28.2484013+00:00 NODE id=p09 speaker=旁白 text=他把工牌放进抽屉那天，没跟任何人说要去哪。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:28.3432527+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p09
+2026-11-30T19:50:28.4674006+00:00 INPUT_UI typewriterComplete node=p09
+2026-11-30T19:50:28.4695988+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p09
+2026-11-30T19:50:28.5000169+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p09 ends=0 visited=9 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:28.5010323+00:00 NODE id=p10 speaker=旁白 text=他也不是很清楚自己为什么要回来。只是那天早上醒来，就买了票。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:28.5934419+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p10
+2026-11-30T19:50:28.6860845+00:00 INPUT_UI typewriterComplete node=p10
+2026-11-30T19:50:28.6891982+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p10
+2026-11-30T19:50:28.7178386+00:00 NODE id=p11 speaker=旁白 text=纸的一角。复印的字迹糊成一团，看不清写了什么。折痕很深，像被反复打开又合上。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:28.8119491+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p11
+2026-11-30T19:50:28.9363001+00:00 INPUT_UI typewriterComplete node=p11
+2026-11-30T19:50:28.9378150+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p11
+2026-11-30T19:50:28.9680008+00:00 NODE id=p12 speaker=旁白 text=主角把纸塞回外套内袋。这个动作他做过很多次，熟练得不用看。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:28.9987173+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p12 ends=0 visited=12 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:29.0616259+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p12
+2026-11-30T19:50:29.1545941+00:00 INPUT_UI typewriterComplete node=p12
+2026-11-30T19:50:29.1566027+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p12
+2026-11-30T19:50:29.1856842+00:00 NODE id=p13 speaker=旁白 text=车到青禾镇的时候，天刚好暗下来。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:29.2806863+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p13
+2026-11-30T19:50:29.3734723+00:00 INPUT_UI typewriterComplete node=p13
+2026-11-30T19:50:29.3754812+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p13
+2026-11-30T19:50:29.4055780+00:00 NODE id=p14 speaker=旁白 text=镇还是那个镇。少了几家店，多了一条柏油路。空气里有炒菜的香，有潮湿的木头味。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:29.4677542+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p14 ends=0 visited=14 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:29.4992540+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p14
+2026-11-30T19:50:29.6236047+00:00 INPUT_UI typewriterComplete node=p14
+2026-11-30T19:50:29.6246158+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p14
+2026-11-30T19:50:29.6553044+00:00 NODE id=p15 speaker=旁白 text=有人在巷子里喊了一声名字，不是喊他。他在镇口站了一会儿，不知道该先往哪走。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:29.7495876+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p15
+2026-11-30T19:50:29.8420352+00:00 INPUT_UI typewriterComplete node=p15
+2026-11-30T19:50:29.8440933+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p15
+2026-11-30T19:50:29.8742648+00:00 NODE id=p16 speaker=母亲 text=回来了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:29.9687742+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p16 ends=0 visited=16 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:29.9702911+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p16
+2026-11-30T19:50:30.0618414+00:00 INPUT_UI typewriterComplete node=p16
+2026-11-30T19:50:30.0628349+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p16
+2026-11-30T19:50:30.0930086+00:00 NODE id=p17 speaker=主角 text=嗯。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:30.1866461+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p17
+2026-11-30T19:50:30.2180146+00:00 NODE id=p18 speaker=母亲 text=路上吃了没有。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:30.3130721+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p18
+2026-11-30T19:50:30.4051991+00:00 INPUT_UI typewriterComplete node=p18
+2026-11-30T19:50:30.4072096+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p18
+2026-11-30T19:50:30.4381705+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p18 ends=0 visited=18 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:30.4393102+00:00 NODE id=p19 speaker=主角 text=吃了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:30.5308357+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p19
+2026-11-30T19:50:30.6247280+00:00 INPUT_UI typewriterComplete node=p19
+2026-11-30T19:50:30.6257264+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p19
+2026-11-30T19:50:30.6555506+00:00 NODE id=p20 speaker=母亲 text=城里的活儿，辞了？ choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:30.7494249+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p20
+2026-11-30T19:50:30.8439318+00:00 INPUT_UI typewriterComplete node=p20
+2026-11-30T19:50:30.8459332+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p20
+2026-11-30T19:50:30.8752397+00:00 NODE id=p21 speaker=主角 text=辞了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:30.9056687+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p21 ends=0 visited=21 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:30.9683167+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p21
+2026-11-30T19:50:31.0608873+00:00 INPUT_UI typewriterComplete node=p21
+2026-11-30T19:50:31.0632192+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p21
+2026-11-30T19:50:31.0931218+00:00 NODE id=p22 speaker=母亲 text=住哪儿想好了没有。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:31.1859547+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p22
+2026-11-30T19:50:31.2794705+00:00 INPUT_UI typewriterComplete node=p22
+2026-11-30T19:50:31.2819990+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p22
+2026-11-30T19:50:31.3122255+00:00 NODE id=p23 speaker=主角 text=还没。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:31.3746283+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p23 ends=0 visited=23 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:31.4057172+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p23
+2026-11-30T19:50:31.4994381+00:00 INPUT_UI typewriterComplete node=p23
+2026-11-30T19:50:31.5014426+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p23
+2026-11-30T19:50:31.5309614+00:00 NODE id=p24 speaker=母亲 text=街口那家杂货铺关了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:31.6250668+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p24
+2026-11-30T19:50:31.7179476+00:00 INPUT_UI typewriterComplete node=p24
+2026-11-30T19:50:31.7194539+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p24
+2026-11-30T19:50:31.7502476+00:00 NODE id=p25 speaker=主角 text=嗯。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:31.8434008+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p25 ends=0 visited=25 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:31.8453809+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p25
+2026-11-30T19:50:31.8736222+00:00 NODE id=p26 speaker=母亲 text=你姥爷的坟修好了。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:31.9683040+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p26
+2026-11-30T19:50:32.0617005+00:00 INPUT_UI typewriterComplete node=p26
+2026-11-30T19:50:32.0627058+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p26
+2026-11-30T19:50:32.0929448+00:00 NODE id=p27 speaker=旁白 text=主角也点头。没有问哪座坟、什么时候修的、为什么要说这个。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:32.1871642+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p27
+2026-11-30T19:50:32.2821386+00:00 INPUT_UI typewriterComplete node=p27
+2026-11-30T19:50:32.2836491+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p27
+2026-11-30T19:50:32.3131773+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p27 ends=0 visited=27 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:32.3141825+00:00 NODE id=p28 speaker=母亲 text=晚上吃面。你先去店里一趟，老板找你。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:32.4050701+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p28
+2026-11-30T19:50:32.4994667+00:00 INPUT_UI typewriterComplete node=p28
+2026-11-30T19:50:32.5014813+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p28
+2026-11-30T19:50:32.5299224+00:00 NODE id=p29 speaker=旁白 text=她没问他为什么辞。好像早知道他会回来，又好像根本不在意。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:32.6233146+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p29
+2026-11-30T19:50:32.7182069+00:00 INPUT_UI typewriterComplete node=p29
+2026-11-30T19:50:32.7197139+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p29
+2026-11-30T19:50:32.7508615+00:00 NODE id=p30 speaker=旁白 text=主角推门进去。外套还穿着，手里攥着零钱——不是来上班的。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:32.7528616+00:00 DIALOGUE_END count=1 node=p30 graph=game/dialogue/prologue step=prologue_shop layer=Surface
+2026-11-30T19:50:32.7813018+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p30 ends=1 visited=30 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:32.8440384+00:00 ACT_END act=1 start=p01 end=p29 nodeCount=29 ends=1 step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:32.8741478+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p30
+2026-11-30T19:50:32.9684095+00:00 INPUT_UI typewriterComplete node=p30
+2026-11-30T19:50:32.9699341+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p30
+2026-11-30T19:50:32.9992013+00:00 NODE id=p31 speaker=老板 text=哟。你妈说你要来。买东西，还是找工作。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:33.0924114+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p31
+2026-11-30T19:50:33.1865377+00:00 INPUT_UI typewriterComplete node=p31
+2026-11-30T19:50:33.1885670+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p31
+2026-11-30T19:50:33.2185181+00:00 NODE id=p32 speaker=主角 text=买瓶水。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:33.2503549+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p32 ends=1 visited=32 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:33.3124764+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p32
+2026-11-30T19:50:33.4064696+00:00 INPUT_UI typewriterComplete node=p32
+2026-11-30T19:50:33.4084764+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p32
+2026-11-30T19:50:33.4371469+00:00 NODE id=p33 speaker=老板 text=（笑）水在冰柜最里面，自己拿。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:33.5299210+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p33
+2026-11-30T19:50:33.6239792+00:00 INPUT_UI typewriterComplete node=p33
+2026-11-30T19:50:33.6255129+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p33
+2026-11-30T19:50:33.6561493+00:00 NODE id=p34 speaker=旁白 text=老板没问他什么时候回来的。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:33.7188449+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p34 ends=1 visited=34 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:33.7494760+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p34
+2026-11-30T19:50:33.8431312+00:00 INPUT_UI typewriterComplete node=p34
+2026-11-30T19:50:33.8446453+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p34
+2026-11-30T19:50:33.8752749+00:00 NODE id=p35 speaker=旁白 text=镇上的人好像都知道他会回来，只是谁也不提。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:33.9690362+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p35
+2026-11-30T19:50:34.0625238+00:00 INPUT_UI typewriterComplete node=p35
+2026-11-30T19:50:34.0635157+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p35
+2026-11-30T19:50:34.0929916+00:00 NODE id=p36 speaker=旁白 text=货架中段有一排空位。没有价签，没有商品。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:34.1867018+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p36 ends=1 visited=36 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:34.1886986+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p36
+2026-11-30T19:50:34.2806872+00:00 INPUT_UI typewriterComplete node=p36
+2026-11-30T19:50:34.2828224+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p36
+2026-11-30T19:50:34.3114183+00:00 NODE id=p37 speaker=旁白 text=只有一层薄灰被擦过的痕迹——像原本摆着什么，被拿走了，位置还留着。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:34.4061264+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p37
+2026-11-30T19:50:34.4984774+00:00 INPUT_UI typewriterComplete node=p37
+2026-11-30T19:50:34.5005351+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p37
+2026-11-30T19:50:34.5306378+00:00 NODE id=p38 speaker=旁白 text=主角看了一眼。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:34.6245700+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p38
+2026-11-30T19:50:34.6566153+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p38 ends=1 visited=38 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:34.7183437+00:00 INPUT_UI typewriterComplete node=p38
+2026-11-30T19:50:34.7193435+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p38
+2026-11-30T19:50:34.7486553+00:00 NODE id=p39 speaker=老板 text=那排位子，留给熟人的。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:34.8440735+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p39
+2026-11-30T19:50:34.9373556+00:00 INPUT_UI typewriterComplete node=p39
+2026-11-30T19:50:34.9383453+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p39
+2026-11-30T19:50:34.9682008+00:00 NODE id=p40 speaker=旁白 text=主角没问“哪个熟人”。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:35.0621592+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p40
+2026-11-30T19:50:35.1242316+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p40 ends=1 visited=40 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:35.1555204+00:00 INPUT_UI typewriterComplete node=p40
+2026-11-30T19:50:35.1570366+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p40
+2026-11-30T19:50:35.1861997+00:00 NODE id=p41 speaker=老板 text=夜班还缺人。你坐会儿，帮我看一眼店。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:35.2806953+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p41
+2026-11-30T19:50:35.3757089+00:00 INPUT_UI typewriterComplete node=p41
+2026-11-30T19:50:35.3767082+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p41
+2026-11-30T19:50:35.4053868+00:00 NODE id=p42 speaker=主角 text=我又不是这儿的。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:35.4982060+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p42
+2026-11-30T19:50:35.5943867+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p42 ends=1 visited=42 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:35.5953884+00:00 INPUT_UI typewriterComplete node=p42
+2026-11-30T19:50:35.6049334+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p42
+2026-11-30T19:50:35.6246851+00:00 NODE id=p43 speaker=老板 text=（笑）明天就是了。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:35.7182897+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p43
+2026-11-30T19:50:35.8116141+00:00 INPUT_UI typewriterComplete node=p43
+2026-11-30T19:50:35.8132151+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p43
+2026-11-30T19:50:35.8429130+00:00 NODE id=p44 speaker=阿萤 text=白班的班我上完了，我先走了。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:35.9369120+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p44
+2026-11-30T19:50:36.0306269+00:00 INPUT_UI typewriterComplete node=p44
+2026-11-30T19:50:36.0316243+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p44
+2026-11-30T19:50:36.0630633+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p44 ends=1 visited=44 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:36.0641638+00:00 NODE id=p45 speaker=老板 text=嗯。路上慢点。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:36.1545644+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p45
+2026-11-30T19:50:36.2491362+00:00 INPUT_UI typewriterComplete node=p45
+2026-11-30T19:50:36.2511456+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p45
+2026-11-30T19:50:36.2807998+00:00 NODE id=p46 speaker=阿萤 text=最里面那排过期了，别拿。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:36.3736666+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p46
+2026-11-30T19:50:36.4683951+00:00 INPUT_UI typewriterComplete node=p46
+2026-11-30T19:50:36.4693912+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p46
+2026-11-30T19:50:36.4996343+00:00 NODE id=p47 speaker=旁白 text=她不认识主角。或者认识，只是没多说。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:36.5306927+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p47 ends=1 visited=47 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:36.5933496+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p47
+2026-11-30T19:50:36.6864875+00:00 INPUT_UI typewriterComplete node=p47
+2026-11-30T19:50:36.6884995+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p47
+2026-11-30T19:50:36.7185290+00:00 NODE id=p48 speaker=旁白 text=主角拿了瓶普通的水，听她这么讲，换了一瓶。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:36.8119870+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p48
+2026-11-30T19:50:36.9047699+00:00 INPUT_UI typewriterComplete node=p48
+2026-11-30T19:50:36.9072874+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p48
+2026-11-30T19:50:36.9364504+00:00 NODE id=p49 speaker=旁白 text=主角在柜台后坐下。冰柜声。灯。主角打了个盹。 choices=0 graph=game/dialogue/prologue step=prologue_shop layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:36.9992601+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p49 ends=1 visited=49 step=prologue_shop layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:37.0308702+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p49
+2026-11-30T19:50:37.1244048+00:00 INPUT_UI typewriterComplete node=p49
+2026-11-30T19:50:37.1254046+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p49
+2026-11-30T19:50:37.1595260+00:00 NODE id=p60 speaker=旁白 text=主角睁开眼。自己站在店门口，往里看——柜台后面，还有一个自己，趴着睡着了。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:37.1615655+00:00 DIALOGUE_END count=2 node=p60 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia
+2026-11-30T19:50:37.2490298+00:00 ACT_END act=2 start=p30 end=p49 nodeCount=20 ends=2 step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:37.2806078+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p60
+2026-11-30T19:50:37.3735713+00:00 INPUT_UI typewriterComplete node=p60
+2026-11-30T19:50:37.3756929+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p60
+2026-11-30T19:50:37.4052119+00:00 NODE id=p61 speaker=旁白 text=主角低头看自己的手。看了一眼。没有惊叫。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:37.4681258+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p61 ends=2 visited=51 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:37.4983217+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p61
+2026-11-30T19:50:37.5923457+00:00 INPUT_UI typewriterComplete node=p61
+2026-11-30T19:50:37.5943562+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p61
+2026-11-30T19:50:37.6250429+00:00 NODE id=p62 speaker=旁白 text=身体还在里面。这一点，好像不重要。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:37.7179479+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p62
+2026-11-30T19:50:37.8108301+00:00 INPUT_UI typewriterComplete node=p62
+2026-11-30T19:50:37.8129553+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p62
+2026-11-30T19:50:37.8425349+00:00 NODE id=p63 speaker=旁白 text=主角走出店门。同一条老街。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:37.9368682+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p63 ends=2 visited=53 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:37.9388691+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p63
+2026-11-30T19:50:38.0297299+00:00 INPUT_UI typewriterComplete node=p63
+2026-11-30T19:50:38.0322640+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p63
+2026-11-30T19:50:38.0618615+00:00 NODE id=p64 speaker=旁白 text=但招牌上的字在飘——不是灯牌，是一个个活字，从招牌上浮起来，慢慢往上走。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:38.1554320+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p64
+2026-11-30T19:50:38.2484495+00:00 INPUT_UI typewriterComplete node=p64
+2026-11-30T19:50:38.2511213+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p64
+2026-11-30T19:50:38.2802517+00:00 NODE id=p65 speaker=旁白 text=路灯是暖的。地上有星星。他踩了一脚，星星没有碎。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:38.3740470+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p65
+2026-11-30T19:50:38.4058839+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p65 ends=2 visited=55 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:38.4693349+00:00 INPUT_UI typewriterComplete node=p65
+2026-11-30T19:50:38.4703337+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p65
+2026-11-30T19:50:38.4984114+00:00 NODE id=p66 speaker=旁白 text=青苔还在台阶缝里，只是颜色亮了一点。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:38.5919820+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p66
+2026-11-30T19:50:38.6864755+00:00 INPUT_UI typewriterComplete node=p66
+2026-11-30T19:50:38.6884918+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p66
+2026-11-30T19:50:38.7171410+00:00 NODE id=p67 speaker=旁白 text=远处有什么东西在飘，很小，像一粒光。主角看了它一眼，没走过去。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:38.8114097+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p67
+2026-11-30T19:50:38.8736643+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p67 ends=2 visited=57 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:38.9058145+00:00 INPUT_UI typewriterComplete node=p67
+2026-11-30T19:50:38.9068141+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p67
+2026-11-30T19:50:38.9359430+00:00 NODE id=p68 speaker=旁白 text=还是那条街。只是每样东西都像是记得他。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:39.0312080+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p68
+2026-11-30T19:50:39.1243076+00:00 INPUT_UI typewriterComplete node=p68
+2026-11-30T19:50:39.1253223+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p68
+2026-11-30T19:50:39.1559226+00:00 NODE id=p69 speaker=旁白 text=这种感觉，他很久没有过了。他想不起来是什么时候的事了，只记得那天也很暖。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:39.2490341+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p69
+2026-11-30T19:50:39.3431026+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p69 ends=2 visited=59 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:39.3441010+00:00 INPUT_UI typewriterComplete node=p69
+2026-11-30T19:50:39.3536566+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p69
+2026-11-30T19:50:39.3735318+00:00 NODE id=p70 speaker=旁白 text=主角抬头看。招牌上的字落下来一点，又飘回去。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:39.4677757+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p70
+2026-11-30T19:50:39.5611677+00:00 INPUT_UI typewriterComplete node=p70
+2026-11-30T19:50:39.5623423+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p70
+2026-11-30T19:50:39.5930989+00:00 NODE id=p71 speaker=旁白 text=巷口的影子动了一下。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:39.6870097+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p71
+2026-11-30T19:50:39.7806061+00:00 INPUT_UI typewriterComplete node=p71
+2026-11-30T19:50:39.7826041+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p71
+2026-11-30T19:50:39.8110725+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p71 ends=2 visited=61 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:39.8137668+00:00 NODE id=p72 speaker=旁白 text=一只提灯的小兽从影子里探出头。灯是暖的。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:39.9048819+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p72
+2026-11-30T19:50:39.9985714+00:00 INPUT_UI typewriterComplete node=p72
+2026-11-30T19:50:40.0005798+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p72
+2026-11-30T19:50:40.0296809+00:00 NODE id=p73 speaker=小灯 text=你终于回来了。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:40.1239348+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p73
+2026-11-30T19:50:40.2180508+00:00 INPUT_UI typewriterComplete node=p73
+2026-11-30T19:50:40.2195616+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p73
+2026-11-30T19:50:40.2490147+00:00 NODE id=p74 speaker=旁白 text=主角看着它。没有接话。他想说点什么，最后只是把外套的拉链拉上了。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:40.2809524+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p74 ends=2 visited=64 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:40.3433847+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p74
+2026-11-30T19:50:40.4376582+00:00 INPUT_UI typewriterComplete node=p74
+2026-11-30T19:50:40.4396581+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p74
+2026-11-30T19:50:40.4684277+00:00 NODE id=p75 speaker=旁白 text=那语气，像在等一个每天都回来的人。他没印象自己认识这样一只小兽。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:40.5621853+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p75
+2026-11-30T19:50:40.6558139+00:00 INPUT_UI typewriterComplete node=p75
+2026-11-30T19:50:40.6568151+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p75
+2026-11-30T19:50:40.6870452+00:00 NODE id=p76 speaker=旁白 text=小灯提着灯往巷口走。走两步，回头看了主角一眼。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:40.7492543+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p76 ends=2 visited=66 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:40.7794642+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p76
+2026-11-30T19:50:40.8741824+00:00 INPUT_UI typewriterComplete node=p76
+2026-11-30T19:50:40.8761923+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p76
+2026-11-30T19:50:40.9053712+00:00 NODE id=p77 speaker=旁白 text=主角跟上。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:41.0001870+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p77
+2026-11-30T19:50:41.0932327+00:00 INPUT_UI typewriterComplete node=p77
+2026-11-30T19:50:41.0947520+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p77
+2026-11-30T19:50:41.1236008+00:00 NODE id=p78 speaker=旁白 text=灯往前，人往后。淡出。 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:41.2181211+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p78 ends=2 visited=68 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:41.2201208+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p78
+2026-11-30T19:50:41.3108266+00:00 INPUT_UI typewriterComplete node=p78
+2026-11-30T19:50:41.3128361+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p78
+2026-11-30T19:50:41.3431459+00:00 NODE id=p79 speaker= text=明天见 choices=0 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:41.4371343+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=typewriter-complete:p79
+2026-11-30T19:50:41.5296518+00:00 INPUT_UI typewriterComplete node=p79
+2026-11-30T19:50:41.5307526+00:00 INPUT_UI mode=InputSystemQueueState key=Space target=dialogue-advance:p79
+2026-11-30T19:50:41.5654261+00:00 DIALOGUE_END count=3 node=p79 graph=game/dialogue/prologue step=prologue_reflectia layer=Reflectia
+2026-11-30T19:50:41.6555661+00:00 ACT_END act=3 start=p60 end=p79 nodeCount=20 ends=3 step=prologue_reflectia layer=Reflectia dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:41.6872240+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p79 ends=3 visited=69 step=prologue_reflectia layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:41.6887385+00:00 EXIT_BUTTON text=进入第 1 章 ends=3 visited=69
+2026-11-30T19:50:41.7817060+00:00 CLICK scene=PrologueScene target= button= text=进入第 1 章
+2026-11-30T19:50:41.7847065+00:00 INPUT_UI mode=InputSystemQueueState target=prologue-exit mapping=scaledInvertedY ui=961,963 device=640,78 hit=True actualTarget=
+2026-11-30T19:50:41.9188985+00:00 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=2
+2026-11-30T19:50:41.9208973+00:00 CH1_OBSERVE scene=LayerSandbox step= layer=Reflectia directors=1 saves=2
+2026-11-30T19:50:42.1043652+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1054375+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1164851+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1275395+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1375762+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1496067+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1591309+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1680152+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.1776021+00:00 ROOT_BOUND scene=LayerSandbox
+2026-11-30T19:50:42.5305673+00:00 STATE scene=LayerSandbox menu=False custom=False overwrite=False menuReqs=1 committed=True node=p79 ends=3 visited=69 step=surface_chat layer=Reflectia chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:42.5330869+00:00 CH1_ENTRY step=surface_chat layer=Reflectia layerLoads=1 directors=1 ends=3 visited=69 errors=2 slot0=85946415416C0A5D52FF8522868573C6494F85AAE085410E51F92AE6C6292699 auto3=763F9F484CCB4B3C2EB7CEA9D854218C25D0E9400CC8DB55711627A686355691
+2026-11-30T19:50:42.5420618+00:00 NODE_SEQUENCE p01>p02>p03>p04>p05>p06>p07>p08>p09>p10>p11>p12>p13>p14>p15>p16>p17>p18>p19>p20>p21>p22>p23>p24>p25>p26>p27>p28>p29>p30>p31>p32>p33>p34>p35>p36>p37>p38>p39>p40>p41>p42>p43>p44>p45>p46>p47>p48>p49>p60>p61>p62>p63>p64>p65>p66>p67>p68>p69>p70>p71>p72>p73>p74>p75>p76>p77>p78>p79
+2026-11-30T19:50:42.5546349+00:00 SCENARIO_PASS prologue_new

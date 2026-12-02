@@ -1,0 +1,28 @@
+2026-11-30T19:50:52.7010573+00:00 PROBE_SUBSYSTEM_REGISTRATION
+2026-11-30T19:50:55.1205370+00:00 SCENE_LOADED name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T19:50:55.2843024+00:00 SESSION=continue_existing_final-20261201-035051
+2026-11-30T19:50:55.2853130+00:00 IDENTITY company=TGDev16Isolated product=PrologueFlow isEditor=False
+2026-11-30T19:50:55.2943446+00:00 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev16Isolated/PrologueFlow
+2026-11-30T19:50:55.3008736+00:00 PATH data=<TEST_ROOT>/Build/Windows/TGDev16Player_Data
+2026-11-30T19:50:55.3076456+00:00 SCENE_BOOT name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T19:50:55.3151644+00:00 SCENARIO_START continue_existing
+2026-11-30T19:50:55.3293411+00:00 MENU_DIAG beforeWait screen=1280x720 docs=1
+2026-11-30T19:50:55.3399548+00:00 ROOT_DIAG beforeWait doc=MainMenuUI active=True bound=0,0,-2147483648x-2147483648 scale=0.6666667
+2026-11-30T19:50:56.0494680+00:00 ROOT_BOUND scene=MainMenu
+2026-11-30T19:50:56.9218414+00:00 MENU_DIAG afterWait screen=1280x720 docs=1
+2026-11-30T19:50:56.9228391+00:00 ROOT_DIAG afterWait doc=MainMenuUI active=True bound=0,0,1920x1080 scale=0.6666667
+2026-11-30T19:50:56.9319205+00:00 BUTTON_DIAG afterWait name=main-menu-new-game enabled=True display=Flex bound=912,573,96x42
+2026-11-30T19:50:56.9414559+00:00 BUTTON_DIAG afterWait name=main-menu-continue enabled=True display=Flex bound=920,618,82x42
+2026-11-30T19:50:56.9490144+00:00 BUTTON_DIAG afterWait name=main-menu-quit enabled=True display=Flex bound=920,663,82x42
+2026-11-30T19:50:56.9565056+00:00 BUTTON_DIAG afterWait name=main-menu-overwrite-confirm enabled=True display=Flex bound=0,0,0x0
+2026-11-30T19:50:56.9640743+00:00 BUTTON_DIAG afterWait name=main-menu-overwrite-cancel enabled=True display=Flex bound=0,0,0x0
+2026-11-30T19:50:57.0491685+00:00 CLICK scene=MainMenu target=main-menu-continue button=main-menu-continue text=继续游戏
+2026-11-30T19:50:57.0632379+00:00 INPUT_UI mode=InputSystemQueueState target=main-menu-continue mapping=scaledInvertedY ui=961,639 device=640,294 hit=True actualTarget=main-menu-continue
+2026-11-30T19:50:57.1617054+00:00 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes) Did you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+2026-11-30T19:50:57.1862853+00:00 SCENE_LOADED name=PrologueScene path=Assets/_Project/Scenes/PrologueScene.unity buildIndex=1
+2026-11-30T19:50:57.1883283+00:00 OBSERVERS_ATTACHED runner=True dialogueUI=True directors=1 saves=2 worlds=1 exits=1
+2026-11-30T19:50:57.2386570+00:00 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes) Did you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+2026-11-30T19:50:57.2618248+00:00 NODE id=p01 speaker=旁白 text=主角靠在窗边。外套拉链没拉，手里攥着一张对折的纸。纸角被捏得发白。 choices=0 graph=game/dialogue/prologue step=prologue_arrive layer=Surface dims=c2/t3/k4/p5/y6
+2026-11-30T19:50:57.2648317+00:00 ROOT_BOUND scene=PrologueScene
+2026-11-30T19:50:57.5339202+00:00 STATE scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p01 ends=0 visited=1 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2
+2026-11-30T19:50:57.5349207+00:00 SCENARIO_PASS continue_existing state=scene=PrologueScene menu=False custom=False overwrite=False menuReqs=1 committed=True node=p01 ends=0 visited=1 step=prologue_arrive layer=Surface chapter=ch0 savedStep=prologue_arrive save0=True auto=True dims=c2/t3/k4/p5/y6 errors=2

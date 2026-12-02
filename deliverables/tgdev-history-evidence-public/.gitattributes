@@ -1,0 +1,4 @@
+# 归档完整性要求：本目录内所有文件按原始字节存储，不做换行符转换。
+# 覆盖仓库根 .gitattributes 的 "text=auto eol=crlf"，确保 MANIFEST.sha256
+# 在任何主机检出后均可通过 sha256sum -c 校验。
+* -text

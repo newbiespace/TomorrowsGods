@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_timeout",
+    "scenario":  "fault_timeout",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "FAIL",
+    "resultReason":  "WAIT_FAIL fault-timeout timeout=0.80 successConditionNotMet=true",
+    "runId":  "20261201020645474_b4891602",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_timeout.result.json",
+    "resultSha256":  "9432D636DE0C1F155FA986BB01853C390FBEFA48553D7B4DC9A4A650D1E55D13",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_timeout.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_timeout.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}

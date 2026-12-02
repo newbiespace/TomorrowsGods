@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_node_mismatch",
+    "scenario":  "fault_node_mismatch",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "FAIL",
+    "resultReason":  "WAIT_FAIL node:__tg18_missing_node__ timeout=0.80 successConditionNotMet=true",
+    "runId":  "20261201020631534_95425e6e",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_node_mismatch.result.json",
+    "resultSha256":  "CEBA0C5C0A009F805A4E76FF24638DE099F11929054FEFA5DE91E359C7F3F625",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_node_mismatch.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_node_mismatch.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}

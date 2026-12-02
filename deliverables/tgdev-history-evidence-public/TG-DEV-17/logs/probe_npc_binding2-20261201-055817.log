@@ -1,0 +1,21 @@
+05:58:18.835 PROBE_SUBSYSTEM_REGISTRATION
+05:58:21.485 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+05:58:21.487 SERIALIZATION_CONTEXT stack=
+05:58:21.510 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+05:58:21.642 SESSION=npc_binding2-20261201-055817
+05:58:21.644 IDENTITY company=TGDev17Isolated product=Chapter1Flow isEditor=False
+05:58:21.654 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev17Isolated/Chapter1Flow
+05:58:21.664 PATH data=<TEST_ROOT>/Build/Windows/TGDev17Player_Data
+05:58:21.673 SCENE_BOOT name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+05:58:21.681 SCENARIO_START npc_binding
+05:58:22.405 OBSERVERS_ATTACHED scene=LayerSandbox graph=game/dialogue/ch1_s1_shop_night binding=True records=5 resolved=0 duplicates=0 directors=1 saves=1
+05:58:22.408 ENTRY_OBSERVE scene=LayerSandbox step=surface_chat layer=Surface chapter=
+05:58:22.418 NPC_BINDING present=True records=5 resolved=0 duplicates=0
+05:58:22.426 NPC_INTERACTABLES count=1
+05:58:22.435 NPC_INTERACTABLE name=NPC_小满 active=True enabled=True
+05:58:22.447 DIALOGUE_UI_READY=True runners=1
+05:58:22.456 INPUT_DIRECT SceneManager.LoadScene FragmentSandbox (test-only scene preparation)
+05:58:23.319 SCENE_LOADED name=FragmentSandbox path=Assets/_Project/Scenes/FragmentSandbox.unity buildIndex=3
+05:58:23.444 OBSERVERS_ATTACHED scene=FragmentSandbox graph=game/dialogue/ch1_c_fragment binding=False records=-1 resolved=-1 duplicates=-1 directors=1 saves=1
+05:58:23.446 SCENARIO_PASS npc_binding resolved=-1 uiReady=True
+05:58:23.845 STATE scene=FragmentSandbox node= ends=0 visited=0 step=surface_chat layer=Surface chapter= savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1

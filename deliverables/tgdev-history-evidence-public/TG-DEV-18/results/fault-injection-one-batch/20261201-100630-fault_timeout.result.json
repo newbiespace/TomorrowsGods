@@ -1,0 +1,19 @@
+{
+  "schema": "tg18.result.v1",
+  "runId": "20261201020645474_b4891602",
+  "session": "20261201-100630-fault_timeout",
+  "scenario": "fault_timeout",
+  "state": "FAIL",
+  "reason": "WAIT_FAIL fault-timeout timeout=0.80 successConditionNotMet=true",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev18Isolated",
+  "product": "PlayerBaseline",
+  "persistentDataPath": "<ISOLATED_PERSISTENT_ROOT>/TGDev18Isolated/PlayerBaseline",
+  "assertionCount": 0,
+  "failedAssertionCount": 0,
+  "runtimeErrorCount": 1,
+  "expectedEvents": [],
+  "sceneLoads": ["LayerSandbox"],
+  "runtimeErrors": ["RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?"],
+  "assertions": []
+}

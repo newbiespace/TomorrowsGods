@@ -1,0 +1,5 @@
+{
+  "merge_method": "merge",
+  "commit_title": "Merge pull request #17 from newbiespace/TG-DEV-16-DialogueUI-EndRace",
+  "commit_message": "fix(dialogue): keep UI for dialogue started by end callback"
+}

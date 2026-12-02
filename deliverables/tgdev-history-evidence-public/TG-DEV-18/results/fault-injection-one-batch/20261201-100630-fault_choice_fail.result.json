@@ -1,0 +1,19 @@
+{
+  "schema": "tg18.result.v1",
+  "runId": "20261201020638280_e3c2db34",
+  "session": "20261201-100630-fault_choice_fail",
+  "scenario": "fault_choice_fail",
+  "state": "FAIL",
+  "reason": "ASSERT_FAIL choice-available-fault-choice-index hasChoices=False",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev18Isolated",
+  "product": "PlayerBaseline",
+  "persistentDataPath": "<ISOLATED_PERSISTENT_ROOT>/TGDev18Isolated/PlayerBaseline",
+  "assertionCount": 1,
+  "failedAssertionCount": 1,
+  "runtimeErrorCount": 1,
+  "expectedEvents": [],
+  "sceneLoads": ["LayerSandbox"],
+  "runtimeErrors": ["RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?"],
+  "assertions": [{"name":"choice-available-fault-choice-index","ok":false,"detail":"hasChoices=False"}]
+}

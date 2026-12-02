@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "postmerge_main_smoke",
+    "scenario":  "smoke",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "SMOKE_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261201215347384_cbb78f91",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  true,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev21PostMerge\\Results\\postmerge_main_smoke.result.json",
+    "resultSha256":  "9C7161B20740880910690D29939FF761D64799571F3EC1B4AB748F5A7BBD59FA",
+    "probeLog":  "D:\\TGDev21PostMerge\\Logs\\probe_postmerge_main_smoke.log",
+    "playerLog":  "D:\\TGDev21PostMerge\\Logs\\player_postmerge_main_smoke.log",
+    "assertionCount":  41,
+    "failedAssertionCount":  0
+}

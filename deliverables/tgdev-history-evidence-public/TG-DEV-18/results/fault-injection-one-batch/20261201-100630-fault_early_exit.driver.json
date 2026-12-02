@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "20261201-100630-fault_early_exit",
+    "scenario":  "fault_early_exit",
+    "expect":  "FAIL",
+    "ack":  "PASS",
+    "reason":  "MISSING_RESULT_CORRECTLY_REJECTED",
+    "resultState":  "MISSING",
+    "resultReason":  "",
+    "runId":  "",
+    "exitCode":  13,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\20261201-100630-fault_early_exit.result.json",
+    "resultSha256":  "",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_20261201-100630-fault_early_exit.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_20261201-100630-fault_early_exit.log",
+    "assertionCount":  0,
+    "failedAssertionCount":  0
+}
