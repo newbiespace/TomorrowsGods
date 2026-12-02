@@ -1,0 +1,19 @@
+{
+  "schema": "tg18.result.v1",
+  "runId": "20261201212118251_53356515",
+  "session": "tgdev20_full_smoke",
+  "scenario": "smoke",
+  "state": "PASS",
+  "reason": "SMOKE_ALL_ASSERTIONS_PASSED",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev20Isolated",
+  "product": "PlayerBaselineRestored",
+  "persistentDataPath": "<ISOLATED_PERSISTENT_ROOT>/TGDev20Isolated/PlayerBaselineRestored",
+  "assertionCount": 41,
+  "failedAssertionCount": 0,
+  "runtimeErrorCount": 0,
+  "expectedEvents": ["NPC_INTERACT_INPUT_DIRECT"],
+  "sceneLoads": ["LayerSandbox"],
+  "runtimeErrors": [],
+  "assertions": [{"name":"scene-layer-sandbox","ok":true,"detail":"scene=LayerSandbox"}, {"name":"npc-binding-present","ok":true,"detail":"present=True"}, {"name":"npc-record-count","ok":true,"detail":"recordCount=5"}, {"name":"npc-records-non-null","ok":true,"detail":"nullCount=0"}, {"name":"npc-found-npc_xiaoman","ok":true,"detail":"found=True"}, {"name":"npc-portrait-npc_xiaoman","ok":true,"detail":"expected=xiaoman actual=xiaoman"}, {"name":"npc-hearts-npc_xiaoman","ok":true,"detail":"expected=5,5,10,10,20 actual=5,5,10,10,20"}, {"name":"npc-found-npc_liuyi","ok":true,"detail":"found=True"}, {"name":"npc-portrait-npc_liuyi","ok":true,"detail":"expected=liuyi actual=liuyi"}, {"name":"npc-hearts-npc_liuyi","ok":true,"detail":"expected=10,40,20,30,5 actual=10,40,20,30,5"}, {"name":"npc-found-npc_laoyi","ok":true,"detail":"found=True"}, {"name":"npc-portrait-npc_laoyi","ok":true,"detail":"expected=laoyi actual=laoyi"}, {"name":"npc-hearts-npc_laoyi","ok":true,"detail":"expected=20,30,40,20,5 actual=20,30,40,20,5"}, {"name":"npc-found-npc_chenjiayi","ok":true,"detail":"found=True"}, {"name":"npc-portrait-npc_chenjiayi","ok":true,"detail":"expected=chenjiayi actual=chenjiayi"}, {"name":"npc-hearts-npc_chenjiayi","ok":true,"detail":"expected=10,50,15,35,10 actual=10,50,15,35,10"}, {"name":"npc-found-npc_xiaomu","ok":true,"detail":"found=True"}, {"name":"npc-portrait-npc_xiaomu","ok":true,"detail":"expected=xiaomu actual=xiaomu"}, {"name":"npc-hearts-npc_xiaomu","ok":true,"detail":"expected=30,10,15,10,15 actual=30,10,15,10,15"}, {"name":"npc-resolver-count","ok":true,"detail":"count=5"}, {"name":"npc-resolver-duplicates","ok":true,"detail":"duplicates=0"}, {"name":"npc-resolve-id-npc_xiaoman","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-portrait-npc_xiaoman","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-id-npc_liuyi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-portrait-npc_liuyi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-id-npc_laoyi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-portrait-npc_laoyi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-id-npc_chenjiayi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-portrait-npc_chenjiayi","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-id-npc_xiaomu","ok":true,"detail":"resolved=True"}, {"name":"npc-resolve-portrait-npc_xiaomu","ok":true,"detail":"resolved=True"}, {"name":"dialogue-ui-ready","ok":true,"detail":"ready=True"}, {"name":"save-system-present","ok":true,"detail":"present=True"}, {"name":"chapter-entry-step","ok":true,"detail":"step=surface_chat"}, {"name":"chapter-entry-layer","ok":true,"detail":"layer=Surface"}, {"name":"xiaoman-interactable-present","ok":true,"detail":"count=1"}, {"name":"xiaoman-interact-method","ok":true,"detail":"method=True"}, {"name":"graph-reached-game/dialogue/ch1_s1_shop_night","ok":true,"detail":"expected=game/dialogue/ch1_s1_shop_night actual=game/dialogue/ch1_s1_shop_night"}, {"name":"node-reached-s1_01","ok":true,"detail":"expected=s1_01 actual=s1_01"}, {"name":"dialogue-ui-after-interaction","ok":true,"detail":"present=True"}, {"name":"dialogue-graph-loaded","ok":true,"detail":"graph=game/dialogue/ch1_s1_shop_night"}]
+}

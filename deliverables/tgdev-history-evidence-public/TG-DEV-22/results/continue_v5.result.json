@@ -1,0 +1,22 @@
+{
+  "schema": "tg22.result.v1",
+  "runId": "20261202015123334_becb1213",
+  "session": "continue_v5",
+  "scenario": "continue",
+  "state": "PASS",
+  "reason": "SAVE_RESTORE_ALL_ASSERTIONS_PASSED",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev22Isolated",
+  "product": "Chapter1E2E",
+  "persistentDataPath": "<ISOLATED_PERSISTENT_ROOT>/TGDev22Isolated/Chapter1E2E",
+  "assertionCount": 16,
+  "failedAssertionCount": 0,
+  "runtimeErrorCount": 0,
+  "sceneLoads": ["LayerSandbox", "MainMenu", "LayerSandbox"],
+  "events": ["INPUT_DIRECT|OPENING_BIND|authoritative SaveSystem.Instance", "INPUT_DIRECT|MAIN_MENU_BIND|authoritative SaveSystem.Instance", "INPUT_DIRECT|CONTINUE_GAME|GameOpeningController.BeginContinueGame", "INPUT_DIRECT|LOAD_AUTO_SLOT3|SaveSystem.Load(3)", "INPUT_DIRECT|CORRUPT_FICTIONAL_SAVE|slot=2", "INPUT_DIRECT|TIME_SCALE_RESET|1", "INPUT_DIRECT|AUTO_SAVE|SaveSystem.AutoSave()"],
+  "runtimeErrors": [],
+  "conditionRejectLogs": [],
+  "expectedErrorLogs": ["EXPECTED_ERROR Error [Save] 读档失败：JSON must represent an object type."],
+  "steps": [],
+  "assertions": [{"name":"save-system-present","ok":true,"detail":"present=True"}, {"name":"manual-slot0-exists","ok":true,"detail":"exists=True"}, {"name":"auto-slot3-exists","ok":true,"detail":"exists=True"}, {"name":"game-opening-controller-present","ok":true,"detail":"present=True"}, {"name":"main-menu-ui-present","ok":true,"detail":"present=True"}, {"name":"continue-game-began","ok":true,"detail":"ok=True lastError="}, {"name":"continue-step-restored","ok":true,"detail":"expected=ending actual=ending"}, {"name":"continue-hearts-restored","ok":true,"detail":"expected=0/4 actual=0/4"}, {"name":"continue-npc-binding-restored","ok":true,"detail":"resolved=5"}, {"name":"auto-slot3-restored","ok":true,"detail":"expected=finale actual=finale"}, {"name":"corrupt-save-rejected","ok":true,"detail":"loaded=False"}, {"name":"corrupt-save-expected-error-logged","ok":true,"detail":"count=1"}, {"name":"corrupt-save-no-state-pollution","ok":true,"detail":"step=finale courage=1"}, {"name":"auto-save-timer-triggered","ok":true,"detail":"before=0 after=1"}, {"name":"auto-save-direct-triggered","ok":true,"detail":"before=1 after=2"}, {"name":"scene-no-missing-scripts","ok":true,"detail":"missing=0"}]
+}

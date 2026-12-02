@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg22.driver.v1",
+    "session":  "baseline_smoke_final",
+    "scenario":  "smoke",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "SMOKE_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261202015155341_8aba3949",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  true,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev22Player\\Results\\baseline_smoke_final.result.json",
+    "resultSha256":  "7E25C3958BBC0B31B6C67DFB94DB0E75095F40CEF5418E32A63C4477D81B1447",
+    "probeLog":  "D:\\TGDev22Player\\Logs\\probe_baseline_smoke_final.log",
+    "playerLog":  "D:\\TGDev22Player\\Logs\\player_baseline_smoke_final.log",
+    "assertionCount":  43,
+    "failedAssertionCount":  0
+}

@@ -1,0 +1,11 @@
+05:19:04.881 PROBE_SUBSYSTEM_REGISTRATION
+05:19:07.514 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+05:19:07.516 SERIALIZATION_CONTEXT stack=
+05:19:07.542 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+05:19:07.670 SESSION=default
+05:19:07.672 IDENTITY company=TGDev17Isolated product=Chapter1Flow isEditor=False
+05:19:07.682 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev17Isolated/Chapter1Flow
+05:19:07.694 PATH data=<TEST_ROOT>/Build/Windows/TGDev17Player_Data
+05:19:07.703 SCENE_BOOT name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+05:19:08.405 OBSERVERS_ATTACHED scene=LayerSandbox graph=game/dialogue/ch1_s1_shop_night binding=True records=5 resolved=0 duplicates=0 directors=1 saves=1
+05:19:09.782 STATE scene=LayerSandbox node= ends=0 visited=0 step=surface_chat layer=Surface chapter= savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1

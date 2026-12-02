@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "smoke-fixed-20261201-095902",
+    "scenario":  "smoke",
+    "expect":  "PASS",
+    "ack":  "FAIL",
+    "reason":  "RESULT_STATE_MISMATCH expected=PASS actual=FAIL",
+    "resultState":  "FAIL",
+    "resultReason":  "PASS_BLOCKED_RUNTIME_ERRORS count=1",
+    "runId":  "20261201015911939_a2587177",
+    "exitCode":  10,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  true,
+    "hasRuntimeError":  true,
+    "hasSerializationMismatch":  true,
+    "resultFile":  "D:\\TGDev18Player\\Results\\smoke-fixed-20261201-095902.result.json",
+    "resultSha256":  "83CE71D89B177FC10CCFBBA3458D2BDB40753DDCC5F6462EB56AE4BA8391A950",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_smoke-fixed-20261201-095902.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_smoke-fixed-20261201-095902.log",
+    "assertionCount":  41,
+    "failedAssertionCount":  0
+}

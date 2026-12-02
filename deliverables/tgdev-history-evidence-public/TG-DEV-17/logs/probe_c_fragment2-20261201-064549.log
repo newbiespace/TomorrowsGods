@@ -1,0 +1,211 @@
+06:45:51.142 PROBE_SUBSYSTEM_REGISTRATION
+06:45:53.767 RUNTIME_ERROR Error A scripted object (script unknown or not yet loaded) has a different serialization layout when loading. (Read 52 bytes but expected 360 bytes)\nDid you #if UNITY_EDITOR a section of your serialized properties in any of your scripts?
+06:45:53.770 SERIALIZATION_CONTEXT stack=
+06:45:53.797 SCENE_LOADED name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:45:53.923 SESSION=c_fragment2-20261201-064549
+06:45:53.926 IDENTITY company=TGDev17Isolated product=Chapter1Flow isEditor=False
+06:45:53.933 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev17Isolated/Chapter1Flow
+06:45:53.941 PATH data=<TEST_ROOT>/Build/Windows/TGDev17Player_Data
+06:45:53.952 SCENE_BOOT name=LayerSandbox path=Assets/_Project/Scenes/LayerSandbox.unity buildIndex=0
+06:45:53.962 SCENARIO_START c_fragment
+06:45:54.670 OBSERVERS_ATTACHED scene=LayerSandbox graph=game/dialogue/ch1_s1_shop_night binding=True records=5 resolved=0 duplicates=0 directors=1 saves=1
+06:45:54.672 ENTRY_OBSERVE scene=LayerSandbox step=surface_chat layer=Surface chapter=
+06:45:54.683 INPUT_DIRECT seed chapter=ch1 dims=c0/t0/k0/p0/y0
+06:45:54.693 INPUT_DIRECT SceneManager.LoadScene FragmentSandbox (test-only scene preparation)
+06:45:55.558 SCENE_LOADED name=FragmentSandbox path=Assets/_Project/Scenes/FragmentSandbox.unity buildIndex=3
+06:45:55.678 OBSERVERS_ATTACHED scene=FragmentSandbox graph=game/dialogue/ch1_c_fragment binding=False records=-1 resolved=-1 duplicates=-1 directors=1 saves=1
+06:45:55.710 INPUT_DIRECT StartDialogueAt graph=game/dialogue/ch1_c_fragment node=c01
+06:45:55.729 NODE id=c01 text=纸板屋边缘被放大。纸纤维变成峡谷，稻草变成树林。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:45:55.787 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:45:56.166 STATE scene=FragmentSandbox node=c01 ends=0 visited=1 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:45:57.820 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:45:57.822 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:45:57.865 NODE id=c02 text=储蓄罐内壁，铺着一整座纸做的小镇。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:45:57.919 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:45:58.038 STATE scene=FragmentSandbox node=c02 ends=0 visited=2 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:00.006 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:00.010 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:00.044 NODE id=c03 text=……我从来没进来过。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:00.101 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:00.383 STATE scene=FragmentSandbox node=c03 ends=0 visited=3 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:02.194 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:02.197 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:02.228 NODE id=c04 text=你害怕？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:02.258 STATE scene=FragmentSandbox node=c04 ends=0 visited=4 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:02.288 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:04.381 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:04.384 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:04.413 NODE id=c05 text=我怕这里太亮，我把自己照得太清楚。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:04.476 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:04.601 STATE scene=FragmentSandbox node=c05 ends=0 visited=5 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:06.538 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:06.540 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:06.569 NODE id=c06 text=远处纸房子前，纸片小人排着队。队尾站着举纸币的小小身影。循环了三遍。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:06.631 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:06.975 STATE scene=FragmentSandbox node=c06 ends=0 visited=6 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:08.694 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:08.696 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:08.725 NODE id=c07 text=他们……卡住了。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:08.788 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:08.851 STATE scene=FragmentSandbox node=c07 ends=0 visited=7 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:10.881 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:10.885 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:10.913 NODE id=c08 text=卡住多久了？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:10.975 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:11.195 STATE scene=FragmentSandbox node=c08 ends=0 visited=8 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:13.069 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:13.072 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:13.100 NODE id=c09 text=不知道。很久了。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:13.163 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:13.538 STATE scene=FragmentSandbox node=c09 ends=0 visited=9 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:15.256 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:15.259 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:15.290 NODE id=d01 text=妈妈说，等她好了就回来。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:15.350 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:15.414 STATE scene=FragmentSandbox node=d01 ends=0 visited=10 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:17.444 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:17.448 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:17.475 NODE id=d02 text=纸片小人开始盖房子。一间，两间，三间。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:17.538 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:17.758 STATE scene=FragmentSandbox node=d02 ends=0 visited=11 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:19.633 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:19.635 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:19.663 NODE id=d03 text=她把一枚硬币按进纸缝，房子就亮一下。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:19.726 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:20.100 STATE scene=FragmentSandbox node=d03 ends=0 visited=12 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:21.820 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:21.822 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:21.851 NODE id=d04 text=我把硬币都存起来，给妈妈买新房子。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:21.912 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:21.976 STATE scene=FragmentSandbox node=d04 ends=0 visited=13 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:24.006 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:24.009 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:24.038 NODE id=d05 text=她跑向画面外，又跑回来。第三遍，她不跑了，蹲下摆好硬币。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:24.100 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:24.320 STATE scene=FragmentSandbox node=d05 ends=0 visited=14 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:26.194 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:26.197 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:26.226 NODE id=d06 text=那我数到几，她就会回来？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:26.287 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:26.665 STATE scene=FragmentSandbox node=d06 ends=0 visited=15 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:28.382 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:28.384 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:28.413 NODE id=d07 text=黑场。纸片小人重新开始排队。第一间，第二间。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:28.475 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:28.539 STATE scene=FragmentSandbox node=d07 ends=0 visited=16 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:30.569 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:30.571 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:30.600 NODE id=d08 text=……她存的不是钱。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:30.662 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:30.882 STATE scene=FragmentSandbox node=d08 ends=0 visited=17 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:32.758 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:32.760 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:32.787 NODE id=d09 text=嗯。她存的是'妈妈会回来'这件事。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:32.850 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:33.227 STATE scene=FragmentSandbox node=d09 ends=0 visited=18 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:34.945 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:34.947 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:34.975 NODE id=d10 text=那我们……把它弄坏了，好不好？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:35.039 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:35.101 STATE scene=FragmentSandbox node=d10 ends=0 visited=19 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t0/k0/p0/y0 errors=1
+06:46:37.131 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:37.134 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-d11
+06:46:37.170 NODE id=d11 text=（要弄坏它吗？） choices=2 conditions=-,- graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t0/k0/p0/y0
+06:46:37.226 CHOICE_REQUEST d11-wait index=1 node=d11 conditions=-,-
+06:46:37.229 INPUT_DIRECT runner.Choose d11-wait
+06:46:37.245 NODE id=d12 text=我以为你想救她。我也想。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:37.256 CHOICE_RESULT d11-wait node=d12
+06:46:37.267 CHOICE_EFFECT d11 tenderness 0->2 node=d12
+06:46:37.278 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:37.444 STATE scene=FragmentSandbox node=d12 ends=0 visited=21 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t2/k0/p0/y0 errors=1
+06:46:39.350 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:39.353 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:39.383 NODE id=e01 text=不能倒。倒了就什么都没有了。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:39.444 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:39.789 STATE scene=FragmentSandbox node=e01 ends=0 visited=22 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t2/k0/p0/y0 errors=1
+06:46:41.538 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:41.540 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:41.571 NODE id=e02 text=教学：可用【倾听】。它不攻击，只想不失去。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:41.632 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:41.663 STATE scene=FragmentSandbox node=e02 ends=0 visited=23 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t2/k0/p0/y0 errors=1
+06:46:43.694 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:43.698 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e03
+06:46:43.726 NODE id=e03 text=（你打算怎么做？） choices=1 conditions=- graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:43.789 CHOICE_REQUEST e03-listen index=0 node=e03 conditions=-
+06:46:43.790 INPUT_DIRECT runner.Choose e03-listen
+06:46:43.800 NODE id=e04 text=你不是在保护房子。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:43.820 CHOICE_RESULT e03-listen node=e04
+06:46:43.821 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e06
+06:46:44.007 STATE scene=FragmentSandbox node=e04 ends=0 visited=25 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t2/k0/p0/y0 errors=1
+06:46:45.913 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:45.916 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e06
+06:46:45.944 NODE id=e05 text=我在保护'她还会回来'这件事。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:46.006 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e06
+06:46:46.350 STATE scene=FragmentSandbox node=e05 ends=0 visited=26 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t2/k0/p0/y0 errors=1
+06:46:48.100 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:48.104 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e06
+06:46:48.133 NODE id=e06 text=（怎么解开它？） choices=2 conditions=-,- graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t2/k0/p0/y0
+06:46:48.194 CHOICE_REQUEST e06-return index=1 node=e06 conditions=-,-
+06:46:48.197 INPUT_DIRECT runner.Choose e06-return
+06:46:48.210 NODE id=e07 text=不是打碎藤蔓，而是承认房子的意义，让它变成别的。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y0
+06:46:48.225 STATE scene=FragmentSandbox node=e07 ends=0 visited=28 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y0 errors=1
+06:46:48.230 CHOICE_RESULT e06-return node=e07
+06:46:48.240 CHOICE_EFFECT e06 tenderness 2->3
+06:46:48.250 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:50.290 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:50.292 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:50.319 NODE id=e08 text=如果房子倒了，会怎样？ choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y0
+06:46:50.382 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:50.569 STATE scene=FragmentSandbox node=e08 ends=0 visited=29 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y0 errors=1
+06:46:52.476 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:52.478 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:52.507 NODE id=e09 text=假象：纸房子塌了，小满蹲在空地上，什么都没有。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y0
+06:46:52.569 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:52.913 STATE scene=FragmentSandbox node=e09 ends=0 visited=30 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y0 errors=1
+06:46:54.663 SCENARIO_FAIL WAIT_FAIL advance-frame
+06:46:54.665 INPUT_UI mode=InputSystemQueueState key=Space target=advance-to-e10
+06:46:54.694 NODE id=e10 text=（面对假象，你……） choices=1 conditions=- graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y0
+06:46:54.757 CHOICE_REQUEST e10-sit index=0 node=e10 conditions=-
+06:46:54.759 INPUT_DIRECT runner.Choose e10-sit
+06:46:54.771 NODE id=e11 text=你没说话，只是蹲下来陪她。恐惧靠在场，不靠道理。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:46:54.789 STATE scene=FragmentSandbox node=e11 ends=0 visited=32 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:46:54.794 CHOICE_RESULT e10-sit node=e11
+06:46:54.806 CHOICE_EFFECT e10 childlike 0->2
+06:46:54.815 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:46:56.882 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:46:56.884 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:46:56.914 NODE id=e12 text=房子会旧。但你钉它的那天是真的。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:46:56.976 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:46:57.131 STATE scene=FragmentSandbox node=e12 ends=0 visited=33 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:46:59.070 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:46:59.071 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:46:59.101 NODE id=e13 text=你钉得很密。你怕它散。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:46:59.163 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:46:59.476 STATE scene=FragmentSandbox node=e13 ends=0 visited=34 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:47:01.256 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:47:01.259 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:01.287 NODE id=e14 text=……我怕它散。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:47:01.351 STATE scene=FragmentSandbox node=e14 ends=0 visited=35 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:47:01.352 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:03.444 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:47:03.447 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:03.476 NODE id=e15 text=……原来我缠住的，是我自己。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:47:03.537 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:03.695 STATE scene=FragmentSandbox node=e15 ends=0 visited=36 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:47:05.633 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:47:05.634 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:05.663 NODE id=e16 text=我们该出去了。开不开，得她自己决定。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:47:05.726 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:06.038 STATE scene=FragmentSandbox node=e16 ends=0 visited=37 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:47:07.820 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:47:07.822 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:07.850 NODE id=e17 text=你从储蓄罐里退出来。映界的风先冷下来，然后——是清晨。 choices=0 conditions= graph=game/dialogue/ch1_c_fragment step=surface_chat dims=c0/t3/k0/p0/y2
+06:47:07.913 STATE scene=FragmentSandbox node=e17 ends=0 visited=38 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1
+06:47:07.916 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:10.007 SCENARIO_FAIL WAIT_FAIL advance-end-frame
+06:47:10.010 INPUT_UI mode=InputSystemQueueState key=Space target=advance-end-c-end
+06:47:10.040 DIALOGUE_END count=1 node=e17 graph=game/dialogue/ch1_c_fragment step=surface_chat
+06:47:10.100 C_END endCount=1 visited=38
+06:47:10.102 NODE_SEQUENCE_C c01>c02>c03>c04>c05>c06>c07>c08>c09>d01>d02>d03>d04>d05>d06>d07>d08>d09>d10>d11>d12>e01>e02>e03>e04>e05>e06>e07>e08>e09>e10>e11>e12>e13>e14>e15>e16>e17
+06:47:10.114 SCENARIO_PASS c_fragment dims=c0/t3/k0/p0/y2 ends=1
+06:47:10.288 STATE scene=FragmentSandbox node=e17 ends=1 visited=38 step=surface_chat layer=Surface chapter=ch1 savedStep= day=0 save0=False auto=False dims=c0/t3/k0/p0/y2 errors=1

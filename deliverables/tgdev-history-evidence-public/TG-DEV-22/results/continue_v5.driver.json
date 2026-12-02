@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg22.driver.v1",
+    "session":  "continue_v5",
+    "scenario":  "continue",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "SAVE_RESTORE_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261202015123334_becb1213",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  true,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev22Player\\Results\\continue_v5.result.json",
+    "resultSha256":  "56AED7D91FC1DCF78F07630D5164106788F784442994D430C7957CEFE5975FF3",
+    "probeLog":  "D:\\TGDev22Player\\Logs\\probe_continue_v5.log",
+    "playerLog":  "D:\\TGDev22Player\\Logs\\player_continue_v5.log",
+    "assertionCount":  16,
+    "failedAssertionCount":  0
+}

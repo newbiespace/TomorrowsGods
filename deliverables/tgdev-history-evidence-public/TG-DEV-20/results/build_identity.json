@@ -1,0 +1,15 @@
+{
+  "schema": "tg18.build.v1",
+  "expectedMainSha": "d065f5970d71a21310717130623338cbaa9dcb42",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev20Isolated",
+  "product": "PlayerBaselineRestored",
+  "output": "<TEST_ROOT>/Build/Windows/TGDev20Player.exe",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 6,
+  "managedStripping": "Disabled",
+  "stripEngineCode": true,
+  "scenes": ["Assets/_Project/Scenes/LayerSandbox.unity", "Assets/_Project/Scenes/MainMenu.unity", "Assets/_Project/Scenes/PrologueScene.unity", "Assets/_Project/Scenes/FragmentSandbox.unity"],
+  "assetHashes": [{"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaoman.asset","sha256":"e1f52703a5c3c7d3a42621dde28f7a7c79928dc91864dd076184618e8f8b01be"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_liuyi.asset","sha256":"3d946d6f1dce2886413da85ce29e7b8ce3a295f335198beab7dcb011885893a5"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_laoyi.asset","sha256":"78f0126bc4bdb2e5765d755a2844a430a32cea099d865e16cb135b82de4c534e"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_chenjiayi.asset","sha256":"c69df8d0d431d52fd0b8ad4b29f9fe03a46924b0c4a78cbafbb84088530750e1"}, {"path":"Assets/_Project/Data/SO/Npc/NpcRecord_npc_xiaomu.asset","sha256":"940f98307a2dc1f205628a2fd1e560d982cb4bbc450820db0e62aaaf8d15ce98"}, {"path":"Assets/_Project/Scripts/MRS.Data/NpcRecord.cs","sha256":"3b0948cfbd2fa630d5080115685cd37396551a2b13f478f9d73b136bebeeb22f"}, {"path":"Assets/_Project/Scripts/MRS.Core/Dialogue/NpcDialogueBinding.cs","sha256":"0c4e7fb5f9f6f5a561b3655017e57075da66781f79a4b07f3d035e2d98a076df"}, {"path":"Assets/_Project/Scenes/LayerSandbox.unity","sha256":"8e2622cb1e9ec751ae401a33aedc5bf23bd0a02fce6920954da9cdbb2891d6eb"}]
+}

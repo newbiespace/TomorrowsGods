@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "tg19-no-skin-smoke",
+    "scenario":  "smoke",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "SMOKE_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261201094410902_37890cff",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  true,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev18Player\\Results\\tg19-no-skin-smoke.result.json",
+    "resultSha256":  "2C748AAF60E0F1E6097C340540F499985AC4BA883B93C9D0EE15CABB669840B0",
+    "probeLog":  "D:\\TGDev18Player\\Logs\\probe_tg19-no-skin-smoke.log",
+    "playerLog":  "D:\\TGDev18Player\\Logs\\player_tg19-no-skin-smoke.log",
+    "assertionCount":  41,
+    "failedAssertionCount":  0
+}

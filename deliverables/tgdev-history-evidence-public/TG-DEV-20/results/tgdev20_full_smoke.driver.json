@@ -1,0 +1,23 @@
+﻿{
+    "schema":  "tg18.driver.v1",
+    "session":  "tgdev20_full_smoke",
+    "scenario":  "smoke",
+    "expect":  "PASS",
+    "ack":  "PASS",
+    "reason":  "",
+    "resultState":  "PASS",
+    "resultReason":  "SMOKE_ALL_ASSERTIONS_PASSED",
+    "runId":  "20261201212118251_53356515",
+    "exitCode":  0,
+    "killed":  false,
+    "hasPassMarker":  false,
+    "hasFailureMarker":  false,
+    "hasRuntimeError":  false,
+    "hasSerializationMismatch":  false,
+    "resultFile":  "D:\\TGDev20Player\\Results\\tgdev20_full_smoke.result.json",
+    "resultSha256":  "38ADF245A8B5E12A431CF056BD8E69EC4D8F97D32FF9B7AB727C8EDFB7F2451F",
+    "probeLog":  "D:\\TGDev20Player\\Logs\\probe_tgdev20_full_smoke.log",
+    "playerLog":  "D:\\TGDev20Player\\Logs\\player_tgdev20_full_smoke.log",
+    "assertionCount":  41,
+    "failedAssertionCount":  0
+}

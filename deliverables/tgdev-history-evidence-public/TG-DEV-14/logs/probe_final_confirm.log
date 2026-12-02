@@ -1,0 +1,27 @@
+2026-11-30T16:02:18.4684404+00:00 PROBE_SUBSYSTEM_REGISTRATION
+2026-11-30T16:02:20.9262824+00:00 SCENE_LOADED name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T16:02:21.0558206+00:00 SESSION=final_confirm
+2026-11-30T16:02:21.0583711+00:00 IDENTITY company=TGDev14Isolated product=MenuFlow isEditor=False
+2026-11-30T16:02:21.0701268+00:00 PATH persistent=<ISOLATED_PERSISTENT_ROOT>/TGDev14Isolated/MenuFlow
+2026-11-30T16:02:21.0786924+00:00 PATH data=<TEST_ROOT>/Build/Windows/TGDev14Player_Data
+2026-11-30T16:02:21.0868327+00:00 SCENE_BOOT name=MainMenu path=Assets/_Project/Scenes/MainMenu.unity buildIndex=0
+2026-11-30T16:02:21.0973872+00:00 SCENARIO_START confirm
+2026-11-30T16:02:21.8025377+00:00 SAVE_EVENTS_ATTACHED
+2026-11-30T16:02:21.8399691+00:00 ROOT_BOUND scene=MainMenu
+2026-11-30T16:02:21.8571889+00:00 STATE scene=MainMenu menu=True custom=False overwrite=False continueEnabled=False menuReqs=0 committed=False buttons=5 hint=槽位 0 没有存档，无法继续游戏。 name= preview= save0=False auto=False chapter= step= plyName= plyPronoun= avatar= bounds=main-menu-new-game/开始新游戏/0,0,-2147483648,-2147483648;main-menu-continue/继续游戏/0,0,-2147483648,-2147483648;main-menu-quit/退出游戏/0,0,-2147483648,-2147483648;main-menu-overwrite-confirm/确认覆盖并开始/0,0,-2147483648,-2147483648;main-menu-overwrite-cancel/返回/0,0,-2147483648,-2147483648 nameBounds=
+2026-11-30T16:02:22.8570641+00:00 STATE scene=MainMenu menu=True custom=False overwrite=False continueEnabled=False menuReqs=0 committed=False buttons=5 hint=槽位 0 没有存档，无法继续游戏。 name= preview= save0=False auto=False chapter= step= plyName= plyPronoun= avatar= bounds=main-menu-new-game/开始新游戏/912,573,96,42;main-menu-continue/继续游戏/920,618,82,42;main-menu-quit/退出游戏/920,663,82,42;main-menu-overwrite-confirm/确认覆盖并开始/0,0,0,0;main-menu-overwrite-cancel/返回/0,0,0,0 nameBounds=
+2026-11-30T16:02:22.8915840+00:00 INPUT_MOUSE mode=InputSystemQueueState target=main-menu-new-game ui=960,594 scale=0.6667 scaled=640,396 screen=1280x720
+2026-11-30T16:02:23.0109976+00:00 CLICK scene=MainMenu target=main-menu-new-game button=main-menu-new-game text=开始新游戏
+2026-11-30T16:02:23.0231464+00:00 INPUT_MOUSE_RESULT target=main-menu-new-game mapping=scaledInvertedY device=640,324 hit=True actualButton=main-menu-new-game actualTarget=main-menu-new-game
+2026-11-30T16:02:23.4116401+00:00 STATE scene=MainMenu menu=False custom=True overwrite=False continueEnabled=False menuReqs=0 committed=False buttons=15 hint=槽位 0 没有存档，无法继续游戏。 name= preview=预览：阿禾 / PLY_PRONOUN_0 / chr_player_a（已保存） save0=False auto=False chapter=ch0 step=prologue_arrive plyName= plyPronoun= avatar= bounds=main-menu-new-game/开始新游戏/912,573,0,0;main-menu-continue/继续游戏/920,618,0,0;main-menu-quit/退出游戏/920,663,0,0;main-menu-overwrite-confirm/确认覆盖并开始/0,0,0,0;main-menu-overwrite-cancel/返回/0,0,0,0;/不说 / TA/120,260,84,42;/她 / she/216,260,76,42;/他 / he/304,260,69,42;avatar-chr_player_a/短发 · 米白外套/120,354,120,42;avatar-chr_player_b/长发 · 靛蓝工装/252,354,120,42;avatar-chr_player_c/束发 · 苔绿针织/384,354,120,42;avatar-chr_player_d/卷发 · 赭石风衣/516,354,120,42;player-customization-cancel/返回/120,513,56,42;/跳过自定义/184,513,96,42;/就这样开始/290,513,96,42 nameBounds=120,166,420,40
+2026-11-30T16:02:23.4156424+00:00 INPUT_MOUSE mode=InputSystemQueueState target=nameField ui=330,187 scale=0.6667 scaled=220,124 screen=1280x720
+2026-11-30T16:02:23.4995321+00:00 CLICK scene=MainMenu target= button= text=
+2026-11-30T16:02:23.5020372+00:00 INPUT_MOUSE_RESULT target=nameField mapping=scaledInvertedY device=220,596 hit=True actualButton= actualTarget=
+2026-11-30T16:02:23.5140783+00:00 INPUT_KEYBOARD focus=nameField valueBefore=
+2026-11-30T16:02:26.2799976+00:00 SCENARIO_FAIL wait=keyboardText
+2026-11-30T16:02:26.2871850+00:00 INPUT_DIRECT TrySetName=False text=tg14witness reason=OS_IME_and_InputSystem_text_unavailable
+2026-11-30T16:02:26.2962981+00:00 INPUT_MOUSE mode=InputSystemQueueState target=text:她 / she ui=254,280 scale=0.6667 scaled=170,187 screen=1280x720
+2026-11-30T16:02:26.4062894+00:00 CLICK scene=MainMenu target= button= text=她 / she
+2026-11-30T16:02:26.4088156+00:00 INPUT_MOUSE_RESULT target=text:她 / she mapping=scaledInvertedY device=170,533 hit=True actualButton= actualTarget=
+2026-11-30T16:02:26.4198715+00:00 INPUT_MOUSE mode=InputSystemQueueState target=avatar-chr_player_b ui=312,375 scale=0.6667 scaled=208,250 screen=1280x720
+2026-11-30T16:02:26.4684287+00:00 STATE scene=MainMenu menu=False custom=True overwrite=False continueEnabled=False menuReqs=0 committed=False buttons=15 hint=槽位 0 没有存档，无法继续游戏。 name= preview=预览：阿禾 / PLY_PRONOUN_1 / chr_player_a（未确认） save0=False auto=False chapter=ch0 step=prologue_arrive plyName= plyPronoun= avatar= bounds=main-menu-new-game/开始新游戏/912,573,0,0;main-menu-continue/继续游戏/920,618,0,0;main-menu-quit/退出游戏/920,663,0,0;main-menu-overwrite-confirm/确认覆盖并开始/0,0,0,0;main-menu-overwrite-cancel/返回/0,0,0,0;/不说 / TA/120,260,84,42;/她 / she/216,260,76,42;/他 / he/304,260,69,42;avatar-chr_player_a/短发 · 米白外套/120,354,120,42;avatar-chr_player_b/长发 · 靛蓝工装/252,354,120,42;avatar-chr_player_c/束发 · 苔绿针织/384,354,120,42;avatar-chr_player_d/卷发 · 赭石风衣/516,354,120,42;player-customization-cancel/返回/120,531,56,42;/跳过自定义/184,531,96,42;/就这样开始/290,531,96,42 nameBounds=120,166,420,40

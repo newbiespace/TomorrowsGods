@@ -1,0 +1,13 @@
+{
+  "schema": "tg24.build.v1",
+  "expectedMainSha": "b0eb862827f4d1fc920253e1ff7ab4540e706793",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev24Isolated",
+  "product": "PlayerVisualAudit",
+  "output": "<TEST_ROOT>/Build/Windows/TGDev24Player.exe",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 8,
+  "scenes": ["Assets/_Project/Scenes/MainMenu.unity", "Assets/_Project/Scenes/PrologueScene.unity", "Assets/_Project/Scenes/LayerSandbox.unity", "Assets/_Project/Scenes/FragmentSandbox.unity"],
+  "assetHashes": [{"path":"Assets/_Project/Scripts/MRS.Core/Save/PlayerCustomization.cs","sha256":"6e3e7e68454350b780197cdaa56dba1755e1372d03349f2ae01e11e729251b90"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/PlayerCustomizationUI.cs","sha256":"e150e03c3d88500ecb67468d1bb219f51251cf4983fbd72cb47cee3aed90829b"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/PortraitBook.cs","sha256":"67577afd956274f4be413b370d22371665d6f69c46d039cd5dbfb729500fd87b"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/DialogueUI.cs","sha256":"48266f8e7952a5d15271172edf777e211fd9e9ab5a8ccc5bbbddccb971777f06"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/GameOpeningController.cs","sha256":"5ab92056f404d7ab7d997393f8efd272f909c69716feb7d711b61eec3563d766"}, {"path":"Assets/_Project/Scripts/MRS.Core/UI/MainMenuUI.cs","sha256":"2d3d38646762675029b6dbab67344170511abd1532084f524c433f7ae6a76acb"}, {"path":"Assets/_Project/Scripts/MRS.Core/Save/SaveSystem.cs","sha256":"6220b397df0c52570219ad3e2b6e2ecbfce571d971db35a10a026c890af6bc5d"}, {"path":"Assets/_Project/Scenes/MainMenu.unity","sha256":"33ecf397dc6e439c41e565905293d48b182a4a2b4d59a29fb34b6c53ade422cf"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_protagonist_neutral.png","sha256":"b4c0b086c47ebf631a3286fc3450737e60f520b6ff846671ad66f05336da02b4"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_protagonist_sad.png","sha256":"63a988cb2b8b78a934eb08de381a12b69e2289cc0195c95c420b88ee072912f6"}, {"path":"Assets/_Project/Data/Resources/Portraits/chr_protagonist_happy.png","sha256":"f0ed979fa823b35c33b0a106f4565096a55e02ef0d55da18247b8d7b07d52a86"}]
+}
