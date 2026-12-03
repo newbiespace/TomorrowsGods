@@ -1,0 +1,230 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.13f1 (8c4f11e4fb20) revision 9195281'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Enterprise' Language: 'zh' Physical Memory: 24362 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-02T23:56:40Z
+[Licensing::IpcConnector] Channel LicenseClient-<CHANNEL> doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 20940)
+
+COMMAND LINE ARGUMENTS:
+<UNITY_EDITOR_ROOT>\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+<TEST_ROOT>/Project/unity-project
+-executeMethod
+MRS.EditorTools.TGAccept01Build.BuildWindowsPlayer
+-logFile
+<TEST_ROOT>/Logs/build_tgaccept01_v1.log
+Successfully changed project path to: <TEST_ROOT>/Project/unity-project
+<TEST_ROOT>/Project/unity-project
+Starting IPC server.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-<CHANNEL>" at "2026-12-02T23:57:02.797795Z"
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-<CHANNEL>, press Ctrl-C to exit.
+[Licensing::Client] Error: Timed-out after 30.00s, waiting for HandshakeResponse
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-<CHANNEL>"
+[Licensing::IpcConnector] LicenseClient-<CHANNEL> channel disconnected successfully.
+[Licensing::Module] Error: Licensing initialization failed after 59.49s
+Shut down.
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [26284]  Target information:
+
+Player connection [26284]  * "[IP] <INTERNAL_IP> [Port] 55504 [Flags] 2 [Guid] 1573987710 [EditorId] 1573987710 [Version] 1048832 [Id] WindowsEditor(<ID>) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [26284] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [26284] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-26912" after 0.0 seconds.
+[Licensing::Module] Error: The connection with the Unity Licensing Client has been lost. Attempting to reconnect.
+[Licensing::IpcConnector] Channel LicenseClient-<CHANNEL> doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 27836)
+Starting IPC server.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-<CHANNEL>" at "2026-12-03T00:07:06.7059104Z"
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-<CHANNEL>, press Ctrl-C to exit.
+[Licensing::Client] Error: Timed-out after 30.00s, waiting for HandshakeResponse
+[Licensing::Module] Error: Failed to handshake to channel: "LicenseClient-<CHANNEL>"
+[Licensing::IpcConnector] LicenseClient-<CHANNEL> channel disconnected successfully.
+[Licensing::Module] The re-connection attempt was UN-successful.
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+Library Redirect Path: Library/
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Shut down.
+Cannot open lmdb database Library/ArtifactDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/ArtifactDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/ArtifactDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+Cannot open lmdb database Library/SourceAssetDB because another process has a lock on it. Will retry.
+mdb_env_open failed on 'Library/SourceAssetDB' with error: 5 'Input/output error'
+Crash!!!
+SymInit: Symbol-SearchPath: '<UNITY_EDITOR_ROOT>/Editor/Data/Mono;.;<TEST_ROOT>\Project\unity-project;<TEST_ROOT>\Project\unity-project\Library\BurstCache\JIT;<UNITY_EDITOR_ROOT>\Editor;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: '<USER_PROFILE>'
+OS-Version: 10.0.0
+<UNITY_EDITOR_ROOT>\Editor\Unity.exe:Unity.exe (00007FF799440000), size: 290816 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.3.13.20241
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FFDBC7F0000), size: 2539520 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FFDBB4F0000), size: 831488 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FFDB9DB0000), size: 4231168 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FFDBA9A0000), size: 1957888 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FFDB9990000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FFDBBFC0000), size: 176128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FFDB9C80000), size: 1216512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FFDB99C0000), size: 667648 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FFDBA350000), size: 1359872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\IMM32.DLL:IMM32.DLL (00007FFDBAD50000), size: 200704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+D:\Programs\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox\5.9.4\tsbx.dll:tsbx.dll (00007FFD6ABB0000), size: 1048576 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\WS2_32.dll:WS2_32.dll (00007FFDBAB90000), size: 524288 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FFDBBCB0000), size: 1146880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\SHELL32.dll:SHELL32.dll (00007FFDBBFF0000), size: 8060928 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FFDBBE20000), size: 1675264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FFDBADC0000), size: 3821568 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FFDBA5C0000), size: 770048 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FFDBB320000), size: 692224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 7.0.26100.9711
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FFDBB270000), size: 688128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\dnsapi.dll:dnsapi.dll (00007FFDB7F60000), size: 1359872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\SYSTEM32\DSPARSE.dll:DSPARSE.dll (00007FFDB8990000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL:IPHLPAPI.DLL (00007FFDB7F20000), size: 208896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\NSI.dll:NSI.dll (00007FFDBB400000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\winhttp.dll:winhttp.dll (00007FFDB0810000), size: 1191936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+<UNITY_EDITOR_ROOT>\Editor\Unity.dll:Unity.dll (00007FFD26810000), size: 91901952 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.3.13.20241
+C:\WINDOWS\System32\CRYPT32.dll:CRYPT32.dll (00007FFDBA1C0000), size: 1564672 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FFDBB6B0000), size: 4747264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\SHLWAPI.dll:SHLWAPI.dll (00007FFDBACE0000), size: 425984 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\OLEAUT32.dll:OLEAUT32.dll (00007FFDBB410000), size: 892928 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\WINTRUST.dll:WINTRUST.dll (00007FFDB9B30000), size: 536576 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+<UNITY_EDITOR_ROOT>\Editor\libfbxsdk.dll:libfbxsdk.dll (00007FFD41C00000), size: 8019968 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2020.3.7.0
+<UNITY_EDITOR_ROOT>\Editor\s3tcompress.dll:s3tcompress.dll (00007FFD9C6D0000), size: 180224 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\etccompress.dll:etccompress.dll (00007FFD490B0000), size: 5070848 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\ispc_texcomp.dll:ispc_texcomp.dll (00007FFD5DF90000), size: 1826816 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\compress_bc7e.dll:compress_bc7e.dll (00007FFD66C40000), size: 1433600 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\FreeImage.dll:FreeImage.dll (0000000180000000), size: 5332992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 3.18.0.0
+<UNITY_EDITOR_ROOT>\Editor\WinPixEventRuntime.dll:WinPixEventRuntime.dll (00007FFDB3FD0000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 1.0.2403.8001
+<UNITY_EDITOR_ROOT>\Editor\umbraoptimizer64.dll:umbraoptimizer64.dll (00007FFD68950000), size: 1187840 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\bcrypt.dll:bcrypt.dll (00007FFDB9870000), size: 172032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9818_none_3e071914e3359bdd\COMCTL32.dll:COMCTL32.dll (00007FFD99D20000), size: 2691072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6.10.26100.9818
+C:\WINDOWS\SYSTEM32\d3d11.dll:d3d11.dll (00007FFDB5380000), size: 2486272 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\d3d12.dll:d3d12.dll (00007FFD63540000), size: 143360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\dwmapi.dll:dwmapi.dll (00007FFDB6C70000), size: 188416 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\dxgi.dll:dxgi.dll (00007FFDB6B00000), size: 1323008 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\HID.DLL:HID.DLL (00007FFDB7C50000), size: 61440 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\OPENGL32.dll:OPENGL32.dll (00007FFD4EDD0000), size: 1097728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\WINMM.dll:WINMM.dll (00007FFDA6830000), size: 221184 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\GLU32.dll:GLU32.dll (00007FFD5E870000), size: 229376 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+<UNITY_EDITOR_ROOT>\Editor\OpenRL.dll:OpenRL.dll (0000022E08270000), size: 12779520 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 1.5.0.2907
+<UNITY_EDITOR_ROOT>\Editor\SketchUpAPI.dll:SketchUpAPI.dll (00007FFD3B1C0000), size: 8990720 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 23.0.0.0
+<UNITY_EDITOR_ROOT>\Editor\NativeProxyHelper.dll:NativeProxyHelper.dll (00007FFD5CAA0000), size: 1789952 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\VERSION.dll:VERSION.dll (00007FFDABAB0000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\WSOCK32.dll:WSOCK32.dll (00007FFDB6660000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\SYSTEM32\MSVCP140.dll:MSVCP140.dll (00007FFDA19C0000), size: 577536 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.42.34433.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll:VCRUNTIME140.dll (00007FFDA23B0000), size: 122880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.42.34433.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll:VCRUNTIME140_1.dll (00007FFDA9C20000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.42.34433.0
+C:\WINDOWS\SYSTEM32\powrprof.dll:powrprof.dll (00007FFDB9800000), size: 385024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.3912
+<UNITY_EDITOR_ROOT>\Editor\OpenRL_pthread.dll:OpenRL_pthread.dll (0000022E068D0000), size: 61440 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.9.0.0
+C:\WINDOWS\SYSTEM32\MSVCP100.dll:MSVCP100.dll (000000006D010000), size: 622592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.40219.325
+C:\WINDOWS\SYSTEM32\MSVCR100.dll:MSVCR100.dll (000000006CF30000), size: 860160 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.40219.325
+<UNITY_EDITOR_ROOT>\Editor\embree.dll:embree.dll (00007FFD363A0000), size: 16711680 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.14.0.0
+<UNITY_EDITOR_ROOT>\Editor\SketchUpCommonPreferences.dll:SketchUpCommonPreferences.dll (00007FFD9C510000), size: 499712 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 23.0.0.0
+C:\WINDOWS\SYSTEM32\Secur32.dll:Secur32.dll (00007FFDB66D0000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+<UNITY_EDITOR_ROOT>\Editor\tbb.dll:tbb.dll (00007FFD9C680000), size: 303104 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2020.3.2022.1111
+C:\WINDOWS\SYSTEM32\cfgmgr32.DLL:cfgmgr32.DLL (00007FFDB94E0000), size: 335872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\dxcore.dll:dxcore.dll (00007FFDB6AB0000), size: 303104 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\SSPICLI.DLL:SSPICLI.DLL (00007FFDB88B0000), size: 303104 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\MSWSOCK.DLL:MSWSOCK.DLL (00007FFDB8B90000), size: 438272 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\UMPDC.dll:UMPDC.dll (00007FFDB97E0000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\MSASN1.dll:MSASN1.dll (00007FFDB9030000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\bcryptprimitives.dll:bcryptprimitives.dll (00007FFDB9A70000), size: 704512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\shcore.dll:shcore.dll (00007FFDBB170000), size: 1015808 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\kernel.appcore.dll:kernel.appcore.dll (00007FFDB85F0000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\system32\uxtheme.dll:uxtheme.dll (00007FFDB69E0000), size: 696320 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\windows.storage.dll:windows.storage.dll (00007FFDB7380000), size: 9175040 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\SYSTEM32\profapi.dll:profapi.dll (00007FFDB98A0000), size: 167936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\clbcatq.dll:clbcatq.dll (00007FFDBAC20000), size: 716800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2001.12.10941.16384
+C:\WINDOWS\system32\IconCodecService.dll:IconCodecService.dll (00007FFD8FAA0000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\system32\wbem\wbemprox.dll:wbemprox.dll (00007FFD9FF10000), size: 73728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\SYSTEM32\wbemcomn.dll:wbemcomn.dll (00007FFDA0AB0000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\SYSTEM32\WindowsCodecs.dll:WindowsCodecs.dll (00007FFDB4830000), size: 2347008 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\netprofm.dll:netprofm.dll (00007FFDB1C80000), size: 450560 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\system32\wbem\wbemsvc.dll:wbemsvc.dll (00007FFDA0940000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\System32\npmproxy.dll:npmproxy.dll (00007FFDAF910000), size: 102400 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\fastprox.dll:fastprox.dll (00007FFD9EC70000), size: 1003520 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\amsi.dll:amsi.dll (00007FFD9E660000), size: 118784 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\USERENV.dll:USERENV.dll (00007FFDB8C30000), size: 212992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpOav.dll:MpOav.dll (00007FFD9E3D0000), size: 675840 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 4.18.26100.4
+C:\WINDOWS\SYSTEM32\CRYPTSP.dll:CRYPTSP.dll (00007FFDB8FC0000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\system32\rsaenh.dll:rsaenh.dll (00007FFDB8550000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\CRYPTBASE.dll:CRYPTBASE.dll (00007FFDB8F90000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\imagehlp.dll:imagehlp.dll (00007FFDBB3D0000), size: 131072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.4202
+C:\WINDOWS\SYSTEM32\gpapi.dll:gpapi.dll (00007FFDB8C00000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\Windows\System32\cryptnet.dll:cryptnet.dll (00007FFD9A790000), size: 241664 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\WINNSI.DLL:WINNSI.DLL (00007FFDB6990000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\SYSTEM32\dhcpcsvc6.DLL:dhcpcsvc6.DLL (00007FFDB0D70000), size: 122880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\SYSTEM32\dhcpcsvc.DLL:dhcpcsvc.DLL (00007FFDB0CA0000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\WINDOWS\system32\napinsp.dll:napinsp.dll (00007FFDAC7A0000), size: 98304 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\System32\winrnr.dll:winrnr.dll (00007FFDAB6F0000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\system32\nlansp_c.dll:nlansp_c.dll (00007FFDAB6B0000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\system32\wshbth.dll:wshbth.dll (00007FFDAFBA0000), size: 90112 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+C:\WINDOWS\System32\fwpuclnt.dll:fwpuclnt.dll (00007FFDB13B0000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9974
+C:\Windows\System32\rasadhlp.dll:rasadhlp.dll (00007FFDB0710000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+<UNITY_EDITOR_ROOT>\Editor\AMDUnityPlugin.DLL:AMDUnityPlugin.DLL (00007FFD3A950000), size: 8843264 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\NVUnityPlugin.DLL:NVUnityPlugin.DLL (00007FFD6BA00000), size: 1642496 (result: 0), SymType: '-deferred-', PDB: ''
+<UNITY_EDITOR_ROOT>\Editor\Data\Tools\astcenc-avx2.dll:astcenc-avx2.dll (00007FFD9C920000), size: 352256 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\dbghelp.dll:dbghelp.dll (00007FFDAD580000), size: 2408448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9818
+
+========== OUTPUTTING STACK TRACE ==================
+
+0x00007FFD2859E09E (Unity) mdb_txn_begin
+0x00007FFD2978D5CF (Unity) LMDB_Transaction::Open
+0x00007FFD2977F08A (Unity) LMDB_Transaction::LMDB_Transaction
+0x00007FFD29706844 (Unity) SourceAssetDB::SourceAssetDB
+0x00007FFD297473E6 (Unity) InitializeAssetDatabaseV2
+0x00007FFD296BDB9F (Unity) AssetDatabase::InitializeAssetDatabase
+0x00007FFD280285FC (Unity) Application::InitializeProject
+0x00007FFD27E1EA33 (Unity) UnityMain
+0x00007FF799442F2A (Unity) __scrt_common_main_seh
+0x00007FFDBB51DDA7 (KERNEL32) BaseThreadInitThunk
+0x00007FFDBC8B9C5C (ntdll) RtlUserThreadStart
+
+========== END OF STACKTRACE ===========
+
+A crash has been intercepted by the crash handler. For call stack and other details, see the latest crash report generated in:
+ * <USER_PROFILE>/AppData/Local/Temp/Unity/Editor/Crashes
