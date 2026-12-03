@@ -1,0 +1,11 @@
+{
+  "schema": "tgaccept01.build.v1.expected",
+  "generatedBy": "TG-RESIDUE-CLOSE-01 archive reconstruction, not by Unity",
+  "expectedMainSha": "8f7adc0856936b2945a8b5dd130f45ce84f91ce4",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGACCEPT01Manual",
+  "product": "AcceptancePlayer",
+  "output": "<TEST_ROOT>/Build/Windows/TGAccept01Player.exe",
+  "result": "NOT_BUILT",
+  "note": "No build_identity.json was produced because every Unity build attempt failed before BuildPipeline completed."
+}

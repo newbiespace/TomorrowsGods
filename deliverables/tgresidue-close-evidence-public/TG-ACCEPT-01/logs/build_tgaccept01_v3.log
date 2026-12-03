@@ -1,0 +1,48 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.13f1 (8c4f11e4fb20) revision 9195281'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Enterprise' Language: 'zh' Physical Memory: 24362 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-03T00:31:53Z
+[Licensing::IpcConnector] Channel LicenseClient-<CHANNEL> doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 7832)
+
+COMMAND LINE ARGUMENTS:
+<UNITY_EDITOR_ROOT>\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+<TEST_ROOT>/Project/unity-project
+-executeMethod
+MRS.EditorTools.TGAccept01Build.BuildWindowsPlayer
+-logFile
+<TEST_ROOT>/Logs/build_tgaccept01_v3.log
+Successfully changed project path to: <TEST_ROOT>/Project/unity-project
+<TEST_ROOT>/Project/unity-project
+Starting IPC server.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-<CHANNEL>" at "2026-12-03T00:32:16.0634374Z"
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-<CHANNEL>, press Ctrl-C to exit.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.1+9fbee8e
+  Session Id:              6a3a92d99dc04e4d8b59cdac9a9facdf
+  Correlation Id:          a70fe1908d7b0c85b8a9f2988ce1584f
+  External correlation Id: 4522700853049144156
+  Machine Id: <MACHINE_ID>
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-<CHANNEL>" (connect: 22.16s, validation: 28.50s, handshake: 1.76s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-<CHANNEL>" at "2026-12-03T00:32:46.3173246Z"
+[Licensing::Module] Connected to LicensingClient (PId: 7832, launch time: 0.01, total connection time: 52.41s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: ewogICJzdWJzR3JvdXAiIDogInVuaXR5IGVkaXRvciIsCiAgIm5hbWVzcGFjZSIgOiAidW5pdHlfZWRpdG9yIiwKICAidHlwZSIgOiAiRURJVE9SIiwKICAidGFnIiA6ICJVbml0eVBlcnNvbmFsXXXX
+  Product: Unity Personal Version
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 4.03
+[Licensing::Client] Error: Timed-out after 30.00s, waiting for EntitlementDetailsResponse
+[Licensing::Module] Licensing Background thread has ended after 112.64s
+DisplayDialog: Project folder or disk is read only Please move the project folder somewhere readable and writable.
+This should not be called in batch mode.
+Exiting without the bug reporter. Application will terminate with return code 1
