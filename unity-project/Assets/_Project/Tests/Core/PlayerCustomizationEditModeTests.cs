@@ -474,6 +474,98 @@ namespace MRS.Tests.Core
             Assert.That(SaveSystem.SlotRootOverrideForTests, Is.EqualTo(_tempRoot));
         }
 
+        // ---------- TG-DEV-28 姓名输入回环回归（I03 / I04 / I05） ----------
+
+        /// <summary>
+        /// 复现 I03：首字符 "A" 因长度 &lt; 2 被 draft 拒绝；修复前 RefreshPreview 会把
+        /// TextField.value 强行写回 Draft.Name（空串），英文永远卡在 1 个字符。
+        /// </summary>
+        [Test]
+        public void TG28_NameField_NotReverted_WhenDraftRejectsFirstEnglishLetter()
+        {
+            var field = new UnityEngine.UIElements.TextField();
+            SetField(_ui, "_nameField", field);
+            SetField(_ui, "_previewLabel", new UnityEngine.UIElements.Label());
+
+            field.value = "A";
+            Assert.That(_ui.TrySetName("A"), Is.False, "单字母应被姓名规则拒绝");
+
+            Assert.That(field.value, Is.EqualTo("A"), "输入框不得被草稿旧值回写撤销");
+        }
+
+        /// <summary>
+        /// 复现 I05：从 "阿禾" 退格到 "阿"，长度 &lt; 2 被拒；修复前 value 被写回 "阿禾"，表现为删除弹回。
+        /// </summary>
+        [Test]
+        public void TG28_NameField_NotReverted_OnBackspaceBelowMinLength()
+        {
+            Assert.That(_ui.TrySetName("阿禾"), Is.True);
+            var field = new UnityEngine.UIElements.TextField();
+            SetField(_ui, "_nameField", field);
+            SetField(_ui, "_previewLabel", new UnityEngine.UIElements.Label());
+            field.value = "阿禾"; // 模拟已回显的合法值
+
+            field.value = "阿";   // 真实退格
+            Assert.That(_ui.TrySetName("阿"), Is.False, "退格后不足 2 字应被规则拒绝");
+
+            Assert.That(field.value, Is.EqualTo("阿"), "退格后的中间态不得被回写撤销");
+        }
+
+        /// <summary>英文逐字输入：每一步输入框保持用户所见，最终草稿与输入框一致为 "Alice"。</summary>
+        [Test]
+        public void TG28_EnglishProgressiveInput_EndsConsistent()
+        {
+            var field = new UnityEngine.UIElements.TextField();
+            SetField(_ui, "_nameField", field);
+            SetField(_ui, "_previewLabel", new UnityEngine.UIElements.Label());
+
+            string typed = "";
+            foreach (char c in "Alice")
+            {
+                typed += c;
+                field.value = typed;      // UI Toolkit 先写入用户输入
+                _ui.TrySetName(typed);    // ValueChangedCallback 等价路径
+                Assert.That(field.value, Is.EqualTo(typed), "逐字输入 " + typed + " 不得被撤销");
+            }
+            Assert.That(_ui.Draft.Name, Is.EqualTo("Alice"), "合法全名应写入草稿");
+            Assert.That(field.value, Is.EqualTo("Alice"));
+        }
+
+        /// <summary>
+        /// 复现 I04：模拟 IME 组合上屏中间态（拼音片段），任一中间态都不得被回写打断 composition。
+        /// 注：这是 UI 层回写回归锁，不是真实 OS IME 验收证据。
+        /// </summary>
+        [Test]
+        public void TG28_IMECompositionIntermediates_NeverReverted()
+        {
+            var field = new UnityEngine.UIElements.TextField();
+            SetField(_ui, "_nameField", field);
+            SetField(_ui, "_previewLabel", new UnityEngine.UIElements.Label());
+
+            string[] stages = { "n", "ni", "nih", "nihao", "你好" };
+            foreach (string stage in stages)
+            {
+                field.value = stage;
+                _ui.TrySetName(stage);
+                Assert.That(field.value, Is.EqualTo(stage), "IME 中间态 " + stage + " 不得被回写打断");
+            }
+            Assert.That(_ui.Draft.Name, Is.EqualTo("你好"), "组合完成后的合法中文应写入草稿");
+        }
+
+        /// <summary>数据回显入口仍须能把草稿同步到输入框，使用 SetValueWithoutNotify 不触发回环。</summary>
+        [Test]
+        public void TG28_SyncNameFieldFromDraft_EchoesWithoutLoop()
+        {
+            var field = new UnityEngine.UIElements.TextField();
+            SetField(_ui, "_nameField", field);
+            SetField(_ui, "_previewLabel", new UnityEngine.UIElements.Label());
+            Assert.That(_ui.TrySetName("阿禾"), Is.True);
+
+            InvokeInstance(_ui, "SyncNameFieldFromDraft");
+
+            Assert.That(field.value, Is.EqualTo("阿禾"), "数据加载时输入框应回显草稿值");
+        }
+
         // ---------- helpers ----------
 
         private SaveData Current
