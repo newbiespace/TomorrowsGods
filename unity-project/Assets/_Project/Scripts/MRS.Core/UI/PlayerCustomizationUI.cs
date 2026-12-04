@@ -68,12 +68,14 @@ namespace MRS.Core.UI
             if (_draft == null) _draft = CreateDraft();
             else if (target != null) _draft.LoadFrom(target.Current);
             RefreshPreview();
+            SyncNameFieldFromDraft();
         }
 
         public void LoadFromSaved()
         {
             Draft.LoadFrom(Save != null ? Save.Current : null);
             RefreshPreview();
+            SyncNameFieldFromDraft();
         }
 
         public bool TrySetName(string raw)
@@ -150,6 +152,7 @@ namespace MRS.Core.UI
             if (!BuildIfNeeded()) return false;
             _overlay.style.display = DisplayStyle.Flex;
             RefreshPreview();
+            SyncNameFieldFromDraft();
             return true;
         }
 
@@ -286,7 +289,12 @@ namespace MRS.Core.UI
                 + " / " + Draft.PreviewAvatarId
                 + (Draft.IsDirty ? "（未确认）" : "（已保存）");
 
-            if (_nameField != null && _nameField.value != Draft.Name) _nameField.value = Draft.Name;
+            // TG-DEV-28: intentionally NO write-back to the name TextField here.
+            // ValueChangedCallback -> TrySetName -> RefreshPreview runs on every keystroke.
+            // Writing Draft.Name back on that path cancels user input whenever the draft
+            // rejects an intermediate value (single latin letter / IME composition text /
+            // Backspace below MinLength), causing I03, I04 and I05. Echo is now isolated
+            // to SyncNameFieldFromDraft at explicit data-load/show entry points.
             SetError(Draft.NameError + Draft.PronounError + Draft.AvatarError);
 
             if (_avatarButtons == null) return;
@@ -297,6 +305,17 @@ namespace MRS.Core.UI
                 bool selected = button.name == "avatar-" + Draft.AvatarId;
                 button.text = selected ? "［" + button.text.TrimStart('［').TrimEnd('］') + "］" : button.text.TrimStart('［').TrimEnd('］');
             }
+        }
+
+        /// <summary>
+        /// TG-DEV-28: echo draft name into the TextField ONLY at data-load/show entry points.
+        /// SetValueWithoutNotify avoids re-entering ValueChangedCallback (same anti-loop
+        /// pattern already used by CollectBadge/JumpToNodeView). Never call from the input path.
+        /// </summary>
+        private void SyncNameFieldFromDraft()
+        {
+            if (_nameField != null && _nameField.value != Draft.Name)
+                _nameField.SetValueWithoutNotify(Draft.Name);
         }
 
         private void SetError(string message)
