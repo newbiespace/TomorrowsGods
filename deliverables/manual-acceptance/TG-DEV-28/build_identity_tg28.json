@@ -1,0 +1,13 @@
+{
+  "schema": "tg28.build.v1",
+  "expectedMainSha": "f9c83eb07cc84da46c0f82b9fceae8681b6b1498",
+  "unityVersion": "6000.3.13f1",
+  "company": "TGDev27Accept",
+  "product": "ManualAcceptance",
+  "output": "D:/TGWorkspace/AcceptancePlayer/Build/Windows/TGDev28Player.exe",
+  "result": "Succeeded",
+  "errors": 0,
+  "warnings": 0,
+  "scenes": ["Assets/_Project/Scenes/MainMenu.unity", "Assets/_Project/Scenes/PrologueScene.unity", "Assets/_Project/Scenes/LayerSandbox.unity", "Assets/_Project/Scenes/FragmentSandbox.unity"],
+  "assetHashes": [{"path":"Assets/_Project/Scripts/MRS.Core/UI/PlayerCustomizationUI.cs","sha256":"bc08e83c571f5d118da6f023b92a05a82e8789b52a64d071e9a64cc7a34cfe5a"}, {"path":"Assets/_Project/Scripts/MRS.Core/Save/PlayerCustomization.cs","sha256":"6e3e7e68454350b780197cdaa56dba1755e1372d03349f2ae01e11e729251b90"}, {"path":"Assets/_Project/Tests/Core/PlayerCustomizationEditModeTests.cs","sha256":"6834b4d5164925f7c313faa7ebb8484efa7df0f5afe266129d62368175a3a1a6"}, {"path":"Assets/_Project/Scenes/MainMenu.unity","sha256":"33ecf397dc6e439c41e565905293d48b182a4a2b4d59a29fb34b6c53ade422cf"}]
+}
