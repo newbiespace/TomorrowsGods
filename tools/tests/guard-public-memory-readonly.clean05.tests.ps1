@@ -1,6 +1,8 @@
 ﻿#Requires -Version 5.1
 # TG-WB-GIT-CLEAN-05: guard-public-memory-readonly.ps1 真实回归
-# 只在系统临时目录构造隔离夹具；不触碰真实工作区，不进入 Play Mode。
+# 夹具只建在仓库内受控临时目录 tools/.tmp/ 下（已被 .gitignore 忽略），
+# 不再使用系统 Temp；不触碰真实工作区，不进入 Play Mode。
+# 变更依据：TG-MAINT-03 项目外写入硬门禁（AGENTS.md §9）。
 [CmdletBinding()]
 param(
     [string]$RepoRoot,
@@ -17,9 +19,21 @@ if (-not $RepoRoot) {
 }
 $scanner = Join-Path $RepoRoot 'tools/guard-public-memory-readonly.ps1'
 $designDoc = Join-Path $RepoRoot 'docs/60-执行/17-阶段B公共记忆只读扫描器设计.md'
-$root = Join-Path ([System.IO.Path]::GetTempPath()) ('tg-clean05-' + [guid]::NewGuid().ToString('N'))
+# 夹具根目录：仓库内受控临时目录（tools/.tmp/），禁止落到系统 Temp。
+# 保留"隔离 + 随机 guid + 结束后只删自己创建的对象"的原有安全设计。
+$fixtureBase = Join-Path $RepoRoot 'tools/.tmp'
+if (-not (Test-Path -LiteralPath $fixtureBase)) {
+    New-Item -ItemType Directory -Path $fixtureBase -Force | Out-Null
+}
+$root = Join-Path $fixtureBase ('tg-clean05-' + [guid]::NewGuid().ToString('N'))
 $sentinel = 'CLEAN05_SENTINEL_' + [guid]::NewGuid().ToString('N')
 New-Item -ItemType Directory -Path $root -Force | Out-Null
+
+# 夹具位于仓库内，外层仓库会让"无关目录"也查到 git 信息。用 git 天花板目录把
+# 向上查找限制在夹具根之内，保持"无 git 信息的无关目录"这一原始测试语义。
+# 子进程继承本进程环境，故直接设置进程级变量，结束时恢复原值。
+$prevCeiling = $env:GIT_CEILING_DIRECTORIES
+$env:GIT_CEILING_DIRECTORIES = $root
 
 $script:results = [System.Collections.Generic.List[object]]::new()
 function Add-Result {
@@ -276,5 +290,17 @@ try {
     $err | ConvertTo-Json -Depth 12
     exit 2
 } finally {
+    if ($null -eq $prevCeiling) {
+        Remove-Item Env:\GIT_CEILING_DIRECTORIES -ErrorAction SilentlyContinue
+    } else {
+        $env:GIT_CEILING_DIRECTORIES = $prevCeiling
+    }
     if ((-not $KeepFixtures) -and (Test-Path -LiteralPath $root)) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+    # 只在自己创建的夹具被清空后，才顺手移除空的 tools/.tmp 容器目录。
+    if (-not $KeepFixtures) {
+        $fixtureParent = Join-Path $RepoRoot 'tools/.tmp'
+        if ((Test-Path -LiteralPath $fixtureParent) -and (@(Get-ChildItem -LiteralPath $fixtureParent -Force).Count -eq 0)) {
+            Remove-Item -LiteralPath $fixtureParent -Force -ErrorAction SilentlyContinue
+        }
+    }
 }

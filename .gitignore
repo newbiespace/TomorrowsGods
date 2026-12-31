@@ -15,6 +15,9 @@
 # 本地智能体工作记忆与项目状态（非缓存，但属本地态，不进仓库）
 .workbuddy/
 
+# TG-MAINT-03：门禁测试用的仓库内受控临时目录（禁止改用系统 Temp，见 AGENTS.md §9）
+/tools/.tmp/
+
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
 /[Mm]emoryCaptures/

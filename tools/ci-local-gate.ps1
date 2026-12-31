@@ -48,9 +48,24 @@ if (-not $UnityEditorExe) {
 }
 
 $logDir = Join-Path $ProjectPath "Logs"
-New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $failures = @()
+
+# —— 预检：写入边界（AGENTS.md §9「项目授权目录与外部写入硬门禁」）——
+# 任何一步 Unity 执行前先确认输出目录落在授权仓库根内，否则直接失败，不产生项目外文件。
+$boundaryGuard = Join-Path $repoRoot "tools/guard-project-write-boundary.ps1"
+if (Test-Path -LiteralPath $boundaryGuard) {
+    Write-Host "`n===== [门禁] 写入边界预检 =====" -ForegroundColor Cyan
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $boundaryGuard -Path $logDir
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[门禁] SUMMARY: FAIL（写入边界预检未通过，已阻止后续 Unity 执行）" -ForegroundColor Red
+        exit 1
+    }
+} else {
+    Write-Host "[门禁] 警告：未找到 tools/guard-project-write-boundary.ps1，跳过写入边界预检。" -ForegroundColor Yellow
+}
+
+New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 function Invoke-UnityStep {
     param([string]$Name, [string[]]$ExtraArgs, [string]$LogFile)
