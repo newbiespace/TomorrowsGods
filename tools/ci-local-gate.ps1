@@ -10,12 +10,60 @@ param(
     [string]$UnityEditorExe = "",
     [string]$ProjectPath = "",
     [ValidateSet("all", "smoke", "edit", "play")]
-    [string]$Only = "all"
+    [string]$Only = "all",
+    # 仅供回归测试注入：替换默认门禁脚本路径（缺失即阻断）。
+    [string]$BoundaryGuardPath = "",
+    # 仅供回归测试：只执行写入边界预检，不发现/不启动 Unity，不创建输出目录。
+    [switch]$BoundaryOnly
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $ProjectPath) { $ProjectPath = Join-Path $repoRoot "unity-project" }
+
+$logDir = Join-Path $ProjectPath "Logs"
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$failures = @()
+
+# —— 预检：写入边界（AGENTS.md §9「项目授权目录与外部写入硬门禁」）——
+# fail-closed：门禁脚本缺失、执行错误或任一目标路径未通过，都立即阻断；
+# 不启动 Unity、不创建任何输出目录（含 Logs / Builds / Library / Temp）。
+if (-not $BoundaryGuardPath) { $BoundaryGuardPath = Join-Path $repoRoot "tools/guard-project-write-boundary.ps1" }
+if (-not (Test-Path -LiteralPath $BoundaryGuardPath -PathType Leaf)) {
+    Write-Host ("[门禁] SUMMARY: FAIL（写入边界门禁脚本缺失：" + $BoundaryGuardPath + "；按 AGENTS.md §9 fail-closed 阻断，未启动 Unity）") -ForegroundColor Red
+    exit 1
+}
+
+# 实际会被本次执行写入/更新的路径：日志目录、各步骤日志与测试 XML、构建目录，以及 Unity 工程写盘目录。
+$boundaryTargets = @(
+    $logDir,
+    (Join-Path $logDir "gate_smoke_$stamp.log"),
+    (Join-Path $logDir "gate_edit_$stamp.log"),
+    (Join-Path $logDir "gate_edit_$stamp.xml"),
+    (Join-Path $logDir "gate_play_$stamp.log"),
+    (Join-Path $logDir "gate_play_$stamp.xml"),
+    (Join-Path $ProjectPath "Builds"),
+    (Join-Path $ProjectPath "Library"),
+    (Join-Path $ProjectPath "Temp")
+)
+
+Write-Host "`n===== [门禁] 写入边界预检 =====" -ForegroundColor Cyan
+$boundaryFailed = $false
+foreach ($target in $boundaryTargets) {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $BoundaryGuardPath -Path $target
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ("[门禁] 写入边界 BLOCKED（exit={0}）：{1}" -f $LASTEXITCODE, $target) -ForegroundColor Red
+        $boundaryFailed = $true
+    }
+}
+if ($boundaryFailed) {
+    Write-Host "[门禁] SUMMARY: FAIL（写入边界预检未通过，未启动 Unity，未创建任何输出目录）" -ForegroundColor Red
+    exit 1
+}
+if ($BoundaryOnly) {
+    Write-Host "[门禁] SUMMARY: PASS（仅写入边界预检，未启动 Unity）" -ForegroundColor Green
+    exit 0
+}
 
 if (-not $UnityEditorExe) {
     $candidates = @()
@@ -45,24 +93,6 @@ if (-not $UnityEditorExe) {
         exit 2
     }
     $UnityEditorExe = $candidates[0]
-}
-
-$logDir = Join-Path $ProjectPath "Logs"
-$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$failures = @()
-
-# —— 预检：写入边界（AGENTS.md §9「项目授权目录与外部写入硬门禁」）——
-# 任何一步 Unity 执行前先确认输出目录落在授权仓库根内，否则直接失败，不产生项目外文件。
-$boundaryGuard = Join-Path $repoRoot "tools/guard-project-write-boundary.ps1"
-if (Test-Path -LiteralPath $boundaryGuard) {
-    Write-Host "`n===== [门禁] 写入边界预检 =====" -ForegroundColor Cyan
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $boundaryGuard -Path $logDir
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "[门禁] SUMMARY: FAIL（写入边界预检未通过，已阻止后续 Unity 执行）" -ForegroundColor Red
-        exit 1
-    }
-} else {
-    Write-Host "[门禁] 警告：未找到 tools/guard-project-write-boundary.ps1，跳过写入边界预检。" -ForegroundColor Yellow
 }
 
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
