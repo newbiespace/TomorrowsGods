@@ -392,12 +392,90 @@ namespace MRS.EditorTools
             return Path.GetFileNameWithoutExtension(path);
         }
 
+        /// <summary>
+        /// 构建前目标路径门禁（AGENTS.md §9）：输出路径必须落在授权工程根（unity-project）内，
+        /// 拒绝 `..` 段、同前缀逃逸与重解析点（junction/symlink）逃逸；无法确认一律拒绝。
+        /// 纯静态、无副作用，失败时不创建任何目录、不调用 BuildPipeline。
+        /// </summary>
+        public static bool TryValidateBuildOutputPath(string outputPath, string projectRoot, out string resolved, out string reason)
+        {
+            resolved = null;
+            reason = null;
+            if (string.IsNullOrWhiteSpace(outputPath))
+            {
+                reason = "输出路径为空";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(projectRoot))
+            {
+                reason = "工程根为空";
+                return false;
+            }
+            foreach (string seg in outputPath.Split('/', '\\'))
+            {
+                if (seg == "..")
+                {
+                    reason = "输出路径包含 .. 段";
+                    return false;
+                }
+            }
+            try
+            {
+                string rootFull = Path.GetFullPath(projectRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string full = Path.IsPathRooted(outputPath)
+                    ? Path.GetFullPath(outputPath)
+                    : Path.GetFullPath(Path.Combine(rootFull, outputPath));
+                string prefix = rootFull + Path.DirectorySeparatorChar;
+                if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    reason = "输出路径不在授权工程根内：" + full;
+                    return false;
+                }
+
+                // 逐级检查已存在的父级（含目标本身）是否含重解析点，存在即 fail-closed。
+                string cursor = full;
+                while (!string.IsNullOrEmpty(cursor) &&
+                       cursor.Length > rootFull.Length &&
+                       cursor.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (File.Exists(cursor) || Directory.Exists(cursor))
+                    {
+                        FileAttributes attr = File.GetAttributes(cursor);
+                        if ((attr & FileAttributes.ReparsePoint) != 0)
+                        {
+                            reason = "输出路径或其父级存在重解析点：" + cursor;
+                            return false;
+                        }
+                    }
+                    cursor = Path.GetDirectoryName(cursor);
+                }
+
+                resolved = full;
+                return true;
+            }
+            catch (Exception e)
+            {
+                reason = "输出路径无法解析：" + e.Message;
+                return false;
+            }
+        }
+
         private static bool Build(BuildTarget target, string outputPath, bool isDev, string[] scenes)
         {
+            string projectRoot = Path.GetDirectoryName(Application.dataPath);
+            string resolvedOutput;
+            string outputReason;
+            if (!TryValidateBuildOutputPath(outputPath, projectRoot, out resolvedOutput, out outputReason))
+            {
+                Debug.LogError("[构建] ❌ 输出路径写入边界门禁未通过，已阻断构建（未调用 BuildPipeline）："
+                    + outputReason + "；输出=" + outputPath);
+                return false;
+            }
+
             var options = new BuildPlayerOptions
             {
                 scenes = scenes ?? GetEnabledScenes(),
-                locationPathName = outputPath,
+                locationPathName = resolvedOutput,
                 target = target,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.CompressWithLz4 |
