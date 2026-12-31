@@ -206,8 +206,8 @@ AI 工具 MUST NOT 以下列理由违反本规则：工具默认启用了自动�
 
 任何一项无法确认，**MUST** 立即停止写入并标记 `BLOCKED_EXTERNAL_PATH_NOT_AUTHORIZED`，**MUST NOT** 猜测放行。
 
-- 可执行门禁：`tools/guard-project-write-boundary.ps1`（退出码 0=PASS，1=BLOCKED，2=参数/环境错误）；回归测试 `tools/tests/guard-project-write-boundary.tests.ps1`。
-- 该门禁已接入本地开发检查入口 `tools/ci-local-gate.ps1` 的写入边界预检步骤。
+- 可执行门禁：`tools/guard-project-write-boundary.ps1`（退出码 0=PASS，1=BLOCKED，2=参数/环境错误）；回归测试 `tools/tests/guard-project-write-boundary.tests.ps1` 与 `tools/tests/ci-local-gate.boundary.tests.ps1`。
+- 该门禁已接入本地开发检查入口 `tools/ci-local-gate.ps1` 的写入边界预检步骤（**fail-closed**：门禁缺失或任一目标 BLOCKED 即阻断，不启动 Unity、不创建输出目录；覆盖日志/测试 XML/Builds/Library/Temp），并接入 `BuildScript.cs` 构建前输出路径校验（目标必须落在 `unity-project/` 内）。
 
 ### 9.5 自动化与历史脚本
 

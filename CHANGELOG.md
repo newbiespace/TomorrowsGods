@@ -8,7 +8,14 @@ and this project adheres to semantic versioning.
 ## [Unreleased]
 
 ### Changed
-- **项目外写入硬门禁 + 历史外部目录清理（TG-MAINT-03，2026-12-13，分支 `task/TG-MAINT-03-write-boundary`）**：把"AI 工具只能在授权仓库根内写文件"从口头约定升级为**可执行治理**，并清掉历史遗留的项目外目录。
+- **项目外写入边界最终封闭（TG-MAINT-04，2026-12-31，分支 `task/TG-MAINT-04-write-boundary-close`，状态 `TG_MAINT_04_PARTIAL`）**：继续 TG-MAINT-03 未完成项，不重复已完成的目录清理/证据迁移/历史审计。
+  - `tools/ci-local-gate.ps1`：写入边界预检改为 **fail-closed**（门禁缺失/非文件/退出码非 0 一律阻断，不启动 Unity、不创建输出目录）；校验 9 个实际写入目标（Logs、各步骤日志与测试 XML、Builds、Library、Temp）；新增 `-BoundaryGuardPath` / `-BoundaryOnly` 测试注入参数。
+  - `BuildScript.cs`：新增构建前 `TryValidateBuildOutputPath` 门禁（拒绝 `..` 段、同前缀逃逸、重解析点逃逸，失败不调用 `BuildPipeline`），未改动存档隔离语义。
+  - 新增 `tools/tests/ci-local-gate.boundary.tests.ps1`（**10/10 通过**）：门禁缺失、路径逃逸、路径不可解析/门禁错误、多目标 PASS 不建目录、BuildScript 门禁顺序与安全常量静态检查；夹具均在 `tools/.tmp/`。
+  - 12 个使用 `Path.GetTempPath()` 的 Unity 测试逐项分类：**全部属"存档安全设计必须使用仓库外隔离"类**（`SavePathPolicy` 要求严格位于系统 Temp 且不在项目源码/persistentDataPath 内），本轮未迁移、未削弱；提出不改 `SavePathPolicy` 语义的进程级 Temp 重定向方案（待授权，未实施）。
+  - 记录同步：`memory/2026-12-13.md` 状态更正为 `TG_MAINT_03_PARTIAL`；`BACKLOG.md` 登记 TG-MAINT-03/04；`AGENTS.md` §9.4 补充 fail-closed 与 BuildScript 门禁说明；详见 `memory/2026-12-31.md`。
+  - 未执行 Unity 编译/EditMode/PlayMode/Player 运行（需项目外写入授权）；最终状态 **`TG_MAINT_04_PARTIAL`**。
+- **项目外写入硬门禁 + 历史外部目录清理（TG-MAINT-03，2026-12-13，分支 `task/TG-MAINT-03-write-boundary`；PR #23 / `6952e26`）**：把"AI 工具只能在授权仓库根内写文件"从口头约定升级为**可执行治理**，并清掉历史遗留的项目外目录。**2026-12-31 更正：最终状态为 `TG_MAINT_03_PARTIAL`（非 `ENFORCED`）**——仍存在未受门禁覆盖的写入入口，TG-MAINT-04 已处理可控部分并给出剩余授权需求，详见 `memory/2026-12-31.md`。
   - **治理条款**：`AGENTS.md` 新增 §9「项目授权目录与外部写入硬门禁」（授权根定义 / 项目外一律禁止 / 临时文件与系统 Temp 同受限 / worktree 与 Unity 构建路径受限 / 外部路径逐次授权机制 / 写入前规范化与重解析点检查 / 自动化与历史脚本同受约束 / 无法确认即停止 / 违规目录不得擅自处置 / 收尾强制核对）；§1.5 启动检查增补第 7 项，§5 目录结构登记 `unity-project/Builds/` 与 `tools/.tmp/`。未削弱任何既有条款。
   - **可执行门禁**：新增 `tools/guard-project-write-boundary.ps1`（自动识别仓库根；拒绝 `..` 段、UNC/设备路径、同前缀目录逃逸、junction 逃逸；输出 PASS/BLOCKED + 原因码；退出码 0/1/2；只读、不创建任何文件）与回归 `tools/tests/guard-project-write-boundary.tests.ps1`（**28/28 通过**，A 5 / B 9 / C 7 / D 2 / E 5）。已接入 `tools/ci-local-gate.ps1` 的写入边界预检。
   - **活跃脚本去系统 Temp**：`tools/tests/guard-public-memory-readonly.clean05.tests.ps1` 夹具从 `[IO.Path]::GetTempPath()` 迁到仓库内 `tools/.tmp/`（gitignore），并用 `GIT_CEILING_DIRECTORIES` 保持"无 git 信息的无关目录"原语义；回归仍 **19/19 通过**。C# 侧 `SavePathPolicy` / `TGArt19SaveIsolationGate` 的系统临时目录隔离**未改动**（属受保护安全设计，改动需另行授权），结论见 `memory/2026-12-13.md`。
